@@ -527,11 +527,16 @@ public sealed class IssueRepository
         return updated;
     }
 
-    public Comment AddComment(string issueId, string content, User user)
+    /// <summary>
+    /// 添加评论。追加型操作不判乐观锁，但 TouchIssue 会递增 version；
+    /// <paramref name="createdAt"/> 是手机端上行时的现场原始时间（桌面 UI 直接
+    /// 添加时为空，用服务器时间）——保留现场时刻，手机端下行评论才能按指纹对上。
+    /// </summary>
+    public Comment AddComment(string issueId, string content, User user, string? createdAt = null)
     {
         if (string.IsNullOrWhiteSpace(content))
             throw new InvalidOperationException("评论内容不能为空。");
-        var now = AppTime.UtcNowIso();
+        var now = string.IsNullOrWhiteSpace(createdAt) ? AppTime.UtcNowIso() : createdAt.Trim();
         var comment = new Comment
         {
             Id = IdGen.NewCommentId(),
@@ -561,6 +566,12 @@ public sealed class IssueRepository
         Log(connection, transaction, "issue", issueId, "评论", "", comment.Content, user.Id, now);
         TouchIssue(connection, transaction, issueId, user.Id, now);
         transaction.Commit();
+
+        // 手机端靠 change_log 拉增量：评论虽然不改正文，但 TouchIssue 已把 version
+        // 递增——不写增量的话手机端版本号永远落后一条，之后它对这个问题的每次修改
+        // 都会带着旧 baseVersion 上行，全部误报冲突。顺带把含 comments 的完整快照
+        // 下行给手机端（桌面添加的评论也同步到现场）。
+        WriteChange(Get(issueId) ?? new Issue { Id = issueId }, "upsert");
         return comment;
     }
 

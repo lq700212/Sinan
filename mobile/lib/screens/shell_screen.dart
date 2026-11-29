@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
+import '../widgets/brand_mark.dart';
 import '../widgets/common.dart';
 import '../widgets/surface.dart';
 import 'home_todo_screen.dart';
@@ -153,20 +154,17 @@ class _ShellScreenState extends State<ShellScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 10, 6),
       child: Row(
         children: [
+          // 品牌位：与系统启动画面同源的磁勺图标（widgets/brand_mark.dart），
+          // 顶栏不再用"司"字印章，视觉与 splash 保持一致。
+          // 圆形容器（radius=18）与磁勺盘同色，glow 光晕沿用原品牌位样式。
           SizedBox(
             width: 36,
             height: 36,
             child: SinanSurface(
-              radius: 12,
-              gradient: p.primaryGradient,
+              radius: 18,
+              color: BrandMark.plate,
               shadow: SinanShadow.glow,
-              child: Center(
-                child: Text('司',
-                    style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: p.onPrimary)),
-              ),
+              child: const Center(child: BrandMark(size: 32)),
             ),
           ),
           const SizedBox(width: 10),

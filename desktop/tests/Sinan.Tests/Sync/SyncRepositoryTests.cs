@@ -305,4 +305,115 @@ public class SyncRepositoryTests
         Assert.Equal((p7391Max + 1).ToString("D3"),
             db.Issues.Get("local-p7391-1")!.SeqNo);
     }
+
+    [Fact]
+    public void 配对码_生成新码作废全部旧码_绕过UI也只留一个可用码()
+    {
+        using var db = new TempDb();
+        var first = db.Sync.CreatePairCode();
+
+        // 生成第二个码后，第一个码必须立刻失效——CreatePairCode 的注释与
+        // PairingSession 都依赖这个语义（"同一时刻只有一个可用码"），
+        // 否则泄露出去的旧码在 10 分钟内仍是可配对入口。
+        var second = db.Sync.CreatePairCode();
+
+        var reuse = db.Sync.Pair(first.Code, "旧码手机", "", "android", "engineer");
+        Assert.False(reuse.Ok);
+        Assert.Equal("pair_code_invalid", reuse.Error);
+
+        var fresh = db.Sync.Pair(second.Code, "新码手机", "", "android", "engineer");
+        Assert.True(fresh.Ok, fresh.Message);
+    }
+
+    [Fact]
+    public void 桌面添加评论_写change_log并递增版本_手机端后续修改不再误报冲突()
+    {
+        using var db = new TempDb();
+        var device = PairDevice(db);
+        var issue = db.Issues.All().First(i => i.Status != "已关闭");
+        var before = db.Issues.Get(issue.Id)!.Version;
+
+        // 桌面详情页添加评论：TouchIssue 会递增 version，必须同步写 change_log——
+        // 否则手机端拉不到这次变更，版本号永远落后一条，
+        // 之后它对这个问题的每次修改都带着旧 baseVersion 上行，全部误报冲突。
+        db.Issues.AddComment(issue.Id, "办公室补充：优先排备料", db.Engineer);
+
+        var after = db.Issues.Get(issue.Id)!;
+        Assert.Equal(before + 1, after.Version);
+        Assert.Single(after.Comments);
+
+        var pull = db.Sync.Pull(device.Id, 0, 500);
+        Assert.Contains(pull.Changes,
+            c => c.Entity == "issue" && c.EntityId == issue.Id);
+    }
+
+    [Fact]
+    public void 手机评论_带baseVersion落后也照常落库_现场时间透传到主库()
+    {
+        using var db = new TempDb();
+        var device = PairDevice(db);
+        var issue = db.Issues.All().First(i => i.Status != "已关闭");
+
+        // 桌面先改一次（version 递增），制造"手机评论携带旧 baseVersion"的场景：
+        // 评论是追加型操作，ApplyComment 不判乐观锁，桌面怎么改都不该拦评论。
+        var stage = db.Issues.Get(issue.Id)!.AssemblyStage!;
+        db.Issues.SaveStage(issue.Id, new StageDraft
+        {
+            Code = stage.Code,
+            OwnerText = "李工",
+            DueRaw = stage.DueRaw,
+            State = stage.State,
+            Version = stage.Version
+        }, db.Engineer);
+
+        var commentOp = new SyncOperation
+        {
+            ClientOpId = 9,
+            Entity = "issue",
+            EntityId = issue.Id,
+            Op = "comment",
+            BaseVersion = 1, // 故意落后
+            Payload = JsonSerializer.SerializeToElement(new
+            {
+                author = "张工",
+                body = "现场已临时处理，备件明天到",
+                created_at = "2026-11-29T08:30:00.000"
+            })
+        };
+        var results = db.Sync.ApplyOperations(device, new[] { commentOp });
+        Assert.Equal("applied", results[0].Status);
+
+        var stored = db.Issues.Get(issue.Id)!.Comments.Single();
+        Assert.Equal("张工", stored.UserName);
+        Assert.Equal("现场已临时处理，备件明天到", stored.Content);
+        // created_at 透传：桌面沿用现场时间落库，手机端下行评论才能按指纹对上，
+        // 不会因为服务器补了 UTC 时间把同一条评论显示成两条。
+        Assert.Equal("2026-11-29T08:30:00.000", stored.CreatedAt);
+    }
+
+    [Fact]
+    public void 附件_同ID换问题上传_按归属不一致拒绝()
+    {
+        using var db = new TempDb();
+        var device = PairDevice(db);
+        var issueA = db.Issues.All().First(i => i.Status != "已关闭").Id;
+        var issueB = db.Issues.All().First(i => i.Id != issueA).Id;
+        var bytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x01, 0x02 };
+
+        var first = db.Sync.SaveAttachment(device, issueA, "att-same-1",
+            "photo.jpg", bytes, null);
+        Assert.True(first.Ok, first.Message);
+
+        // 同一 attachmentId 换一个 issueId 重传：正常重试是与同一 issue 幂等，
+        // 换了归属说明 ID 被误用，必须拒绝而不是把 A 的照片算到 B 头上。
+        var second = db.Sync.SaveAttachment(device, issueB, "att-same-1",
+            "photo.jpg", bytes, null);
+        Assert.False(second.Ok);
+        Assert.Equal("bad_request", second.Error);
+
+        // 同一归属的重传仍幂等返回第一次结果。
+        var retry = db.Sync.SaveAttachment(device, issueA, "att-same-1",
+            "photo.jpg", bytes, null);
+        Assert.True(retry.Ok);
+    }
 }

@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../app_info.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
+import '../widgets/brand_mark.dart';
 import '../widgets/common.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -236,78 +235,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// 品牌图标：与系统启动画面（Android 12 splash）显示的应用图标一致——
-  /// 橙色地盘圆环 + 白色司南磁勺（`docs/branding/logo-2-ladle.svg`，
-  /// 背景色取 `android/res/values/colors.xml` 的 `ic_launcher_background`）。
-  /// 用矢量复刻而不是位图，60px 与高分辨率下都清晰。
+  /// 品牌图标：与系统启动画面（Android 12 splash）显示的应用图标一致，
+  /// 用共享组件 `BrandMark`（widgets/brand_mark.dart），60px 矢量清晰。
   Widget _brandMark() {
-    return const SizedBox(
-      width: 60,
-      height: 60,
-      child: CustomPaint(painter: _LadleMarkPainter()),
-    );
+    return const BrandMark(size: 60);
   }
-}
-
-/// 绘制司南磁勺图标（128×128 设计坐标，等比缩放到目标尺寸）。
-/// 几何与 `logo-2-ladle.svg` 逐点对应，唯一的差异是把 SVG 的圆角方块地盘
-/// 改成圆形——即启动画面里系统的圆形裁剪效果。
-class _LadleMarkPainter extends CustomPainter {
-  const _LadleMarkPainter();
-
-  static const double _design = 128; // SVG viewBox 边长
-  static const Color _plate = Color(0xFFC5540A); // 与 ic_launcher_background 同色
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / _design;
-    final center = Offset(size.width / 2, size.height / 2);
-    final white = Paint()
-      ..color = Colors.white
-      ..isAntiAlias = true;
-
-    // 地盘：实心圆
-    canvas.drawCircle(
-      center,
-      64 * s,
-      Paint()
-        ..color = _plate
-        ..isAntiAlias = true,
-    );
-
-    // 地盘圆环：SVG 为白色 50% 透明、线宽 4、半径 42
-    canvas.drawCircle(
-      center,
-      42 * s,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4 * s
-        ..color = Colors.white.withValues(alpha: 0.5)
-        ..isAntiAlias = true,
-    );
-
-    // 磁勺：绕中心逆时针 38°，与 SVG 的 rotate(-38 64 64) 一致
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(-38 * math.pi / 180);
-    canvas.translate(-center.dx, -center.dy);
-
-    // 勺头
-    canvas.drawCircle(Offset(64 * s, 45 * s), 14 * s, white);
-
-    // 勺柄：上宽下尖的多边形
-    final stem = Path()
-      ..moveTo(58 * s, 52 * s)
-      ..lineTo(70 * s, 52 * s)
-      ..lineTo(66 * s, 92 * s)
-      ..lineTo(64 * s, 99 * s)
-      ..lineTo(62 * s, 92 * s)
-      ..close();
-    canvas.drawPath(stem, white);
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _LadleMarkPainter oldDelegate) => false;
 }

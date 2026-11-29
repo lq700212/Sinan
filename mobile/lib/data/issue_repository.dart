@@ -156,9 +156,12 @@ class IssueRepository {
         'body': body,
         'created_at': now,
       });
+      // created_at 随 payload 上行：桌面端沿用现场时间落库（见桌面 ApplyComment），
+      // 下行快照里这条评论与本地行指纹一致，不会显示成两条。
       await _enqueue(txn, 'issue', issueId, 'comment', {
         'author': author,
         'body': body,
+        'created_at': now,
       }, now);
     });
   }
@@ -512,6 +515,54 @@ class IssueRepository {
     });
   }
 
+  /// pull 型冲突"保留手机"：把该问题所有未传操作以桌面最新版本为基准重发
+  /// （协议 5 节口径：保留手机 = 用 serverVersion 作为新的 baseVersion）。
+  /// 不新增操作行——本机操作本来就在队列里，只更新它们的 base_version；
+  /// 之前用冲突行里的 payload 重发会造出一条空 payload 的垃圾操作，永远被拒。
+  /// 版本号提取走 [Rules.serverVersionsOf] 纯函数（含单测），这里只落库。
+  /// 评论与照片不在处理范围：它们是追加型操作，不参与乐观锁，base_version 无意义。
+  Future<int> bumpOutboxBaseVersions(
+      String issueId, Map<String, dynamic> serverIssue) async {
+    final db = await _db.database;
+    final snapshot = Rules.serverVersionsOf(serverIssue);
+    final rows = await db.query('outbox',
+        where: "synced_at IS NULL AND entity IN ('issue', 'issue_stage') "
+            "AND NOT (entity = 'issue' AND op = 'comment') "
+            'AND (entity_id = ? OR entity_id LIKE ?)',
+        whereArgs: [issueId, '$issueId:%']);
+    var bumped = 0;
+    for (final row in rows) {
+      final entity = row['entity'] as String? ?? '';
+      final entityId = row['entity_id'] as String? ?? '';
+      var version = snapshot.issueVersion;
+      if (entity == 'issue_stage') {
+        final code = entityId.split(':').last;
+        version = snapshot.stageVersions[code] ?? snapshot.issueVersion;
+      }
+      if (version <= 0) continue;
+      bumped += await db.update('outbox', {'base_version': version},
+          where: 'id = ?', whereArgs: [row['id']]);
+    }
+    return bumped;
+  }
+
+  /// pull 型冲突"保留桌面"：本机放弃该问题未传的业务修改（阶段/状态/新建），
+  /// 否则下次同步旧 baseVersion 必然再撞冲突，冲突条目永远收不掉。
+  /// **评论不结算**：评论是追加型操作、不带 baseVersion，推到桌面永不冲突，
+  /// 结算它等于把现场评论静默丢掉（本地还显示着，桌面却永远收不到）——
+  /// 保留桌面只针对会撞乐观锁的修改，事实记录（评论/照片）照传。
+  /// 返回结算条数，供状态文案如实显示。
+  Future<int> settleOutboxFor(String issueId) async {
+    final db = await _db.database;
+    return await db.rawUpdate(
+      "UPDATE outbox SET synced_at = ? WHERE synced_at IS NULL "
+      "AND entity IN ('issue', 'issue_stage') "
+      "AND NOT (entity = 'issue' AND op = 'comment') "
+      'AND (entity_id = ? OR entity_id LIKE ?)',
+      [DateTime.now().toIso8601String(), issueId, '$issueId:%'],
+    );
+  }
+
   Future<String?> readMeta(String key) async {
     final db = await _db.database;
     final rows =
@@ -530,13 +581,35 @@ class IssueRepository {
     await db.delete('sync_meta');
   }
 
-  /// 下行覆盖前检查：本机是否还有该问题未结算的操作（含阶段与照片）。
+  /// 下行覆盖前检查：本机是否还有该问题**会与桌面撞乐观锁**的未传操作
+  /// （阶段 upsert / 状态变更 / 新建——带 baseVersion、被桌面覆盖后需要人工选择）。
+  ///
+  /// 评论与照片不算：它们是追加型、不判版本，桌面覆盖问题正文不影响其上传，
+  /// 把它们算进来会在"照片上传失败 / 评论待传"时误报 pull 型冲突——
+  /// 用户明明只是断网没传上照片，却要被迫处理一个并不存在的冲突。
   Future<bool> hasPendingFor(String issueId) async {
     final db = await _db.database;
     final count = Sqflite.firstIntValue(await db.rawQuery(
+      "SELECT COUNT(*) FROM outbox WHERE synced_at IS NULL AND ("
+      "(entity = 'issue_stage' AND op = 'upsert' "
+      'AND (entity_id = ? OR entity_id LIKE ?)) '
+      "OR (entity = 'issue' AND op IN ('status', 'create') AND entity_id = ?)"
+      ')',
+      [issueId, '$issueId:%', issueId],
+    )) ??
+        0;
+    return count > 0;
+  }
+
+  /// 详情页留痕角标：该问题是否还有未结算的评论操作。
+  /// 评论是追加型操作，上传成功即从队列消失，用 outbox 实时判定，
+  /// 不能在界面上写死"待同步"——同步完成后界面必须如实显示。
+  Future<bool> hasPendingComment(String issueId) async {
+    final db = await _db.database;
+    final count = Sqflite.firstIntValue(await db.rawQuery(
           "SELECT COUNT(*) FROM outbox WHERE synced_at IS NULL "
-          "AND (entity_id = ? OR entity_id LIKE ? OR payload LIKE ?)",
-          [issueId, '$issueId:%', '%"issue_id":"$issueId"%'],
+          "AND entity = 'issue' AND op = 'comment' AND entity_id = ?",
+          [issueId],
         )) ??
         0;
     return count > 0;
@@ -630,6 +703,33 @@ class IssueRepository {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
+
+      // 桌面端评论下行（桌面详情页可添加评论）：按 (author, body, created_at)
+      // 指纹去重合并。手机自己推上去的评论桌面沿用现场时间落库，指纹能对上，
+      // 不会显示成两条；桌面新加的评论落进本地列表。评论只增不减（MVP 无
+      // 删除评论功能），合并为并集不会放大脏数据。
+      final rawComments = json['comments'] as List? ?? const [];
+      for (final raw in rawComments) {
+        if (raw is! Map) continue;
+        final comment = raw.cast<String, dynamic>();
+        final body = comment['content'] as String? ?? '';
+        if (body.isEmpty) continue;
+        final author = comment['userName'] as String? ?? '';
+        final createdAt = comment['createdAt'] as String? ?? '';
+        final dup = await txn.query(
+          'comments',
+          where: 'issue_id = ? AND author = ? AND body = ? AND created_at = ?',
+          whereArgs: [id, author, body, createdAt],
+          limit: 1,
+        );
+        if (dup.isNotEmpty) continue;
+        await txn.insert('comments', {
+          'issue_id': id,
+          'author': author,
+          'body': body,
+          'created_at': createdAt,
+        });
+      }
     });
   }
 
@@ -694,8 +794,13 @@ class IssueRepository {
     required String message,
   }) async {
     final db = await _db.database;
+    // 只替换同类型的冲突行：pull 型刷新 pull 型（同一问题多次桌面变更取最新快照），
+    // push 型刷新 push 型（重发后仍冲突时更新 serverVersion）。
+    // 不加 op 条件的话，pull 冲突会把同一问题还没处理的 push 冲突行顶掉——
+    // 保留手机要重发的 payload 就丢了，那次本机修改再也没机会上传。
     await db.delete('conflicts',
-        where: 'entity = ? AND entity_id = ?', whereArgs: [entity, entityId]);
+        where: 'entity = ? AND entity_id = ? AND op = ?',
+        whereArgs: [entity, entityId, op]);
     await db.insert('conflicts', {
       'entity': entity,
       'entity_id': entityId,

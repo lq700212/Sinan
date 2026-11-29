@@ -37,37 +37,62 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
   List<({IssueAttachment attachment, String? path})> _photos = const [];
   final _comment = TextEditingController();
   bool _sending = false;
+  // 溯源角标的真实同步状态：同步完成后"待同步"必须如实消失。
+  // 角标以前写死"待同步"，同步完的记录仍在撒谎。
+  bool _pendingIssue = false;
+  bool _pendingComment = false;
+  bool _loading = false;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // 同步页 syncNow 完成（notifyListeners）后自动刷新角标，不必重进详情页。
+    widget.state.addListener(_onStateChanged);
   }
 
   @override
   void dispose() {
+    widget.state.removeListener(_onStateChanged);
     _comment.dispose();
     super.dispose();
   }
 
+  void _onStateChanged() {
+    if (_loading) return;
+    _load();
+  }
+
   Future<void> _load() async {
-    final issue = await widget.state.repository.byId(widget.issueId);
-    final comments = await widget.state.repository.comments(widget.issueId);
-    final attachments =
-        await widget.state.repository.attachments(widget.issueId);
-    final photos = <({IssueAttachment attachment, String? path})>[];
-    for (final a in attachments) {
-      photos.add((
-        attachment: a,
-        path: await widget.state.attachments.absolutePath(a.storedPath),
-      ));
+    if (_loading) return;
+    _loading = true;
+    try {
+      final issue = await widget.state.repository.byId(widget.issueId);
+      final comments = await widget.state.repository.comments(widget.issueId);
+      final attachments =
+          await widget.state.repository.attachments(widget.issueId);
+      final pendingIssue =
+          await widget.state.repository.hasPendingFor(widget.issueId);
+      final pendingComment =
+          await widget.state.repository.hasPendingComment(widget.issueId);
+      final photos = <({IssueAttachment attachment, String? path})>[];
+      for (final a in attachments) {
+        photos.add((
+          attachment: a,
+          path: await widget.state.attachments.absolutePath(a.storedPath),
+        ));
+      }
+      if (!mounted) return;
+      setState(() {
+        _issue = issue;
+        _comments = comments;
+        _photos = photos;
+        _pendingIssue = pendingIssue;
+        _pendingComment = pendingComment;
+      });
+    } finally {
+      _loading = false;
     }
-    if (!mounted) return;
-    setState(() {
-      _issue = issue;
-      _comments = comments;
-      _photos = photos;
-    });
   }
 
   /// 拍照 / 相册选图后立即挂到当前问题，并刷新总数与网格。
@@ -323,8 +348,19 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
             children: [
               _tag(p, '序号 ${issue.seqNo}'),
               _tag(p, issue.sourceRow == null ? '源行 未记录' : '源行 ${issue.sourceRow}'),
-              _tag(p, local ? '本机新建 · 待同步' : '本机缓存',
-                  color: local ? p.warn : p.info),
+              // 同步状态按 outbox 实时判定：本机操作未传完才标"待同步"，
+              // 已结算的记录标"已同步"，不写死撒谎。
+              _tag(p,
+                  !local
+                      ? '本机缓存'
+                      : _pendingIssue
+                          ? '本机新建 · 待同步'
+                          : '本机新建 · 已同步',
+                  color: !local
+                      ? p.info
+                      : _pendingIssue
+                          ? p.warn
+                          : p.ok),
             ],
           ),
         ],
@@ -603,7 +639,8 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
       children: [
         SectionTitle(
           title: '最近留痕',
-          subtitle: '${_comments.length} 条 · 本机待同步',
+          subtitle: '${_comments.length} 条 · '
+              '${_pendingComment ? '评论待传' : '评论已同步'}',
         ),
         const SizedBox(height: 7),
         GlassCard(

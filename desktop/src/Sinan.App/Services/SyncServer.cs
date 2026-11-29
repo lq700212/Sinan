@@ -264,6 +264,13 @@ public sealed class SyncServer : IDisposable
 
     private static async Task<T?> ReadJsonAsync<T>(HttpRequest request) where T : class
     {
+        // 非 JSON Content-Type 直接按 bad_request 处理：ReadFromJsonAsync 对这类请求
+        // 抛 InvalidOperationException，不拦就是 500，现场排障会看到无意义的错误页。
+        // 手机端正常请求都带 application/json，这里只是兜底任何第三方探测工具。
+        var contentType = request.ContentType ?? "";
+        if (!contentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
+            return null;
+
         try
         {
             return await request.ReadFromJsonAsync<T>();

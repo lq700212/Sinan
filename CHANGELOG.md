@@ -1,6 +1,137 @@
 # 变更记录
 
-## 开发期（2026-11-27）圆角容器基类 + README 截图更新（桌面 v0.0.9 / 手机 v0.0.8）
+## 开发期（2026-11-29）同步全链路专项测试 + 品牌图标统一（桌面 v0.0.10 / 手机 v0.0.9）
+
+### 问题
+- **服务端**：非 JSON Content-Type 的请求体（第三方探测工具常见）触发
+  `InvalidOperationException` 冒成 HTTP 500、无错误码；配对与上行两个入口都中招。
+- **服务端**：`conflict` 结果写进幂等回执。手机端响应在网络中丢失后按同一
+  `clientOpId` 重发时，服务端把上次的冲突值打包成 `duplicate` 返回，手机端按
+  已应用结算——冲突被静默吞掉，违反"冲突必须人工选择，禁止静默覆盖"红线。
+- **服务端**：桌面详情页添加评论不写 `change_log`（只递增了 version）。
+  手机端永远拉不到这次变更、版本号落后一条，之后对同一问题的每次修改
+  都带着旧 `baseVersion` 上行，全部误报冲突；桌面评论也因此从不下行到手机。
+- **服务端**：`Pair` 配对码的占用发生在建设备之后，两个请求并发提交同一码
+  （现场两台手机扫同一张二维码）都会读到 `used=0`，配出两台设备。
+- **服务端**：附件幂等只按 `attachmentId` 判重，同一 ID 换一个 `issueId`
+  重传会拿到第一条的归属记录，照片被算到别的问题头上。
+- **服务端**：`CreatePairCode` 注释与 `PairingSession` 都声称"生成新码会清掉
+  旧的未使用码"，实现只清已用/过期——绕过 UI 会话的调用（测试、未来入口）
+  会让旧码在 10 分钟内仍是可配对入口。
+- **手机端**：下行型冲突（op=`pull`）"保留手机"用冲突行里的空 payload
+  (`{}`) 重发 `issue/upsert`，服务端必然 rejected；这条垃圾操作永远留在
+  队列里反复失败。
+- **手机端**：下行型冲突"保留桌面"的 `settleOutboxFor` 把评论操作一起结算——
+  评论是追加型、不带 `baseVersion`，推到桌面永不冲突，结算它等于把现场评论
+  静默丢掉（本地还显示着，桌面却永远收不到）。
+- **手机端**：`hasPendingFor` 把照片与评论也算进"有待传操作"：照片上传失败
+  或评论待传时桌面来了新快照，就会误报下行型冲突——现场被迫处理一个并不
+  存在的冲突。口径收窄为只认会撞乐观锁的阶段 / 状态 / 新建。
+- **手机端**：`addConflict` 按 `(entity, entity_id)` 顶替旧行，下行型冲突会
+  把同一问题还没处理的**上行型**冲突行顶掉，"保留手机"要重发的 payload 丢失，
+  那次本机修改再也没有上传机会；现在只顶替同 `op` 的同类冲突。
+- **手机端**：上行前不校验 outbox payload 可解析，库损坏时以空 payload 上行
+  会把桌面阶段字段静默清成默认值；现在解析失败的操作跳过并计入失败提示。
+- **手机端**：详情页"本机新建 · 待同步"与留痕"本机待同步"角标写死，
+  同步完成后仍显示待同步，界面撒谎。
+- **手机端**：顶栏与设置页品牌位是文字"司"字印章，与启动画面的磁勺图标不一致；
+  Android 12+ 启动画面图标沿用各密度位图 PNG（最大 432px），420dpi 模拟器上
+  系统放大到 200dp+ 后明显模糊。
+- **测试工具**：Android 12+ 上 Flutter 输入框的浮动标签落在 EditText 的
+  `hint` 属性（text/content-desc 为空），UI 回归脚本匹配不到"桌面端地址 /
+  配对码"，在 API 36+ 模拟器上 `sync.status` 误报。
+
+### 桌面端
+- `SyncServer.ReadJsonAsync`：非 `application/json` 的 Content-Type 直接按
+  400 `bad_request` 处理，不再 500。
+- `SyncRepository.ApplyOperations`：`conflict` / `rejected` 不再写幂等回执，
+  同 `clientOpId` 重发重新评估；`shared/api/sync-api.md` 第 5 节同步更新
+  "回执语义"（duplicate 只覆盖已 applied 的操作）。
+- `IssueRepository.AddComment`：事务提交后补写 `change_log`（含 comments 的
+  完整快照）——手机端不再误报冲突，桌面评论开始下行到手机；同时接受可选
+  `createdAt` 参数，`SyncRepository.ApplyComment` 把手机端现场时间透传落库，
+  手机端按 (author, body, created_at) 指纹去重下行评论，同一条不显示两遍。
+- `SyncRepository.Pair`：配对码改为 `UPDATE ... WHERE used=0` 原子占用，
+  并发同码只有一台能配对成功（先占用后建设备）。
+- `SyncRepository.SaveAttachment`：幂等判重补归属校验，同 `attachmentId`
+  换 `issueId` 上传按 `bad_request` 拒绝，同归属重传仍幂等。
+- `SyncRepository.CreatePairCode`：生成新码即作废之前全部配对码，
+  与注释 / `PairingSession` 声称的"同一时刻只有一个可用码"语义对齐。
+- 新增回归：`HTTP层_非JSON请求体_错误Content_Type_返回400不500`、
+  `HTTP层_冲突与拒绝不写回执_重发重新评估`（含 applied 重发仍 duplicate 的反证）、
+  `配对码_生成新码作废全部旧码`、`桌面添加评论_写change_log并递增版本`、
+  `手机评论_带baseVersion落后也照常落库_现场时间透传`、
+  `附件_同ID换问题上传_按归属不一致拒绝`。
+- 版本 `0.0.9 → 0.0.10`（根 README 徽章同步）。
+
+### 手机端
+- `AppState.resolveConflict` 区分两类冲突：
+  - **下行型**：保留手机 = `bumpOutboxBaseVersions` 把该问题全部待传操作的
+    `base_version` 提升为桌面最新版本（协议第 5 节口径），不再新增空 payload
+    垃圾操作；保留桌面 = 服务器快照覆盖本机 + `settleOutboxFor` 结算本机未传
+    业务操作（照片保留在队列），冲突条目收敛。
+  - **上行型**：保留手机仍走新 opId 重发真实 payload。
+- `settleOutboxFor` / `bumpOutboxBaseVersions` 排除评论操作：追加型评论不参与
+  乐观锁，保留桌面后现场评论照常上传，不再静默丢失。
+- `hasPendingFor` 口径收窄为阶段 upsert / 状态 / 新建——评论与照片不再触发
+  假的下行型冲突（照片上传失败也不再迫使现场处理不存在的冲突）。
+- `addConflict` 只顶替同 `op` 的冲突行，下行型不再顶掉未处理的上行型冲突。
+- `syncNow` 上行前校验 outbox payload 可解析：损坏操作跳过并计入失败提示，
+  绝不以空 payload 污染桌面数据。
+- **评论下行**：`applyServerIssue` 处理桌面快照的 `comments` 数组，按
+  (author, body, created_at) 指纹去重合并；本机离线写的未传评论不被快照清掉。
+  `addComment` 的 outbox payload 带上本地时间，桌面沿用现场时间落库。
+- 版本基准提取抽成纯函数 `Rules.serverVersionsOf`（快照字段缺失/类型不对/
+  非正数一律 0，由调用方跳过，绝不静默覆盖），`rules_test.dart` 补 3 条单测。
+- 详情页溯源角标按 outbox 实时判定：`hasPendingFor` / 新增 `hasPendingComment`；
+  State 订阅 `AppState`，同步完成后"待同步"自动变"已同步"，不再写死。
+- 品牌图标统一：新增 `widgets/brand_mark.dart`（`BrandMark` +
+  `LadleMarkPainter`，矢量复刻 `docs/branding/logo-2-ladle.svg`，圆环半径
+  42→36 以适配自适应图标 66% 安全区），顶栏、设置页、登录页三处共用，
+  与启动画面完全同源；顶栏圆形容器 `SinanSurface(color: BrandMark.plate)`。
+- 启动图标矢量化：新增 `drawable/ic_launcher_foreground.xml`（vector，
+  viewport 128 与 SVG 同坐标），自适应图标前景改指 drawable；删除 5 个密度的
+  `ic_launcher_foreground.png` 位图（API 24/25 仍用预渲染 `ic_launcher.png` 兜底）。
+  splash 与桌面图标在任意 DPI 下都清晰。
+- **DB 层测试基建**：`LocalDb` 增加纯 Dart 测试注入点（`testDirectory` /
+  `resetForTest`），dev_dependencies 引入 `sqflite_common_ffi` 用真 SQLite
+  回归同步队列；新增 `test/sync_queue_test.dart` 7 条——保留桌面结算口径、
+  hasPendingFor 口径、冲突行不互顶、bump 排除评论照片、评论下行指纹去重、
+  快照覆盖不清未传评论。
+- 测试工具 `tools/mobile_e2e/e2e/ui.py`：文本匹配纳入 `hint` 属性，
+  `sync.status` 在 Android 16+ 模拟器恢复全绿。
+- 版本 `0.0.8+8 → 0.0.9+9`（`pubspec.yaml` 与 `lib/app_info.dart` 两处一致）。
+
+### 验证
+- 桌面端 `dotnet build` 0 warning 0 error、`dotnet test` 220 条全过（累计新增 6 条）；
+  `tools/ui_smoke --launch --restart --write-test`：6 页明暗双主题截图、
+  新建→详情→阶段推进→手抄问题号删除全链路 PASS、圆角自检 warn=0；
+  深挖复核轮 `tools/ui_smoke --launch` 全页导航 + 3 弹窗 + 暗色主题全绿。
+- 手机端 `flutter analyze` 0 issue、`flutter test` 39 条全过（新增 10 条）、
+  `flutter build apk` 成功；`tools/mobile_e2e/run.py` 13 PASS / 0 FAIL。
+- **同步协议级 mock 测试**（Python 直连真实桌面端 5180）：46 项断言全过——
+  ping/配对（错码/过期码/复用/非法 body/第 9 台 device_limit/停用即失效）/
+  鉴权/create 幂等与 rejected 重发/stage 乐观锁与冲突重放/status no-op/
+  comment/游标分页 hasMore/快照字段/附件上传幂等与 sha256 校验与 8MB 上限与下载。
+  深挖复核轮再补 13 项：**并发同码配对恰好成功一台**、同码重放拒绝、
+  附件同 ID 换问题 400、手机评论 created_at 透传指纹一致、评论 op 重放
+  duplicate、conflict 重放重新评估不吞、游标超前空增量、limit=1 分页。
+- **模拟器真机联调**（Android 17，`10.0.2.2:5180`）：22 项断言全过——配对、
+  36 条种子下行、手机新建上行（主库重编三位序号）、push 型冲突"保留桌面 /
+  保留手机"两条路径均收敛（主库最终值逐条核对）、相册照片上传落盘、
+  杀桌面端离线新建 → 重启后 outbox 补传成功。
+  深挖复核轮（桌面 v0.0.10 新 APK）：**评论双向同步闭环**——桌面 UI 真实
+  添加评论（UIA 走 AddCommentCommand）→ 手机同步后详情页显示桌面评论；
+  手机发评论 → "上行 1 条 · 下行 1 条" → 角标"评论待传"翻"评论已同步"；
+  桌面主库 2 条评论、手机时间原样透传、指纹 0 重复；**push 型冲突真机回归**
+  ——桌面直改版本制造乐观锁差 → 手机同步出现冲突卡片 → 精确点"保留手机"
+  → 重发 applied → 桌面终值=手机值（owner/stage version 逐项核对）。
+- 启动图标目检：launcher 图标与 splash（米色底 + 磁勺）边缘锐利、圆环清晰；
+  登录页 / 顶栏 / 设置页三处品牌位与 splash 同源。
+- 数据脱敏：本轮联调全部使用 P7391 虚构数据与 ASCII 测试文案，
+  `tools/desensitize_scan.py` 0 命中（两轮复核均 0 命中）。
+
+
 
 ### 问题
 - 手机端多张卡片在圆角处出现"凸起的小包"：`GlassCard` 把 `boxShadow` 与半透明渐变

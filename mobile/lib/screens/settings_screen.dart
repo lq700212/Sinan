@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_info.dart';
 import '../state/app_state.dart';
 import '../theme/tokens.dart';
+import '../widgets/brand_mark.dart';
 import '../widgets/common.dart';
 import '../widgets/surface.dart';
 
@@ -186,19 +187,11 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
+                      // 关于卡品牌位：与启动画面同源的磁勺图标（圆形地盘）。
+                      SizedBox(
                         width: 34,
                         height: 34,
-                        decoration: BoxDecoration(
-                          gradient: p.primaryGradient,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Text('司',
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white)),
+                        child: const BrandMark(size: 34),
                       ),
                       const SizedBox(width: 10),
                       Expanded(

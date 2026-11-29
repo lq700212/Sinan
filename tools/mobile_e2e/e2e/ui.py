@@ -3,6 +3,11 @@
 Flutter 在 Android 上把语义文本放进 accessibility 的 `content-desc`，
 普通文本放进 `text`。所以匹配时同时看这两个属性，不能只查 text。
 
+新系统（Android 12+）上 Flutter 输入框的浮动标签（labelText）会落在
+EditText 的 `hint` 属性里，text/content-desc 都是空——所以匹配文本时
+还要看 hint，否则在 API 36+ 模拟器上"桌面端地址 / 配对码"这类输入框
+会被误判为不存在。
+
 所有等待都基于「重新 dump → 匹配」的轮询，不用固定 sleep 猜时间：
 - 页面切换、弹层出现、SnackBar 消失都能自动适应；
 - 单次 dump 在模拟器上通常 0.1–2 秒，比截图 + 视觉识别快得多。
@@ -44,6 +49,11 @@ class UiNode:
     @property
     def desc(self) -> str:
         return self.attrs.get('content-desc', '')
+
+    @property
+    def hint(self) -> str:
+        """输入框的占位标签（Flutter labelText 映射到这里，text 为空）。"""
+        return self.attrs.get('hint', '')
 
     @property
     def label(self) -> str:
@@ -101,10 +111,11 @@ class UiNode:
         精确点某个短标签（如底栏“待办”）时需要按行拆开看。
         """
         if regex is not None:
-            return bool(regex.search(self.text) or regex.search(self.desc))
+            return bool(regex.search(self.text) or regex.search(self.desc)
+                        or regex.search(self.hint))
         if value is None:
             return True
-        haystacks = (self.text, self.desc)
+        haystacks = (self.text, self.desc, self.hint)
         if contains:
             return any(value in s for s in haystacks)
         return any(value == s.strip() or value in s.splitlines() for s in haystacks)

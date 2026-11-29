@@ -303,4 +303,54 @@ void main() {
       expect(Rules.overdueDays(issue, today: today), 0);
     });
   });
+
+  group('serverVersionsOf', () {
+    // pull 型冲突"保留手机"的版本基准提取：桌面端下行快照（camelCase）→
+    // 待传操作重发时的 baseVersion。快照字段缺失/非法时不得误写版本号。
+    test('问题与各阶段版本分开提取', () {
+      final snapshot = Rules.serverVersionsOf({
+        'id': 'ISS-0001',
+        'version': 5,
+        'stages': [
+          {'code': 'plan', 'version': 2},
+          {'code': 'assembly', 'version': 7},
+        ],
+      });
+      expect(snapshot.issueVersion, 5);
+      expect(snapshot.stageVersions['plan'], 2);
+      expect(snapshot.stageVersions['assembly'], 7);
+    });
+
+    test('快照缺 stages 或字段非法时安全回退为 0', () {
+      final empty = Rules.serverVersionsOf({'id': 'ISS-0001'});
+      expect(empty.issueVersion, 0);
+      expect(empty.stageVersions, isEmpty);
+
+      final broken = Rules.serverVersionsOf({
+        'version': 'not-a-number',
+        'stages': 'not-a-list',
+      });
+      expect(broken.issueVersion, 0);
+      expect(broken.stageVersions, isEmpty);
+    });
+
+    test('阶段缺 version 或非正数提取为 0，调用方按 0 跳过不误写', () {
+      final snapshot = Rules.serverVersionsOf({
+        'version': 3,
+        'stages': [
+          {'code': 'plan'},
+          {'code': 'design', 'version': 'x'},
+          {'code': 'material', 'version': 0},
+          {'code': 'assembly', 'version': 4},
+        ],
+      });
+      expect(snapshot.issueVersion, 3);
+      // 缺失/非法/非正数一律 0：bump 时 version<=0 跳过该阶段，
+      // 保留旧 baseVersion 让服务端继续判冲突，绝不静默覆盖。
+      expect(snapshot.stageVersions['plan'], 0);
+      expect(snapshot.stageVersions['design'], 0);
+      expect(snapshot.stageVersions['material'], 0);
+      expect(snapshot.stageVersions['assembly'], 4);
+    });
+  });
 }

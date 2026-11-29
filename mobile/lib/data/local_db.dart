@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -22,13 +23,22 @@ class LocalDb {
   static const demoProjectId = 'PRJ-P7391';
   static const demoProjectCode = 'P7391';
 
+  /// 纯 Dart 测试注入点（sqflite_common_ffi 环境）：非空时 `database` 在该
+  /// 目录开库、跳过 assets 种子灌入（测试环境没有 path_provider/rootBundle，
+  /// 也不该灌 36 条演示数据）。生产代码永远不赋值，路径仍是应用文档目录。
+  @visibleForTesting
+  static String? testDirectory;
+
   Database? _db;
 
   Future<Database> get database async {
     final existing = _db;
     if (existing != null) return existing;
-    final dir = await getApplicationDocumentsDirectory();
-    final path = p.join(dir.path, 'sinan_mobile.db');
+    final testDir = LocalDb.testDirectory;
+    final path = testDir != null
+        ? p.join(testDir, 'sinan_mobile_test.db')
+        : p.join((await getApplicationDocumentsDirectory()).path,
+            'sinan_mobile.db');
     final db = await openDatabase(
       path,
       version: 4,
@@ -36,9 +46,19 @@ class LocalDb {
       onCreate: _create,
       onUpgrade: _upgrade,
     );
-    await _seedIfEmpty(db);
+    if (testDir == null) await _seedIfEmpty(db);
     _db = db;
     return db;
+  }
+
+  /// 测试里每个用例换独立目录重建库：关旧连接、清缓存，下一个 `database`
+  /// 读取时按 [directory] 重新建表，用例之间互不污染。
+  @visibleForTesting
+  Future<void> resetForTest(String directory) async {
+    final old = _db;
+    _db = null;
+    testDirectory = directory;
+    await old?.close();
   }
 
   Future<String> databasePath() async {

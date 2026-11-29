@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  自适应图标前景（矢量）：白色 50% 圆环 + 磁勺，几何与 docs/branding/logo-2-ladle.svg
+  逐点对应（128×128 viewBox 原坐标，vector 按 dp 尺寸自动缩放）。
+  用矢量代替位图的原因：Android 12+ 系统启动画面（windowSplashScreenAnimatedIcon）
+  会把前景放大到 200dp 以上，420dpi 模拟器需要 600px+ 的位图才不糊；
+  各密度 PNG（最大 432px）放大会发虚。矢量在任何 DPI、任何放大倍数下都清晰。
+  地盘色由 ic_launcher_background（#C5540A）承担，同 colors.xml。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <!-- 地盘圆环：圆心 (64,64) 半径 36，白色 50%，线宽 4（两段半圆弧拼整圆）。
+         半径取 36 而非 SVG 原稿的 42：自适应图标前景只有中心 66dp 是可视安全区
+         （对应本画布约半径 39），42 会整体被启动器与启动画面的圆形裁切裁掉。 -->
+    <path
+        android:pathData="M64,28 a36,36 0 1,0 0,72 a36,36 0 1,0 0,-72"
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="4"
+        android:fillColor="#00000000"/>
+    <!-- 磁勺：绕中心逆时针 38°（与 SVG rotate(-38 64 64) 一致） -->
+    <group
+        android:rotation="-38"
+        android:pivotX="64"
+        android:pivotY="64">
+        <!-- 勺头：圆心 (64,45) 半径 14 -->
+        <path
+            android:pathData="M64,31 a14,14 0 1,0 0,28 a14,14 0 1,0 0,-28"
+            android:fillColor="#FFFFFF"/>
+        <!-- 勺柄：上宽下尖 -->
+        <path
+            android:pathData="M58,52 L70,52 L66,92 L64,99 L62,92 Z"
+            android:fillColor="#FFFFFF"/>
+    </group>
+</vector>

@@ -140,7 +140,7 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
 | `issue` | `create` | 见上 | 手机新建问题；桌面端重编 `seq_no`（L001 占位作废） |
 | `issue_stage` | `upsert` | `owner_text` / `due_raw` / `due_date` / `state` / `actual_date` / `remark` | `entityId` 形如 `<issueId>:<stageCode>` |
 | `issue` | `status` | `{"status":"设计中"}` | 人工覆盖状态 |
-| `issue` | `comment` | `{"author":"张工","body":"..."}` | 追加现场评论 |
+| `issue` | `comment` | `{"author":"张工","body":"...","created_at":"2026-11-29T08:30:00.000"}` | 追加现场评论；`created_at` 是手机端本地时间，桌面端**沿用该时间落库**——下行快照里这条评论与手机本地行 (author, body, created_at) 指纹一致，手机端按指纹去重，同一条评论不会显示两遍。缺省时桌面端用服务器时间 |
 | `attachment` | `upload` | — | **不放进 push**，由手机端单独走附件端点 |
 
 响应 200：
@@ -174,7 +174,12 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
 - `conflict`：`baseVersion` 落后，`serverPayload` 是桌面端当前值；**手机端必须人工选一边**，
   不得静默覆盖。
 - `rejected`：数据不合法（问题不存在、机台号为空等），`message` 说明原因，操作留在队列。
-- `duplicate`：同一 `clientOpId` 已处理过，返回上次结果（内容同 applied/conflict）。
+- `duplicate`：同一 `clientOpId` **已 applied** 的操作重发，返回上次 applied 结果。
+
+**回执语义**：只有 `applied` 写幂等回执。`conflict` 与 `rejected` 不写——重发同一
+`clientOpId` 会重新评估：conflict 重发仍返回 conflict（桌面端若已再变更，则返回新的
+桌面值），保证"响应在网络中丢失后重放"的场景不会把冲突打包成 duplicate 而被手机端
+静默结算；rejected 重发给用户修正数据的机会。
 
 冲突语义：同一问题两端都改 → 只有手机端会收到 `conflict`（桌面端是主库，先写先赢）；
 手机端展示"保留手机 / 保留桌面"：

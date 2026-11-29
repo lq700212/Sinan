@@ -202,4 +202,197 @@ public class SyncServerTests
         server.Stop();
         Assert.False(server.IsRunning);
     }
+
+    /// <summary>
+    /// 非 JSON 请求体一律 400 bad_request，不允许 500：
+    /// ReadFromJsonAsync 对非 application/json 的 Content-Type 抛
+    /// InvalidOperationException（修复前冒成 500），对非法 JSON 抛 JsonException。
+    /// 现场排障时 500 只会让手机端显示"未知错误"，400 + 中文提示才可处置。
+    /// </summary>
+    [Fact]
+    public async Task HTTP层_非JSON请求体_错误Content_Type_返回400不500()
+    {
+        using var db = new TempDb();
+        var port = FreePort();
+        using var server = new SyncServer(db.Sync, db.Attachments, port);
+        server.Start();
+        Assert.True(server.IsRunning, server.LastError);
+
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}") };
+
+        // 1. 合法 JSON 结构 + 错误 Content-Type（第三方探测工具常见写法）。
+        var wrongType = new HttpRequestMessage(HttpMethod.Post, "/api/pair")
+        {
+            Content = new StringContent("{\"code\":\"123456\"}",
+                System.Text.Encoding.UTF8, "text/plain")
+        };
+        var wrongTypeResponse = await http.SendAsync(wrongType);
+        Assert.Equal(HttpStatusCode.BadRequest, wrongTypeResponse.StatusCode);
+        using (var json = await ReadJsonAsync(wrongTypeResponse))
+        {
+            Assert.Equal("bad_request", json.RootElement.GetProperty("error").GetString());
+        }
+
+        // 2. application/json + 非法 JSON 文本：JsonException 必须就地转 400。
+        var broken = new HttpRequestMessage(HttpMethod.Post, "/api/pair")
+        {
+            Content = new StringContent("{not json", System.Text.Encoding.UTF8, "application/json")
+        };
+        var brokenResponse = await http.SendAsync(broken);
+        Assert.Equal(HttpStatusCode.BadRequest, brokenResponse.StatusCode);
+
+        // 3. 带令牌的 push 同样受保护（鉴权在前，但 body 坏了也不能 500）。
+        var code = db.Sync.CreatePairCode();
+        var pair = await http.PostAsJsonAsync("/api/pair", new
+        {
+            code = code.Code, deviceName = "HTTP", model = "", platform = "android",
+            employeeNo = "engineer"
+        });
+        using (var pairJson = await ReadJsonAsync(pair))
+        {
+            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer", pairJson.RootElement.GetProperty("token").GetString() ?? "");
+        }
+        var brokenPush = new HttpRequestMessage(HttpMethod.Post, "/api/sync/push")
+        {
+            Content = new StringContent("garbage", System.Text.Encoding.UTF8, "application/json")
+        };
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.SendAsync(brokenPush)).StatusCode);
+
+        server.Stop();
+    }
+
+    /// <summary>
+    /// conflict / rejected 不写幂等回执：响应在网络中丢失后，手机端按同一 clientOpId
+    /// 重发时必须**重新评估**，而不是拿到打包成 duplicate 的旧结果。
+    /// 修复前 conflict 写回执 → 重放返回 duplicate → 手机端按已应用结算，
+    /// 冲突被静默吞掉，违反"冲突必须人工选择，禁止静默覆盖"的红线。
+    /// </summary>
+    [Fact]
+    public async Task HTTP层_冲突与拒绝不写回执_重发重新评估()
+    {
+        using var db = new TempDb();
+        var port = FreePort();
+        using var server = new SyncServer(db.Sync, db.Attachments, port);
+        server.Start();
+
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}") };
+        var code = db.Sync.CreatePairCode();
+        var pair = await http.PostAsJsonAsync("/api/pair", new
+        {
+            code = code.Code, deviceName = "重放手机", model = "", platform = "android",
+            employeeNo = "engineer"
+        });
+        using (var pairJson = await ReadJsonAsync(pair))
+        {
+            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer", pairJson.RootElement.GetProperty("token").GetString() ?? "");
+        }
+
+        // 建一条问题，桌面端把它推到版本 2。
+        var create = await http.PostAsJsonAsync("/api/sync/push", new
+        {
+            operations = new[]
+            {
+                new
+                {
+                    clientOpId = 1L, entity = "issue", entityId = "local-replay-1",
+                    op = "create", baseVersion = 0, clientTime = "2026-11-28T10:00:00Z",
+                    payload = new
+                    {
+                        seq_no = "L001", machine_code = "P7391103",
+                        title = "重放：冷却液渗漏", solution = "", status = "装配中",
+                        stage_code = "assembly", owner_text = "张工", due_raw = "11.29",
+                        state = "in_progress"
+                    }
+                }
+            }
+        });
+        using (var createJson = await ReadJsonAsync(create))
+        {
+            Assert.Equal("applied",
+                createJson.RootElement.GetProperty("results")[0].GetProperty("status").GetString());
+        }
+
+        // 阶段 upsert（baseVersion=1 → applied，桌面端推到版本 2）。
+        async Task<JsonDocument> PushStageAsync(long opId, string owner, string state) =>
+            await ReadJsonAsync(await http.PostAsJsonAsync("/api/sync/push", new
+            {
+                operations = new[]
+                {
+                    new
+                    {
+                        clientOpId = opId, entity = "issue_stage",
+                        entityId = "local-replay-1:assembly", op = "upsert",
+                        baseVersion = 1, clientTime = "2026-11-28T10:01:00Z",
+                        payload = new
+                        {
+                            owner_text = owner, due_raw = "11.30", state,
+                            actual_date = "", remark = ""
+                        }
+                    }
+                }
+            }));
+
+        using (var applied = await PushStageAsync(2, "李工", "done"))
+        {
+            Assert.Equal("applied", applied.RootElement.GetProperty("results")[0]
+                .GetProperty("status").GetString());
+        }
+
+        // 手机没拉到版本 2，仍用 baseVersion=1 上行 → conflict。
+        // 同一 clientOpId 重发（模拟响应丢失重放）：必须再次 conflict，
+        // 不能变成 duplicate。
+        var conflictOpId = 3L;
+        using (var conflict = await PushStageAsync(conflictOpId, "王工", "in_progress"))
+        {
+            Assert.Equal("conflict", conflict.RootElement.GetProperty("results")[0]
+                .GetProperty("status").GetString());
+        }
+        using (var replay = await PushStageAsync(conflictOpId, "王工", "in_progress"))
+        {
+            Assert.Equal("conflict", replay.RootElement.GetProperty("results")[0]
+                .GetProperty("status").GetString());
+        }
+
+        // rejected（问题描述为空）同样不写回执：同 opId 修正后重发要能 applied。
+        async Task<JsonDocument> PushCreateAsync(long opId, string title) =>
+            await ReadJsonAsync(await http.PostAsJsonAsync("/api/sync/push", new
+            {
+                operations = new[]
+                {
+                    new
+                    {
+                        clientOpId = opId, entity = "issue", entityId = "local-replay-2",
+                        op = "create", baseVersion = 0, clientTime = "2026-11-28T10:02:00Z",
+                        payload = new
+                        {
+                            seq_no = "L002", machine_code = "P7391103", title,
+                            solution = "", status = "装配中", stage_code = "plan",
+                            owner_text = "", due_raw = ""
+                        }
+                    }
+                }
+            }));
+
+        using (var rejected = await PushCreateAsync(4, "   "))
+        {
+            Assert.Equal("rejected", rejected.RootElement.GetProperty("results")[0]
+                .GetProperty("status").GetString());
+        }
+        using (var fixedUp = await PushCreateAsync(4, "重放：修正后的问题描述"))
+        {
+            Assert.Equal("applied", fixedUp.RootElement.GetProperty("results")[0]
+                .GetProperty("status").GetString());
+        }
+
+        // applied 的操作仍写回执：重放拿到 duplicate，不重复落库。
+        using (var duplicated = await PushStageAsync(2, "李工", "done"))
+        {
+            Assert.Equal("duplicate", duplicated.RootElement.GetProperty("results")[0]
+                .GetProperty("status").GetString());
+        }
+
+        server.Stop();
+    }
 }

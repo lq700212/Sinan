@@ -272,4 +272,31 @@ class Rules {
     });
     return list;
   }
+
+  /// pull 型冲突"保留手机"的版本基准：从桌面端下行的问题快照（camelCase JSON）
+  /// 里提取各实体的最新版本号，作为待传操作重发时的 baseVersion
+  /// （协议 `shared/api/sync-api.md` 第 5 节口径：保留手机 = 用 serverVersion
+  /// 作为新的 baseVersion 重发）。阶段与问题的版本号互相独立，分开返回。
+  /// 快照缺字段 / 字段类型不对 / 版本非正数时对应值为 0，调用方按 0 跳过该实体、
+  /// 保留旧 baseVersion 让服务端继续判冲突，绝不静默覆盖。
+  static ({int issueVersion, Map<String, int> stageVersions}) serverVersionsOf(
+      Map<String, dynamic> serverIssue) {
+    final rawStages = serverIssue['stages'];
+    return (
+      issueVersion: _intOf(serverIssue['version']),
+      stageVersions: {
+        for (final raw in (rawStages is List ? rawStages : const []))
+          if (raw is Map && raw['code'] is String)
+            raw['code'] as String: _intOf(raw['version']),
+      },
+    );
+  }
+
+  /// 同步快照数值字段的安全提取：桌面端正常下发 int，但协议演进/手改数据时
+  /// 可能出现字符串或 null，`as num?` 会直接抛 TypeError，这里统一转 0。
+  static int _intOf(Object? value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
 }

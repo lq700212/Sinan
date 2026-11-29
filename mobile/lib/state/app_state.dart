@@ -376,9 +376,26 @@ class AppState extends ChangeNotifier {
 
     try {
       final entries = await repository.pendingOutboxEntries();
-      final business =
-          entries.where((e) => e.entity != 'attachment').toList();
+      // payload 是写库时 jsonEncode 进去的，解析失败只可能是本机库损坏：
+      // 这类操作绝不能以空 payload 上行——服务端会把阶段/状态字段清成默认值，
+      // 桌面数据被静默污染。跳过并计入失败，留在队列里等人工检查。
+      final corrupted = <OutboxEntry>[];
+      final decodedBusiness = <(OutboxEntry, Map<String, dynamic>)>[];
+      for (final entry in entries) {
+        if (entry.entity == 'attachment') continue;
+        final payload = _decodeObject(entry.payload);
+        if (payload.isEmpty) {
+          corrupted.add(entry);
+        } else {
+          decodedBusiness.add((entry, payload));
+        }
+      }
+      final business = decodedBusiness.map((e) => e.$1).toList();
       final photos = entries.where((e) => e.entity == 'attachment').toList();
+      if (corrupted.isNotEmpty) {
+        failed += corrupted.length;
+        errors.add('${corrupted.length} 条队列操作数据损坏已跳过');
+      }
 
       if (business.isNotEmpty) {
         final results = await syncClient.push(
@@ -542,16 +559,35 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// 冲突处置：保留手机 = 用桌面最新版本号重发本机操作；
-  /// 保留桌面 = 用 serverPayload 覆盖本机对应字段。
+  /// 冲突处置。两类冲突走不同路径：
+  ///
+  /// **push 型**（op 是真实操作）：上行时桌面端判 baseVersion 落后。
+  /// 保留手机 = 用桌面最新版本号重发本机操作（新 opId，避免命中旧回执）；
+  /// 保留桌面 = 用 serverPayload 覆盖本机对应字段。操作已在上行时结算。
+  ///
+  /// **pull 型**（op == 'pull'，payload 无意义）：下行时发现桌面改了同一问题、
+  /// 而本机仍有未传操作。保留手机 = 不新增操作，把待传操作的 base_version
+  /// 提升为桌面最新版本（协议 5 节口径），下次同步自然覆盖；
+  /// 保留桌面 = 服务器快照覆盖本机，并结算本机未传的业务操作
+  /// （照片除外），否则旧 baseVersion 下次必然再撞冲突，条目永远收不掉。
   Future<void> resolveConflict(SyncConflict conflict,
       {required bool keepMobile}) async {
     try {
-      if (keepMobile) {
+      if (conflict.op == 'pull') {
+        final map = _decodeObject(conflict.serverPayload);
+        if (keepMobile) {
+          await repository.bumpOutboxBaseVersions(conflict.entityId, map);
+        } else {
+          if (conflict.entity == 'issue') {
+            await repository.applyServerIssue(map);
+          }
+          await repository.settleOutboxFor(conflict.entityId);
+        }
+      } else if (keepMobile) {
         await repository.requeueOperation(
           entity: conflict.entity,
           entityId: conflict.entityId,
-          op: conflict.op == 'pull' ? 'upsert' : conflict.op,
+          op: conflict.op,
           payload: conflict.payload,
           baseVersion: conflict.serverVersion,
         );

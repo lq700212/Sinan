@@ -50,8 +50,10 @@ public sealed class SyncRepository
     // ---------------------------------------------------------------------
 
     /// <summary>
-    /// 生成一次性 6 位配对码（10 分钟有效）。顺手清掉已用/过期的旧码，
-    /// 避免设置页二维码越积越多；同一时刻只保留最近生成的一个未使用码。
+    /// 生成一次性 6 位配对码（10 分钟有效）。配对码是一次性凭据，无保留价值：
+    /// 生成新码即作废之前所有码（已用 / 过期 / 未用过期内的全部清掉），
+    /// 保证同一时刻库里至多只有一个可用码——绕过 UI 会话直接调本方法（测试、
+    /// 未来新入口）也不会出现"两张二维码都能配对"的口子。
     /// </summary>
     public PairCodeInfo CreatePairCode()
     {
@@ -62,11 +64,7 @@ public sealed class SyncRepository
         using var connection = _database.Open();
         using (var cleanup = connection.CreateCommand())
         {
-            cleanup.CommandText = """
-                DELETE FROM pair_codes
-                WHERE used=1 OR expires_at < $now
-                """;
-            cleanup.Parameters.AddWithValue("$now", now.ToString("O"));
+            cleanup.CommandText = "DELETE FROM pair_codes";
             cleanup.ExecuteNonQuery();
         }
 
@@ -221,6 +219,18 @@ public sealed class SyncRepository
                 return Fail("device_limit", $"已配对 {MaxDevices} 台设备，请先在桌面端移除旧设备。");
         }
 
+        // 原子占用配对码：两个请求同时用同一码时（Kestrel 并发、或现场两台手机
+        // 扫了同一张二维码同时提交），只有一个 UPDATE 能把 used 从 0 改成 1，
+        // 另一个按"已被使用"拒绝。先占用后建设备，防止并发配对产出两台设备。
+        // 占用成功但后续建设备失败时码已消耗——重新生成一个即可，一次性码无重放价值。
+        using (var consume = connection.CreateCommand())
+        {
+            consume.CommandText = "UPDATE pair_codes SET used=1 WHERE code=$code AND used=0";
+            consume.Parameters.AddWithValue("$code", code);
+            if (consume.ExecuteNonQuery() == 0)
+                return Fail("pair_code_invalid", "配对码已被使用，请重新生成。");
+        }
+
         var deviceId = IdGen.NewDeviceId();
         var token = "v1_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
         var now = AppTime.UtcNowIso();
@@ -242,13 +252,6 @@ public sealed class SyncRepository
             insert.Parameters.AddWithValue("$hash", Sha256Hex(token));
             insert.Parameters.AddWithValue("$now", now);
             insert.ExecuteNonQuery();
-        }
-
-        using (var consume = connection.CreateCommand())
-        {
-            consume.CommandText = "UPDATE pair_codes SET used=1 WHERE code=$code";
-            consume.Parameters.AddWithValue("$code", code);
-            consume.ExecuteNonQuery();
         }
 
         return new PairOutcome
@@ -296,7 +299,11 @@ public sealed class SyncRepository
                 };
             }
 
-            if (result.Status != "rejected")
+            // rejected / conflict 都不写回执：rejected 由用户修正后重发同一 opId；
+            // conflict 重发时必须重新评估——写回执会让响应丢失后的重放拿到
+            // "duplicate"（内容还是上次的冲突值），手机端按已应用结算，冲突就被
+            // 静默吞掉了，违反"冲突必须人工选择"的红线。
+            if (result.Status is not ("rejected" or "conflict"))
                 WriteReceipt(device.Id, op.ClientOpId, result);
             results.Add(result);
         }
@@ -435,7 +442,12 @@ public sealed class SyncRepository
         if (body.Length == 0) return Rejected(op, "评论内容不能为空。");
 
         var author = GetString(op.Payload, "author").Trim();
-        _issues.AddComment(issue.Id, body, UserFor(device, author));
+        // created_at 透传手机端的原始时间：桌面落库沿用现场时刻，
+        // 手机端按 (author, body, created_at) 指纹去重下行评论时才能对上，
+        // 否则桌面补的 UTC 服务器时间和手机本地时间对不上，同一条评论会显示两遍。
+        var createdAt = GetString(op.Payload, "created_at").Trim();
+        _issues.AddComment(issue.Id, body, UserFor(device, author),
+            createdAt.Length > 0 ? createdAt : null);
         var after = _issues.Get(issue.Id) ?? issue;
         return Applied(op, after);
     }
@@ -520,16 +532,19 @@ public sealed class SyncRepository
 
         using var connection = _database.Open();
 
-        // 幂等：同一 attachmentId 只落一次盘。
+        // 幂等：同一 attachmentId 只落一次盘；归属问题不同说明 ID 被误用
+        //（正常 uuid 不会撞，防御第三方客户端复用 ID 把照片挂错问题）。
         using (var existing = connection.CreateCommand())
         {
             existing.CommandText = """
-                SELECT id, stored_path, size FROM attachments WHERE id=$id
+                SELECT id, issue_id, stored_path, size FROM attachments WHERE id=$id
                 """;
             existing.Parameters.AddWithValue("$id", attachmentId);
             using var reader = existing.ExecuteReader();
             if (reader.Read())
             {
+                if (!string.Equals(reader.Str("issue_id"), issueId, StringComparison.Ordinal))
+                    return AttachmentFail("bad_request", "附件 ID 已被其他问题占用，请重新拍照上传。");
                 return new AttachmentUploadResult
                 {
                     Ok = true,
