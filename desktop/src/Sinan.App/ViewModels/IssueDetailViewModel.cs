@@ -39,6 +39,11 @@ public sealed class IssueDetailViewModel : ObservableObject
     private bool _isEditingDetails;
     private bool _isManagingAttachments;
 
+    // 时间管理编辑态：本地时间，控件 DateTimeField 弹出日历 + 时钟，
+    // 保存时由 AppTime.ComposeUtc 归一化成 UTC ISO（与新建弹窗同一口径）。
+    private DateTime? _startAt;
+    private DateTime? _endAt;
+
     public IssueDetailViewModel(App app, INavigationService nav, Issue issue)
     {
         _app = app;
@@ -63,6 +68,7 @@ public sealed class IssueDetailViewModel : ObservableObject
         RefreshCommand = new RelayCommand(Reload);
         ToggleDetailsEditCommand = new RelayCommand(() => IsEditingDetails = !IsEditingDetails);
         ToggleAttachmentsCommand = new RelayCommand(() => IsManagingAttachments = !IsManagingAttachments);
+        ClearEndTimeCommand = new RelayCommand(() => EndAt = null);
 
         // 设计稿 dlg-stage / dlg-del / dlg-photo 三个弹窗入口。
         EditStageCommand = new AsyncRelayCommand(EditStageAsync);
@@ -110,6 +116,12 @@ public sealed class IssueDetailViewModel : ObservableObject
     /// <summary>解决措施（设计稿 .detail-measure 的 .dm-v）；空值给破折号，不留半截。</summary>
     public string MeasureDisplay =>
         string.IsNullOrWhiteSpace(_issue.Solution) ? "—" : _issue.Solution;
+
+    // ---- 时间管理展示（客户 2026-11-29 需求）----
+    public string StartAtDisplay => _issue.StartAtDisplay;
+    public string EndAtDisplay => _issue.EndAtDisplay;
+    public string DurationDisplay => _issue.DurationText;
+    public bool HasTimeRecord => _issue.StartAtLocal.HasValue || _issue.EndAtLocal.HasValue;
 
     public string SourceRowDisplay => _issue.SourceRow?.ToString() ?? "—";
     public string SourceRowText => _issue.SourceRow.HasValue
@@ -270,6 +282,22 @@ public sealed class IssueDetailViewModel : ObservableObject
         set => SetProperty(ref _category, value);
     }
 
+    // ---- 时间管理：可编辑的开始/结束时间（本地时间） ----
+
+    public DateTime? StartAt
+    {
+        get => _startAt;
+        set => SetProperty(ref _startAt, value);
+    }
+
+    public DateTime? EndAt
+    {
+        get => _endAt;
+        set => SetProperty(ref _endAt, value);
+    }
+
+    public RelayCommand ClearEndTimeCommand { get; private set; } = null!;
+
     public string Status
     {
         get => _status;
@@ -393,6 +421,11 @@ public sealed class IssueDetailViewModel : ObservableObject
         Priority = string.IsNullOrWhiteSpace(_issue.Priority) ? "中" : _issue.Priority;
         Category = _issue.Category;
         Status = _issue.Status;
+
+        // 时间字段回填：库内存 UTC，界面用本地时间（DateTimeField 只到分钟）。
+        _startAt = _issue.StartAtLocal;
+        _endAt = _issue.EndAtLocal;
+        OnPropertiesChanged(nameof(StartAt), nameof(EndAt));
     }
 
     private void RebuildCollections()
@@ -425,7 +458,9 @@ public sealed class IssueDetailViewModel : ObservableObject
             nameof(IsNotInverted), nameof(DesignDueShort), nameof(AssemblyDueShort),
             nameof(InvertedRankText), nameof(LastUpdatedLine), nameof(HasStageNote),
             nameof(StageNoteLabel), nameof(StageNoteText), nameof(StageNoteTime),
-            nameof(StageNotePhotoText), nameof(CommentCount), nameof(ActivityCount));
+            nameof(StageNotePhotoText), nameof(CommentCount), nameof(ActivityCount),
+            nameof(StartAtDisplay), nameof(EndAtDisplay), nameof(DurationDisplay),
+            nameof(HasTimeRecord));
     }
 
     private async Task SaveDetailsAsync()
@@ -449,8 +484,13 @@ public sealed class IssueDetailViewModel : ObservableObject
             var priority = Priority;
             var category = Category?.Trim() ?? "";
 
+            // 时间管理：本地时间 → UTC ISO；界面清空 = 传空串明确清掉该时间，
+            // 与"本次不动"（null）区分；仓储按此语义落库并写审计。
+            var startAt = AppTime.ComposeUtc(StartAt) ?? "";
+            var endAt = AppTime.ComposeUtc(EndAt) ?? "";
+
             await Task.Run(() => _app.Issues.UpdateDetails(id, title, solution, completion,
-                priority, category, user));
+                priority, category, user, startAt, endAt));
 
             OnSaved("主信息已保存。");
         }

@@ -227,6 +227,8 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                         children: [
                           _summaryCard(issue, p),
                           const SizedBox(height: 12),
+                          _timeCard(issue, p),
+                          const SizedBox(height: 12),
                           SectionTitle(
                             title: '四阶段',
                             subtitle: '点某一行直接填写该阶段',
@@ -368,8 +370,73 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
     );
   }
 
-  Widget _tag(SinanPalette p, String text, {Color? color}) {
-    final c = color ?? p.faint;
+  /// 时间管理卡（客户 2026-11-29 需求）：实际开始/结束时间 + 实际耗时。
+  /// 只读展示：手机端新建时录入，桌面端可修正；耗时口径与桌面 `Issue.DurationText` 同源
+  /// （Rules.durationLabel），不参与逾期统计。
+  Widget _timeCard(Issue issue, SinanPalette p) {
+    final duration = Rules.durationLabel(issue.startAt, issue.endAt,
+        closed: issue.isClosed);
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.schedule, size: 15, color: p.primary),
+              const SizedBox(width: 6),
+              Text('时间管理',
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: p.fg)),
+              const Spacer(),
+              Flexible(
+                child: Text(
+                  duration,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.primary,
+                      fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          _timeLine(p, '开始', Rules.formatDateTime(issue.startAt)),
+          const SizedBox(height: 3),
+          _timeLine(p, '结束', Rules.formatDateTime(issue.endAt)),
+        ],
+      ),
+    );
+  }
+
+  Widget _timeLine(SinanPalette p, String label, String value) {
+    final empty = value == '—';
+    return Row(
+      children: [
+        SizedBox(
+          width: 32,
+          child: Text(label,
+              style: TextStyle(fontSize: 10.5, color: p.muted)),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 11,
+            color: empty ? p.faint : p.fg,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _tag(SinanPalette p, String text, {Color? color}) {    final c = color ?? p.faint;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(

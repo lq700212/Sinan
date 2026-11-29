@@ -1,0 +1,170 @@
+<UserControl x:Class="Sinan.App.Controls.DateTimeField"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
+             xmlns:controls="clr-namespace:Sinan.App.Controls"
+             Height="32"
+             Focusable="True"
+             FocusVisualStyle="{x:Null}"
+             FontFamily="{DynamicResource Font.Ui}">
+
+    <!--
+      ============================================================================
+      日期时间输入框（客户 2026-11-30 反馈后重做）
+      · 收起态：一枚与 Input.Text 同款的胶囊输入框，显示 yyyy-MM-dd HH:mm，右缘时钟图标；
+      · 点击后在下方弹出"日历 + 时钟"面板：左边点日历选日期，右边表盘拨小时/分钟；
+      · 选完小时自动切分钟；底部「取消 / 确定」，点面板外面等同取消（不落值）。
+      取代上一版的"DatePicker + 时数字框 + 分数字框"三件套：现场反馈那样太碎。
+      ============================================================================
+    -->
+
+    <UserControl.Resources>
+        <!-- 输入框文字：有值用正文色，空值用弱色 + 中文占位。 -->
+        <Style x:Key="FieldValueText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Fg}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Empty">
+                    <Setter Property="FontFamily" Value="{DynamicResource Font.Ui}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Faint}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 弹层顶部的大号"时:分"：当前正在拨的那一位用主色，另一位弱化。 -->
+        <Style x:Key="TimePartText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}"/>
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Active">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.55"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+
+    <Grid>
+        <!-- 收起态输入框（点哪都能打开；焦点在键盘上时也能用 Enter/空格打开） -->
+        <views:KxCapsuleBorder x:Name="Shell" Cursor="Hand"
+                               Background="{DynamicResource Brush.Input}"
+                               BorderThickness="1">
+            <views:KxCapsuleBorder.Style>
+                <Style TargetType="views:KxCapsuleBorder">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.PrimaryLine}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.PrimaryLine}"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </views:KxCapsuleBorder.Style>
+
+            <Grid Margin="10,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ValueText" Style="{StaticResource FieldValueText}"
+                           Text="选择日期与时间"/>
+                <!-- 时钟图标：圆 + 时针 + 分针，全部走主题弱色描边 -->
+                <Grid Grid.Column="1" Width="14" Height="14" VerticalAlignment="Center">
+                    <Ellipse Stroke="{DynamicResource Brush.Muted}" StrokeThickness="1.2"/>
+                    <Line X1="7" Y1="7.4" X2="7" Y2="3.6"
+                          Stroke="{DynamicResource Brush.Muted}" StrokeThickness="1.2"/>
+                    <Line X1="7" Y1="7.4" X2="9.7" Y2="8.8"
+                          Stroke="{DynamicResource Brush.Muted}" StrokeThickness="1.2"/>
+                </Grid>
+            </Grid>
+        </views:KxCapsuleBorder>
+
+        <!-- 选择面板：日历 + 时钟。Margin 12 给阴影留渲染空间（Popup 不裁剪但不留会被切）。 -->
+        <Popup x:Name="Pop" Placement="Bottom" VerticalOffset="-2"
+               AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade"
+               Opened="OnPopOpened" Closed="OnPopClosed">
+            <Grid Margin="12">
+                <Border Background="{DynamicResource Brush.Panel}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                        CornerRadius="16" Padding="16,14"
+                        Effect="{DynamicResource Fx.CardShadowSoft}">
+                    <StackPanel>
+                        <!-- 顶部：正在拨的时分（点"时"/"分"切换表盘模式） -->
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="HourText" Style="{StaticResource TimePartText}"
+                                           Text="00" MouseLeftButtonUp="OnHourHeaderClick"
+                                           ToolTip="点这里拨小时"/>
+                                <TextBlock Text=":" FontSize="22" FontWeight="Bold" Margin="2,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.Muted}"/>
+                                <TextBlock x:Name="MinuteText" Style="{StaticResource TimePartText}"
+                                           Text="00" MouseLeftButtonUp="OnMinuteHeaderClick"
+                                           ToolTip="点这里拨分钟"/>
+                                <TextBlock Text="时 / 分" FontSize="10.5" Margin="8,0,0,2"
+                                           VerticalAlignment="Bottom"
+                                           Foreground="{DynamicResource Brush.Faint}"/>
+                            </StackPanel>
+                            <TextBlock Text="点日期 + 拨时钟" FontSize="10.5"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.Faint}"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 日历：沿用输入控件的浅底深字弹层口径（系统 Calendar 模板只有浅色族） -->
+                            <Calendar x:Name="Cal" Grid.Column="0"
+                                      Style="{StaticResource Input.Calendar}"
+                                      Width="232" Height="212"
+                                      SelectedDatesChanged="OnCalendarSelected"/>
+
+                            <!-- 时钟表盘：小时 0–23 一圈；分钟 00–55 一圈 -->
+                            <controls:ClockFace x:Name="Clock" Grid.Column="2"
+                                                Width="212" Height="212"
+                                                PanelBrush="{DynamicResource Brush.CardWell}"
+                                                BorderBrush="{DynamicResource Brush.Border}"
+                                                AccentBrush="{DynamicResource Brush.Primary}"
+                                                OnAccentBrush="{DynamicResource Brush.OnPrimary}"
+                                                TextBrush="{DynamicResource Brush.Muted}"
+                                                ValuePicked="OnClockValuePicked"/>
+                        </Grid>
+
+                        <!-- 底部操作：取消丢弃草稿；确定才写回 SelectedValue -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                    Margin="0,12,0,0">
+                            <Button Content="取消" Style="{StaticResource Btn.Secondary}"
+                                    Width="72" Height="30" Margin="0,0,8,0"
+                                    Click="OnCancelClick"/>
+                            <Button Content="确定" Style="{StaticResource Btn.Primary}"
+                                    Width="80" Height="30"
+                                    Click="OnConfirmClick"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Popup>
+    </Grid>
+</UserControl>

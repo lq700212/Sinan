@@ -59,9 +59,10 @@ public sealed class Database
     /// <summary>
     /// 2：devices 增加 platform/user_id，新增 sync_receipts（上行幂等回执）。
     /// 3：users 增加 avatar（头像文件名），comments 增加 author_name（作者昵称原文）。
+    /// 4：issues 增加 start_at / end_at（问题级实际开始/结束时间，UTC ISO，可空）。
     /// 修改 shared/db/schema.sql 时必须同步升这里并补迁移。
     /// </summary>
-    public const int SchemaVersion = 3;
+    public const int SchemaVersion = 4;
 
     private readonly string _connectionString;
 
@@ -144,6 +145,13 @@ public sealed class Database
             // 均带默认值：老库整列补齐，不影响已有行。
             EnsureColumn(connection, "users", "avatar", "TEXT NOT NULL DEFAULT ''");
             EnsureColumn(connection, "comments", "author_name", "TEXT NOT NULL DEFAULT ''");
+        }
+        if (from < 4)
+        {
+            // 问题级实际开始/结束时间（客户 2026-11-29 提的时间管理需求）。
+            // 可空：历史 Excel 导入的问题没有这两个值，不伪造；老库整列补 NULL。
+            EnsureColumn(connection, "issues", "start_at", "TEXT");
+            EnsureColumn(connection, "issues", "end_at", "TEXT");
         }
     }
 

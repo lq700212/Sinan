@@ -543,6 +543,8 @@ class AppState extends ChangeNotifier {
     String ownerText = '',
     String dueRaw = '',
     String? status,
+    DateTime? startAt,
+    DateTime? endAt,
   }) async {
     final project = _currentProject;
     if (project == null) {
@@ -558,6 +560,8 @@ class AppState extends ChangeNotifier {
       ownerText: ownerText,
       dueRaw: dueRaw,
       status: status,
+      startAt: startAt,
+      endAt: endAt,
     );
     await refresh();
     return issue;

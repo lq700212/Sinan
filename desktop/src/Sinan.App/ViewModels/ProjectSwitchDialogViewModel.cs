@@ -8,7 +8,7 @@ using Sinan.Core.Models;
 namespace Sinan.App.ViewModels;
 
 /// <summary>
-/// 切换总项目（总览头卡"进行中"右侧入口）。
+/// 切换总项目（总览头卡"切换 / 新建项目"入口）。
 ///
 /// 交互口径（用户明确要求）：弹出总项目列表，点某个项目即切换，不再多一步确认。
 /// 每行显示实时规模（分项目 / 设备 / 问题），全部由 ProjectRepository.ListSummaries

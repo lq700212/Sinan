@@ -31,6 +31,37 @@ public static class AppTime
 
     public static DateTime? ToLocal(string? iso) => ParseIso(iso)?.ToLocalTime();
 
+    /// <summary>
+    /// 界面本地时间（DateTimeField 的 SelectedValue）合成 UTC ISO；
+    /// null 返回 null（表示"未记录"）。秒与毫秒归零——选择器只精确到分钟。
+    /// 新建问题弹窗与详情页编辑共用同一口径；View 层不碰时区。
+    /// </summary>
+    public static string? ComposeUtc(DateTime? local)
+    {
+        if (!local.HasValue) return null;
+        // 选择器产出的 Kind 是 Unspecified，按本地时间解释；显式标注避免
+        // ToUniversalTime 在不同 Kind 下的歧义。
+        var value = DateTime.SpecifyKind(local.Value, DateTimeKind.Local);
+        var minute = new DateTime(value.Year, value.Month, value.Day,
+            value.Hour, value.Minute, 0, DateTimeKind.Local);
+        return minute.ToUniversalTime()
+            .ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// 把界面/上行给的时间统一成 UTC ISO（毫秒 + Z）；空串返回 null。
+    /// 无法解析时抛 <see cref="InvalidOperationException"/>——时间字段宁可拒绝保存，
+    /// 也不能静默写错（同步上行里会被转成 rejected，提示用户修正）。
+    /// </summary>
+    public static string? NormalizeIso(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var parsed = ParseIso(value)
+            ?? throw new InvalidOperationException($"时间格式不正确：{value}");
+        return parsed.ToUniversalTime()
+            .ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+    }
+
     public static string Display(string? iso, string format = "MM-dd HH:mm")
     {
         var local = ToLocal(iso);

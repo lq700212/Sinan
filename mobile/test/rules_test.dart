@@ -353,4 +353,67 @@ void main() {
       expect(snapshot.stageVersions['assembly'], 4);
     });
   });
+
+  group('时间管理（开始/结束时间）', () {
+    test('formatDateTime 空值给破折号，有值按本地时分展示', () {
+      expect(Rules.formatDateTime(null), '—');
+      final local = DateTime(2026, 11, 29, 9, 5);
+      expect(Rules.formatDateTime(local), '2026-11-29 09:05');
+    });
+
+    test('durationLabel 两边都有按跨度算', () {
+      final start = DateTime(2026, 11, 29, 9, 0);
+      expect(
+          Rules.durationLabel(start, DateTime(2026, 11, 29, 11, 30),
+              closed: true),
+          '2 小时 30 分');
+      expect(
+          Rules.durationLabel(start, DateTime(2026, 12, 1, 10, 0),
+              closed: true),
+          '2 天 1 小时');
+      expect(
+          Rules.durationLabel(start, DateTime(2026, 11, 29, 9, 20),
+              closed: true),
+          '20 分钟');
+    });
+
+    test('durationLabel 只有开始且未关闭：算到 now 并标进行中', () {
+      final start = DateTime(2026, 11, 29, 9, 0);
+      final now = DateTime(2026, 11, 29, 10, 15);
+      expect(
+          Rules.durationLabel(start, null, closed: false, now: now),
+          '进行中 · 已 1 小时 15 分');
+    });
+
+    test('缺开始 / 已关闭但没有结束 / 结束早于开始：破折号，不编数字', () {
+      final start = DateTime(2026, 11, 29, 9, 0);
+      expect(Rules.durationLabel(null, start, closed: false), '—');
+      // 已关闭但结束时间为空：不再用"当前时刻"凑一个假耗时。
+      expect(Rules.durationLabel(start, null, closed: true), '—');
+      expect(
+          Rules.durationLabel(start, DateTime(2026, 11, 29, 8, 0),
+              closed: true),
+          '—');
+    });
+
+    test('Issue.copyWith 能写入与清空开始/结束时间', () {
+      final issue = Issue(
+        id: 'x',
+        seqNo: '001',
+        machineCode: 'P7391101',
+        subprojectCode: 'P7391-01',
+        title: 't',
+        solution: '',
+        status: IssueStatuses.assembling,
+        stages: const [],
+      );
+      final start = DateTime(2026, 11, 29, 9, 0);
+      final withTime = issue.copyWith(startAt: start, endAt: start);
+      expect(withTime.startAt, start);
+      expect(withTime.endAt, start);
+      final cleared = withTime.copyWith(clearEndAt: true);
+      expect(cleared.endAt, isNull);
+      expect(cleared.startAt, start);
+    });
+  });
 }

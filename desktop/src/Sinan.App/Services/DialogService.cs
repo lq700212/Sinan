@@ -51,7 +51,7 @@ public interface IDialogService
     ExportConfirmResult? ConfirmExport(ExportConfirmRequest request);
 
     /// <summary>
-    /// 切换总项目（总览头卡"切换项目"）：列出全部项目与实时规模，点行即切换；
+    /// 切换总项目（总览头卡"切换 / 新建项目"）：列出全部项目与实时规模，点行即切换；
     /// 底部可转去"新建总项目"。返回 null 表示取消。
     /// </summary>
     ProjectSwitchResult? PickProject(ProjectSwitchRequest request);

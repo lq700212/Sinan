@@ -9,7 +9,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203.14-02569B?logo=flutter&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![Excel](https://img.shields.io/badge/Excel-.xls%20%2B%20.xlsx-217346?logo=microsoftexcel&logoColor=white)
-![Version](https://img.shields.io/badge/version-v0.1.0-D97706)
+![Version](https://img.shields.io/badge/version-v0.1.1-D97706)
 
 </div>
 
@@ -131,11 +131,17 @@
 
 桌面端是唯一主库，负责建库、迁移、附件归档与导出。照片按 `attachments/{issueId}/` 存放，导出 ZIP 同时生成 `manifest.csv`；删除问题只写 `deleted_at`，不物理删附件。
 
+**时间管理（v0.1.1 新增）**
+
+新建问题时记录"实际开始/结束时间"（点击输入框弹出日历 + 时钟表盘，选完小时自动切分钟）：开始默认当前时刻，结束可留空；问题关闭且结束为空时自动补当前时刻。详情页按 `结束 − 开始` 展示实际耗时，进行中的问题显示"已用多久"。该口径只作展示，逾期统计仍只认阶段计划日 `due_date`。
+
 ## 手机端
 
 **离线优先，先记后传**
 
 没有网络也能记录：新建问题、推进阶段、拍照全部先落本机 SQLite，同时写入 outbox 待传队列。同步页展示真实队列与真实结果：配对后按队列补传，冲突逐条让人工选择，不伪造"已同步 / 已连接"。
+
+新建问题用系统日期 + 时间选择器记下实际开始/结束时间（结束可留空），详情页展示实际耗时；数据随问题一起上行，桌面端收下同一份值。
 
 **拍照与看图**
 
@@ -256,7 +262,7 @@ Sinan/
 | --- | --- |
 | 桌面端 | .NET 10 + WPF（`net10.0-windows`），MVVM，自写最小 `ObservableObject` / `RelayCommand` |
 | 手机端 | Flutter + Dart 3.14，MVVM，`sqflite` + `shared_preferences`（Android 可构建，iOS 仅设计支持） |
-| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.1.0 |
+| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.1.1 |
 | 数据库 | SQLite（WAL，单文件），`Microsoft.Data.Sqlite` 10.0；15 张表 |
 | Excel | NPOI 2.7.3，同时支持 `.xls`（BIFF8）与 `.xlsx` |
 | 复用库 | `Kaleidoscope.UI`：窗基类、标题栏、胶囊圆角控件、圆角自检 |
@@ -273,10 +279,10 @@ python tools/build_release.py --desktop-only   # 只打桌面安装包 + 绿色�
 python tools/build_release.py                  # 双端一起出包（先同步版本、跑两端测试）
 ```
 
-主交付是 `dist/司南_0.1.0_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
+主交付是 `dist/司南_0.1.1_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
 可自选安装目录（默认 `Program Files\司南`）、默认勾选创建桌面快捷方式与开始菜单项，
 装完可直接勾选运行司南；卸载会保留 `%LOCALAPPDATA%\Sinan` 下的现场数据。
-同时产出 `dist/司南_0.1.0_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
+同时产出 `dist/司南_0.1.1_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
 约 80.7MB），现场排障或临时机器更方便。脚本同时刷新 `dist/SHA256SUMS.txt`。
 直接拷贝 `bin\Debug` 目录是不行的：目标机器没装 .NET Desktop Runtime 时会弹
 "You must install or update .NET to run this application"。
@@ -335,9 +341,9 @@ python tools/build_release.py                 # 双端一起出包
 
 | 文件 | 说明 |
 |---|---|
-| `司南_0.1.0.apk` | universal 单包（约 32.7MB）：一个包覆盖所有机型，微信/U 盘分享首选 |
-| `司南_0.1.0_arm64-v8a.apk` | 现场首选（约 12.5MB）：Android 7+ 主流 64 位手机 |
-| `司南_0.1.0_armeabi-v7a.apk` | 32 位老机型兜底（约 11.9MB） |
+| `司南_0.1.1.apk` | universal 单包（约 32.7MB）：一个包覆盖所有机型，微信/U 盘分享首选 |
+| `司南_0.1.1_arm64-v8a.apk` | 现场首选（约 12.5MB）：Android 7+ 主流 64 位手机 |
+| `司南_0.1.1_armeabi-v7a.apk` | 32 位老机型兜底（约 11.9MB） |
 | `SHA256SUMS.txt` | 上述产物的 SHA-256，便于传输后校验 |
 
 脚本会先跑 `flutter test`，再依次构建 universal 与 split 包，并自动用 `aapt` 复核

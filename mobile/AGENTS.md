@@ -33,7 +33,7 @@
 | 框架 | **Flutter 3.50 + Dart 3.14** | 只构建 Android；业务代码全部 Dart |
 | 架构 | **MVVM**：View / `AppState`（ChangeNotifier）/ Repository / LocalDb | 不引状态管理库；`provider` 都不用 |
 | 状态 | `lib/state/app_state.dart` | 只做编排；业务规则在 `models/rules.dart` |
-| 本地库 | **sqflite**（schema v6） | 建表口径对照 `shared/db/schema.sql`，只保留现场需要的字段 |
+| 本地库 | **sqflite**（schema v7） | 建表口径对照 `shared/db/schema.sql`，只保留现场需要的字段 |
 | 配置 | shared_preferences | 主题等轻量偏好 |
 | 拍照/选图 | image_picker | 长边 1600px、质量 82 |
 | 主题 | `SinanPalette` 明/暗两套 Token | 只允许引用 Token，禁止在页面里写死色值 |
@@ -51,7 +51,7 @@ mobile/
 │  ├─ widgets/               ← 玻璃卡片、Chip、阶段点、KPI、空状态、照片缩略图
 │  └─ screens/               ← 登录 / 五槽主壳 / 项目 / 分项目 / 台账 / 详情 / 新建 / 机台 / 同步 / 设置 / 看图
 ├─ assets/seed/              ← 与桌面端同一份 36 条种子
-├─ test/                     ← 纯规则回归（当前 29 条）
+├─ test/                     ← 纯规则回归（当前 58 条）
 ├─ android/                  ← Flutter Android 宿主壳
 └─ ios/                      ← 仅设计支持，本机无法构建
 ```
@@ -131,14 +131,18 @@ mobile/
 - 一屏只保留 1 个主操作；主按钮固定在底部可达区域。
 - 演示照片用占位 + "演示"角标，不伪装成真实现场照片；汇总卡片上的演示数字要标注。
 - 详情页照片指标优先取真实附件数；0 张时不标"演示"。
-- 新建问题"保存并继续"：保留机台，清空描述/措施/责任人/日期/照片，停留本页。
+- 新建问题"保存并继续"：保留机台，清空描述/措施/责任人/日期/照片，开始时间重置为新的当前时刻，停留本页。
 - 图查看器支持左右切换与双指缩放；文件缺失时给明确占位，不显示破图。
 
 ## 6. 数据与口径（移动侧）
 
-- `LocalDb` 当前 schema **v6**（附件表、outbox.base_version、sync_meta、conflicts、
-  `projects`/`subprojects`、`issues.project_id` 与 `issues.source_batch_id`）；
+- `LocalDb` 当前 schema **v7**（附件表、outbox.base_version、sync_meta、conflicts、
+  `projects`/`subprojects`、`issues.project_id`、`issues.source_batch_id`，以及
+  时间管理的 `issues.start_at` / `issues.end_at`）；
   改表必须同步改 `onCreate`、`onUpgrade` 和桌面端 `shared/db/schema.sql`，并升版本号。
+- 时间管理：`start_at` / `end_at` 存 UTC ISO，可空。新建问题默认开始=当前时刻、结束留空；
+  问题被推进/改为"已关闭"且结束为空时，两端都自动补当前时刻（桌面为主库，pull 后以桌面值为准）。
+  展示与耗时口径统一走 `Rules.formatDateTime` / `Rules.durationLabel`，不参与逾期统计。
 - 种子：`assets/seed/issues.seed.json` 与 `shared/db/seed/issues.seed.json` 必须是同一份
   （36 条 / 31 台，虚构数据），改完两端同步拷贝。
 - 演示数据热更：设置页「注入 / 关闭演示数据」分别走 `LocalDb.seedDemoData()` /
@@ -169,7 +173,7 @@ $env:PUB_HOSTED_URL = 'https://pub.flutter-io.cn'
 cd mobile
 flutter pub get
 flutter analyze       # 应为 0 issue
-flutter test          # 纯规则回归，当前 29 条
+flutter test          # 纯规则回归，当前 58 条
 
 # 开发调试包（体积大，不用于分发）
 flutter build apk --debug
@@ -223,7 +227,7 @@ python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动：有会话进
 
 在根目录通用清单之外，逐条确认：
 
-- [ ] 改过 Dart：`flutter analyze` 0 issue、`flutter test` 全过（当前 29 条）、APK 生成；
+- [ ] 改过 Dart：`flutter analyze` 0 issue、`flutter test` 全过（当前 58 条）、APK 生成；
 - [ ] 发布包用 `--split-per-abi` 构建，arm64 体积不超过 10MB；不得把 debug 包当交付物；
 - [ ] 改过界面：`python tools/mobile_e2e/run.py --module <受影响模块>` 全 PASS
       （或说明无法跑的原因，例如设备不在线）；

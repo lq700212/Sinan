@@ -115,6 +115,8 @@ class Issue {
     required this.status,
     required this.stages,
     this.completionText = '',
+    this.startAt,
+    this.endAt,
     this.sourceRow,
     this.photoCount = 0,
     this.version = 1,
@@ -128,6 +130,12 @@ class Issue {
   final String solution;
   final String status;
   final String completionText;
+
+  /// 问题级实际开始/结束时间（库内 UTC ISO，模型转成本地 DateTime）。
+  /// 展示统一走 `Rules.formatDateTime` / `Rules.durationLabel`，页面不各写一套。
+  final DateTime? startAt;
+  final DateTime? endAt;
+
   final List<IssueStage> stages;
   final int? sourceRow;
   final int photoCount;
@@ -151,6 +159,10 @@ class Issue {
     String? status,
     String? solution,
     String? completionText,
+    DateTime? startAt,
+    DateTime? endAt,
+    bool clearStartAt = false,
+    bool clearEndAt = false,
     List<IssueStage>? stages,
     int? version,
     int? photoCount,
@@ -164,6 +176,8 @@ class Issue {
       solution: solution ?? this.solution,
       status: status ?? this.status,
       completionText: completionText ?? this.completionText,
+      startAt: clearStartAt ? null : (startAt ?? this.startAt),
+      endAt: clearEndAt ? null : (endAt ?? this.endAt),
       stages: stages ?? this.stages,
       sourceRow: sourceRow,
       photoCount: photoCount ?? this.photoCount,

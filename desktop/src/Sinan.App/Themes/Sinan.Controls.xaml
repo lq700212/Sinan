@@ -444,6 +444,65 @@
         </Setter>
     </Style>
 
+    <!-- 日历弹层（DateTimeField 的日期部分使用）：浅底深字，两套主题一致。
+         系统 Calendar 的日期按钮模板是浅色族，做深色需要整份重写模板，
+         代价大且容易在系统版本间漂移；这里保持"选择面板"浅色。
+         日期格单独重做模板：选中/今天/悬停走司南主色，避免系统默认蓝色选中块。 -->
+    <Style x:Key="Input.CalendarDay" TargetType="CalendarDayButton">
+        <Setter Property="MinWidth" Value="20"/>
+        <Setter Property="MinHeight" Value="20"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Calendar.Fg}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarDayButton">
+                    <Border x:Name="Bd" CornerRadius="10"
+                            Background="{TemplateBinding Background}"
+                            BorderThickness="0">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsInactive" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Faint}"/>
+                        </Trigger>
+                        <Trigger Property="IsBlackedOut" Value="True">
+                            <Setter Property="Opacity" Value="0.35"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background"
+                                    Value="{DynamicResource Brush.PrimaryDim}"/>
+                        </Trigger>
+                        <Trigger Property="IsToday" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush"
+                                    Value="{DynamicResource Brush.PrimaryLine}"/>
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background"
+                                    Value="{DynamicResource Brush.Primary}"/>
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="0"/>
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource Brush.OnPrimary}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Input.Calendar" TargetType="Calendar">
+        <Setter Property="Background" Value="{DynamicResource Brush.Calendar.Bg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Calendar.Fg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Calendar.Line}"/>
+        <Setter Property="SelectionMode" Value="SingleDate"/>
+        <Setter Property="CalendarDayButtonStyle" Value="{StaticResource Input.CalendarDay}"/>
+    </Style>
+
     <!-- ==================== 状态胶囊（Tag=ok/warn/ng/on/plain/info） ====================
          设计稿 .tag：height 20 / padding 0 8 / 圆角 99 / 字号 9.5；
          WPF 用 Padding=8,0 + MinHeight=20 复刻，不再靠内容撑高。

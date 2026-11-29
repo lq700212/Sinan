@@ -32,6 +32,12 @@ public sealed class NewIssueViewModel : ObservableObject
     private string _errorMessage = "";
     private bool _isBusy;
 
+    // ---- 时间管理（客户 2026-11-29 需求）----
+    // 本地时间；开始默认当前时刻，结束可空（关闭问题由仓储自动补）。
+    // 控件 DateTimeField 弹出"日历 + 时钟"，落库时由 AppTime.ComposeUtc 归一化 UTC。
+    private DateTime? _startAt;
+    private DateTime? _endAt;
+
     public NewIssueViewModel(App app)
     {
         _app = app;
@@ -53,6 +59,11 @@ public sealed class NewIssueViewModel : ObservableObject
         SeqNo = NextSeqNo(issues);
         PriorityOptions = new[] { "高", "中", "低" };
 
+        // 开始时间默认"现在"（精确到分钟），现场新建几乎不用改；
+        // 结束时间默认留空，等真正做完再填（或关闭问题时自动补）。
+        var now = DateTime.Now;
+        _startAt = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0);
+
         Stages = new List<StageInput>
         {
             new(StageCodes.Plan, "方案确定"),
@@ -63,6 +74,7 @@ public sealed class NewIssueViewModel : ObservableObject
 
         SaveCommand = new AsyncRelayCommand(SaveAsync);
         CancelCommand = new RelayCommand(() => Cancelled?.Invoke(this, EventArgs.Empty));
+        ClearEndTimeCommand = new RelayCommand(() => EndAt = null);
     }
 
     public event EventHandler<string>? Saved;
@@ -120,6 +132,31 @@ public sealed class NewIssueViewModel : ObservableObject
         set => SetProperty(ref _category, value);
     }
 
+    // ---- 时间管理：开始/结束时间（本地时间，控件 DateTimeField 弹出日历+时钟） ----
+
+    /// <summary>开始时间；默认当前时刻，清空表示不记录。</summary>
+    public DateTime? StartAt
+    {
+        get => _startAt;
+        set
+        {
+            if (SetProperty(ref _startAt, value)) ErrorMessage = "";
+        }
+    }
+
+    /// <summary>结束时间；null = 未填（尚未结束）。</summary>
+    public DateTime? EndAt
+    {
+        get => _endAt;
+        set
+        {
+            if (SetProperty(ref _endAt, value)) ErrorMessage = "";
+        }
+    }
+
+    /// <summary>清空结束时间（显式入口，避免用户只能点开面板再取消）。</summary>
+    public RelayCommand ClearEndTimeCommand { get; private set; } = null!;
+
     public string ErrorMessage
     {
         get => _errorMessage;
@@ -166,6 +203,16 @@ public sealed class NewIssueViewModel : ObservableObject
             return;
         }
 
+        // 时间管理：本地时间 → UTC ISO；结束时间可以留空。
+        var startAt = AppTime.ComposeUtc(StartAt);
+        var endAt = AppTime.ComposeUtc(EndAt);
+        if (startAt != null && endAt != null &&
+            AppTime.ParseIso(endAt) < AppTime.ParseIso(startAt))
+        {
+            ErrorMessage = "结束时间不能早于开始时间。";
+            return;
+        }
+
         IsBusy = true;
         try
         {
@@ -185,6 +232,8 @@ public sealed class NewIssueViewModel : ObservableObject
                 Solution = Solution?.Trim() ?? "",
                 Priority = Priority,
                 Category = Category?.Trim() ?? "",
+                StartAt = startAt,
+                EndAt = endAt,
                 Plan = drafts[StageCodes.Plan],
                 Design = drafts[StageCodes.Design],
                 Material = drafts[StageCodes.Material],

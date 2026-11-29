@@ -81,6 +81,10 @@ desktop/
 - 侧栏固定 6 项：项目总览 / 工作台 / 问题台账 / 数据交换 / 统计报表 / 系统设置。
 - 状态色语义：绿=正常/已关闭，黄=临期/待确认，红=逾期/倒挂，青=信息/进行中。
 - 所有列表必须有空状态；所有耗时操作必须有加载态；错误就地展开，不弹二级窗。
+- **日期时间输入统一用 `Controls/DateTimeField`**（点击弹出"日历 + 时钟表盘"，
+  `Controls/ClockFace` 自绘 24 小时 / 60 分钟两圈）：不要再拼 `DatePicker` + 时/分
+  数字框，也不要在页面里各自实现弹层；值语义是本地 `DateTime?`，落库前统一走
+  `AppTime.ComposeUtc`（UTC ISO、分钟精度）。
 - 玻璃态只作用于页面内容区，不污染侧栏外壳；表格、`.card.inset` 保持不透明。
 - 设计稿里的演示照片用占位图 + "演示"角标，不伪装成真实现场照片。
 
@@ -261,7 +265,7 @@ dotnet build desktop/Sinan.sln -c Debug
 # 运行（开发期）
 dotnet run --project desktop/src/Sinan.App/Sinan.App.csproj
 
-# 数据层/Excel/UI 渲染回归（当前 210 条）
+# 数据层/Excel/UI 渲染回归（当前 256 条）
 dotnet test desktop/tests/Sinan.Tests/Sinan.Tests.csproj -c Debug
 
 # 后台静默 UI 冒烟（截图 + 圆角自检，不抢焦点）
@@ -298,7 +302,7 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
       （有 WARN 就修）；
 - [ ] 改了 Excel 导入/导出：跑 6.1 的 8 条断言；
 - [ ] 改了界面：桌面 1440×900 与最小 1280×800 各看一次，四角放大目检；
-- [ ] `dotnet test` 全过（当前 210 条）；
+- [ ] `dotnet test` 全过（当前 256 条）；
 - [ ] 改了同步：桌面端 `SyncServer` 与 `shared/api/` 契约一致。
 
 ## 10. 常用文件导航（桌面端）

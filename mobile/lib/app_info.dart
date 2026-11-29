@@ -8,7 +8,7 @@
 class AppInfo {
   const AppInfo._();
 
-  static const String version = '0.1.0';
+  static const String version = '0.1.1';
   static const String label = 'v$version';
   static const String productLabel = '司南 $label';
 }

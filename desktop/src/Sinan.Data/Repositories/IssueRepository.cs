@@ -154,11 +154,11 @@ public sealed class IssueRepository
             command.CommandText = """
                 INSERT INTO issues
                     (id, project_id, subproject_id, machine_id, seq_no, title, solution, status, priority,
-                     category, completion_text, closed_at, source_batch_id, source_row, created_by, updated_by,
-                     created_at, updated_at, version, deleted_at)
+                     category, completion_text, start_at, end_at, closed_at, source_batch_id, source_row,
+                     created_by, updated_by, created_at, updated_at, version, deleted_at)
                 VALUES
                     ($id, $project, $sub, $machine, $seq, $title, $solution, $status, $priority,
-                     $category, $completion, NULL, $batch, $row, $user, $user, $now, $now, 1, NULL)
+                     $category, $completion, $start, $end, NULL, $batch, $row, $user, $user, $now, $now, 1, NULL)
                 """;
             command.Parameters.AddWithValue("$id", id);
             command.Parameters.AddWithValue("$project", draft.ProjectId);
@@ -171,6 +171,8 @@ public sealed class IssueRepository
             command.Parameters.AddWithValue("$priority", string.IsNullOrWhiteSpace(draft.Priority) ? "中" : draft.Priority);
             command.Parameters.AddWithValue("$category", draft.Category ?? "");
             command.Parameters.AddWithValue("$completion", draft.CompletionText ?? "");
+            command.Parameters.Add("$start", (object?)AppTime.NormalizeIso(draft.StartAt) ?? DBNull.Value);
+            command.Parameters.Add("$end", (object?)AppTime.NormalizeIso(draft.EndAt) ?? DBNull.Value);
             command.Parameters.Add("$batch", (object?)draft.SourceBatchId ?? DBNull.Value);
             command.Parameters.Add("$row", (object?)draft.SourceRow ?? DBNull.Value);
             command.Parameters.AddWithValue("$user", user.Id);
@@ -268,10 +270,20 @@ public sealed class IssueRepository
             if (newStatus != issue.Status)
             {
                 Log(connection, transaction, "issue", issueId, "状态", issue.Status, newStatus, user.Id, now);
+
+                // 阶段推进把状态推到"已关闭"时，与 SetStatus 同一口径补结束时间。
+                if (newStatus == IssueStatuses.Closed && string.IsNullOrWhiteSpace(issue.EndAt))
+                    Log(connection, transaction, "issue", issueId, "结束时间", "—",
+                        AppTime.Display(now, "yyyy-MM-dd HH:mm"), user.Id, now);
+
                 using var statusCommand = connection.CreateCommand();
                 statusCommand.Transaction = transaction;
                 statusCommand.CommandText = """
-                    UPDATE issues SET status=$status, updated_by=$user, updated_at=$now, version=version+1
+                    UPDATE issues SET status=$status,
+                        closed_at=CASE WHEN $status IN ('已关闭','已取消') THEN $now ELSE closed_at END,
+                        end_at=CASE WHEN $status='已关闭' AND (end_at IS NULL OR end_at='')
+                                    THEN $now ELSE end_at END,
+                        updated_by=$user, updated_at=$now, version=version+1
                     WHERE id=$id
                     """;
                 statusCommand.Parameters.AddWithValue("$status", newStatus);
@@ -432,8 +444,13 @@ public sealed class IssueRepository
         return updated;
     }
 
+    /// <summary>
+    /// 保存详情页主信息。[startAt] / [endAt] 传 null 表示"本次不动"，传空串表示"清空"，
+    /// 便于老调用方（导入、测试）继续按原签名使用。
+    /// </summary>
     public Issue UpdateDetails(string issueId, string title, string solution, string completionText,
-        string priority, string category, User user)
+        string priority, string category, User user,
+        string? startAt = null, string? endAt = null)
     {
         var now = AppTime.UtcNowIso();
         using var connection = _database.Open();
@@ -447,12 +464,28 @@ public sealed class IssueRepository
             """, new List<string> { "i.id=$id" }, p => p.AddWithValue("$id", issueId), 1)
             .FirstOrDefault() ?? throw new InvalidOperationException("问题不存在或已删除。");
 
+        // 时间字段：null=保持原值，空串=清空；非空统一归一化成 UTC ISO。
+        var newStart = startAt is null ? before.StartAt : AppTime.NormalizeIso(startAt);
+        var newEnd = endAt is null ? before.EndAt : AppTime.NormalizeIso(endAt);
+        var startLocal = AppTime.ParseIso(newStart);
+        var endLocal = AppTime.ParseIso(newEnd);
+        if (startLocal.HasValue && endLocal.HasValue && endLocal.Value < startLocal.Value)
+            throw new InvalidOperationException("结束时间不能早于开始时间。");
+
         if (before.Title != title)
             Log(connection, transaction, "issue", issueId, "问题描述", before.Title, title, user.Id, now);
         if (before.Solution != solution)
             Log(connection, transaction, "issue", issueId, "解决措施", before.Solution, solution, user.Id, now);
         if (before.CompletionText != completionText)
             Log(connection, transaction, "issue", issueId, "完成情况", before.CompletionText, completionText, user.Id, now);
+        if (before.StartAt != newStart)
+            Log(connection, transaction, "issue", issueId, "开始时间",
+                AppTime.Display(before.StartAt, "yyyy-MM-dd HH:mm"),
+                AppTime.Display(newStart, "yyyy-MM-dd HH:mm"), user.Id, now);
+        if (before.EndAt != newEnd)
+            Log(connection, transaction, "issue", issueId, "结束时间",
+                AppTime.Display(before.EndAt, "yyyy-MM-dd HH:mm"),
+                AppTime.Display(newEnd, "yyyy-MM-dd HH:mm"), user.Id, now);
 
         var status = before.Status;
         if (!IssueStatuses.IsTerminal(status) && !string.IsNullOrWhiteSpace(completionText))
@@ -464,6 +497,7 @@ public sealed class IssueRepository
             command.CommandText = """
                 UPDATE issues SET title=$title, solution=$solution, completion_text=$completion,
                     priority=$priority, category=$category, status=$status,
+                    start_at=$start, end_at=$end,
                     updated_by=$user, updated_at=$now, version=version+1
                 WHERE id=$id AND version=$version
                 """;
@@ -473,6 +507,8 @@ public sealed class IssueRepository
             command.Parameters.AddWithValue("$priority", priority ?? "中");
             command.Parameters.AddWithValue("$category", category ?? "");
             command.Parameters.AddWithValue("$status", status);
+            command.Parameters.Add("$start", (object?)newStart ?? DBNull.Value);
+            command.Parameters.Add("$end", (object?)newEnd ?? DBNull.Value);
             command.Parameters.AddWithValue("$user", user.Id);
             command.Parameters.AddWithValue("$now", now);
             command.Parameters.AddWithValue("$id", issueId);
@@ -503,12 +539,23 @@ public sealed class IssueRepository
             .FirstOrDefault() ?? throw new InvalidOperationException("问题不存在或已删除。");
 
         Log(connection, transaction, "issue", issueId, "状态", before.Status, status, user.Id, now);
+
+        // 时间管理：关闭问题时若还没填结束时间，自动记当前时刻（已填则尊重人工值）。
+        // 只补"已关闭"，"已取消"不算完成，不补结束时间。
+        var autoEnd = status == IssueStatuses.Closed
+                      && string.IsNullOrWhiteSpace(before.EndAt);
+        if (autoEnd)
+            Log(connection, transaction, "issue", issueId, "结束时间", "—",
+                AppTime.Display(now, "yyyy-MM-dd HH:mm"), user.Id, now);
+
         using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction;
             command.CommandText = """
                 UPDATE issues SET status=$status,
                     closed_at=CASE WHEN $status IN ('已关闭','已取消') THEN $now ELSE NULL END,
+                    end_at=CASE WHEN $status='已关闭' AND (end_at IS NULL OR end_at='')
+                                THEN $now ELSE end_at END,
                     updated_by=$user, updated_at=$now, version=version+1
                 WHERE id=$id AND version=$version
                 """;
@@ -657,6 +704,8 @@ public sealed class IssueRepository
         Priority = reader.Str("priority"),
         Category = reader.Str("category"),
         CompletionText = reader.Str("completion_text"),
+        StartAt = reader.StrOrNull("start_at"),
+        EndAt = reader.StrOrNull("end_at"),
         ClosedAt = reader.StrOrNull("closed_at"),
         SourceBatchId = reader.StrOrNull("source_batch_id"),
         SourceRow = reader.IntOrNull("source_row"),

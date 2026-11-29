@@ -81,6 +81,8 @@ CREATE TABLE IF NOT EXISTS issues (
     priority        TEXT NOT NULL DEFAULT '中',         -- 高/中/低（原表无，新增）
     category        TEXT NOT NULL DEFAULT '',           -- 问题族/共性标签
     completion_text TEXT NOT NULL DEFAULT '',           -- 完成情况原文
+    start_at        TEXT,                               -- 实际开始时间（UTC ISO）；新建时默认当前时刻，可人工改
+    end_at          TEXT,                               -- 实际结束时间（UTC ISO）；可空，关闭问题且为空时自动补当前时刻
     closed_at       TEXT,
     source_batch_id TEXT,
     source_row      INTEGER,

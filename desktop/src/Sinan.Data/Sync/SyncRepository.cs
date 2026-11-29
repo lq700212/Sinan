@@ -366,7 +366,11 @@ public sealed class SyncRepository
             Status = GetString(payload, "status"),
             Priority = GetString(payload, "priority"),
             Category = GetString(payload, "category"),
-            CompletionText = GetString(payload, "completion_text")
+            CompletionText = GetString(payload, "completion_text"),
+            // 时间管理：手机新建时带的实际开始/结束时间（UTC ISO）；为空则不写。
+            // 格式非法由 IssueRepository.Create 抛异常 → ApplyOperations 转成 rejected。
+            StartAt = GetString(payload, "start_at"),
+            EndAt = GetString(payload, "end_at")
         };
 
         var stageCode = GetString(payload, "stage_code").Trim().ToLowerInvariant();

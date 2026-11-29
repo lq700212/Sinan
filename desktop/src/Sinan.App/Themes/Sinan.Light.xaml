@@ -164,6 +164,11 @@
     <!-- 标题条副题（Kaleidoscope.UI V2.4.2 起的可选键）：浅色标题条上必须用深字，
          库内缺省是 72% 白色，只在深色渐变标题条上看得见。 -->
     <SolidColorBrush x:Key="Brush.Shell.TitleSubFg" Color="#9A7B5A"/>
+    <!-- 日期选择弹层（系统 Calendar 模板只有浅色族）：两套主题都保持浅底深字，
+         深色主题下作为"选择面板"浮在页面上，避免黑字压深底看不清。 -->
+    <SolidColorBrush x:Key="Brush.Calendar.Bg" Color="#FFFFFCF6"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Fg" Color="#2A2118"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Line" Color="#EDDFCC"/>
     <LinearGradientBrush x:Key="Brush.Fresh.WinBg" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#FFFFFFFF" Offset="0"/>
         <GradientStop Color="#FFFFFCF6" Offset="1"/>

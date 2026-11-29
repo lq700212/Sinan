@@ -62,7 +62,7 @@ class LocalDb {
             'sinan_mobile.db');
     final db = await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onConfigure: (d) => d.execute('PRAGMA foreign_keys = ON'),
       onCreate: _create,
       onUpgrade: _upgrade,
@@ -161,6 +161,8 @@ class LocalDb {
         solution TEXT NOT NULL DEFAULT '',
         status TEXT NOT NULL,
         completion_text TEXT NOT NULL DEFAULT '',
+        start_at TEXT,
+        end_at TEXT,
         source_row INTEGER,
         source_batch_id TEXT,
         photo_count INTEGER NOT NULL DEFAULT 0,
@@ -277,6 +279,12 @@ class LocalDb {
       // v6：问题补来源批次。演示数据统一标 source_batch_id='seed'，
       // 设置页「关闭演示数据」据此精确物理删除，不误伤现场真实台账。
       await db.execute('ALTER TABLE issues ADD COLUMN source_batch_id TEXT');
+    }
+    if (oldVersion < 7) {
+      // v7：时间管理（客户 2026-11-29 需求）。问题级实际开始/结束时间，
+      // UTC ISO、可空；历史数据与演示种子没有值，保持 NULL 不伪造。
+      await db.execute('ALTER TABLE issues ADD COLUMN start_at TEXT');
+      await db.execute('ALTER TABLE issues ADD COLUMN end_at TEXT');
     }
   }
 

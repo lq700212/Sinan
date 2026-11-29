@@ -142,6 +142,11 @@
     </LinearGradientBrush>
     <!-- 标题条副题：深色标题条上用 72% 白（与库缺省同观感，但走键便于宿主统一调）。 -->
     <SolidColorBrush x:Key="Brush.Shell.TitleSubFg" Color="#B8F6EBDD"/>
+    <!-- 日期选择弹层：系统 Calendar 模板只有浅色族，这里也保持浅底深字，
+         否则会出现黑字压深底不可读。浮层只作为"选择面板"，不参与页面玻璃态。 -->
+    <SolidColorBrush x:Key="Brush.Calendar.Bg" Color="#FFFFFCF6"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Fg" Color="#2A2118"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Line" Color="#463322"/>
     <LinearGradientBrush x:Key="Brush.Fresh.WinBg" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#3A2A1C" Offset="0"/>
         <GradientStop Color="#281C12" Offset="1"/>

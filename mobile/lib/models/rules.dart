@@ -54,6 +54,38 @@ class Rules {
   static String formatRawDate(DateTime? date) =>
       date == null ? '' : '${date.month}.${date.day}';
 
+  /// 时间管理：时间点按本地时区展示成 `yyyy-MM-dd HH:mm`；空值给破折号。
+  /// 库内存 UTC，界面一律走这里格式化，页面不各写一套。
+  static String formatDateTime(DateTime? value) {
+    if (value == null) return '—';
+    final local = value.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${local.year}-${two(local.month)}-${two(local.day)} '
+        '${two(local.hour)}:${two(local.minute)}';
+  }
+
+  /// 实际耗时（结束 − 开始），供详情页时间管理卡展示：
+  /// - 两边都有：按天/小时/分钟给可读跨度；
+  /// - 只有开始且问题未关闭：算到 `now`，前缀"进行中 · 已"；
+  /// - 缺开始、或结束早于开始：破折号，不编数字。
+  /// 这是纯展示口径，**不参与逾期统计**（逾期只认阶段计划日 due_date）。
+  static String durationLabel(DateTime? start, DateTime? end,
+      {required bool closed, DateTime? now}) {
+    if (start == null) return '—';
+    final effectiveEnd = end ?? (closed ? null : (now ?? DateTime.now()));
+    if (effectiveEnd == null || effectiveEnd.isBefore(start)) return '—';
+    final span = effectiveEnd.difference(start);
+    final String text;
+    if (span.inDays >= 1) {
+      text = '${span.inDays} 天 ${span.inHours % 24} 小时';
+    } else if (span.inHours >= 1) {
+      text = '${span.inHours} 小时 ${span.inMinutes % 60} 分';
+    } else {
+      text = '${span.inMinutes < 0 ? 0 : span.inMinutes} 分钟';
+    }
+    return end == null && !closed ? '进行中 · 已 $text' : text;
+  }
+
   /// `/` → 不适用；`已下图`/实际完成 → 已完成；责任人与计划都空 → 未开始；否则进行中。
   static StageState inferState(String ownerText, String dueRaw,
       {bool actualDone = false}) {

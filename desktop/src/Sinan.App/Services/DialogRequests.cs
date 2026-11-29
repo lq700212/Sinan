@@ -200,7 +200,7 @@ public sealed class ExportConfirmResult
 }
 
 /// <summary>
-/// 切换总项目弹窗的请求（总览头卡"切换项目"）。
+/// 切换总项目弹窗的请求（总览头卡"切换 / 新建项目"）。
 /// 项目行与实时规模统计由 ProjectRepository.ListSummaries 生成，
 /// 弹窗只负责展示与选择，不自己查库。
 /// </summary>

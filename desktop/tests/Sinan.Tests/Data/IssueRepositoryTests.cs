@@ -429,6 +429,89 @@ public class IssueRepositoryTests
         Assert.Equal(StageState.InProgress, updated.DesignStage.State);
     }
 
+    // ---- 时间管理（客户 2026-11-29 需求：开始/结束时间） ----
+
+    [Fact]
+    public void Create_带开始结束时间_原样落库并算出耗时()
+    {
+        using var db = new TempDb();
+        var project = db.Projects.GetMain()!;
+        var machine = db.Projects.ListMachines(project.Id, null, unassigned: false)
+            .FirstOrDefault() ?? db.Projects.ListMachines(project.Id, null, true).First();
+
+        var draft = NewDraft(db, machine.Id);
+        draft.StartAt = "2026-11-29T01:30:00.000Z";
+        draft.EndAt = "2026-11-29T10:00:00.000Z";
+
+        var created = db.Issues.Create(draft, db.DevUser);
+
+        Assert.Equal("2026-11-29T01:30:00.000Z", created.StartAt);
+        Assert.Equal("2026-11-29T10:00:00.000Z", created.EndAt);
+        // 两端都按系统时区换算，差值恒为 8 小时 30 分，不受运行机器时区影响。
+        Assert.Equal("8 小时 30 分", created.DurationText);
+    }
+
+    [Fact]
+    public void UpdateDetails_可改开始结束时间_并写字段级审计()
+    {
+        using var db = new TempDb();
+        var issue = db.Issues.Get("P7391-001")!; // 待分派种子，本来没有时间
+
+        var updated = db.Issues.UpdateDetails(issue.Id, issue.Title, issue.Solution,
+            issue.CompletionText, issue.Priority, issue.Category, db.DevUser,
+            "2026-11-29T02:00:00.000Z", "2026-11-29T04:00:00.000Z");
+
+        Assert.Equal("2026-11-29T02:00:00.000Z", updated.StartAt);
+        Assert.Equal("2026-11-29T04:00:00.000Z", updated.EndAt);
+        Assert.Contains(updated.Activity, a => a.Field == "开始时间");
+        Assert.Contains(updated.Activity, a => a.Field == "结束时间");
+    }
+
+    [Fact]
+    public void UpdateDetails_结束早于开始_拒绝保存()
+    {
+        using var db = new TempDb();
+        var issue = db.Issues.Get("P7391-001")!;
+
+        var ex = Assert.Throws<InvalidOperationException>(() =>
+            db.Issues.UpdateDetails(issue.Id, issue.Title, issue.Solution,
+                issue.CompletionText, issue.Priority, issue.Category, db.DevUser,
+                "2026-11-29T05:00:00.000Z", "2026-11-29T04:00:00.000Z"));
+
+        Assert.Contains("结束时间不能早于开始时间", ex.Message);
+    }
+
+    [Fact]
+    public void SetStatus_关闭且未填结束时间_自动补当前时刻()
+    {
+        using var db = new TempDb();
+        var issue = db.Issues.Get("P7391-001")!;
+        Assert.Null(issue.EndAt);
+
+        var closed = db.Issues.SetStatus(issue.Id, IssueStatuses.Closed, db.DevUser);
+
+        Assert.Equal(IssueStatuses.Closed, closed.Status);
+        Assert.NotNull(closed.EndAt);
+        var end = AppTime.ParseIso(closed.EndAt)!.Value;
+        Assert.True(Math.Abs((DateTime.UtcNow - end).TotalMinutes) < 2,
+            $"自动补的结束时间应接近当前时刻，实际 {closed.EndAt}");
+        Assert.Contains(closed.Activity, a => a.Field == "结束时间");
+    }
+
+    [Fact]
+    public void SetStatus_已填结束时间_关闭时不被覆盖()
+    {
+        using var db = new TempDb();
+        var issue = db.Issues.Get("P7391-001")!;
+        var withEnd = db.Issues.UpdateDetails(issue.Id, issue.Title, issue.Solution,
+            issue.CompletionText, issue.Priority, issue.Category, db.DevUser,
+            "2026-11-29T02:00:00.000Z", "2026-11-29T04:00:00.000Z");
+
+        var closed = db.Issues.SetStatus(withEnd.Id, IssueStatuses.Closed, db.DevUser);
+
+        Assert.Equal("2026-11-29T04:00:00.000Z", closed.EndAt);
+    }
+
     private static StageDraft Copy(IssueStage stage) => new()
     {
         Code = stage.Code,

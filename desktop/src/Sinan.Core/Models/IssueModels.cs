@@ -23,6 +23,10 @@ public sealed class Issue
     public string Priority { get; set; } = "中";
     public string Category { get; set; } = "";
     public string CompletionText { get; set; } = "";
+    /// <summary>实际开始时间（UTC ISO）。新建时默认当前时刻，可人工修正；历史导入问题为空。</summary>
+    public string? StartAt { get; set; }
+    /// <summary>实际结束时间（UTC ISO，可空）。关闭问题且为空时由仓储自动补当前时刻。</summary>
+    public string? EndAt { get; set; }
     public string? ClosedAt { get; set; }
     public string? SourceBatchId { get; set; }
     public int? SourceRow { get; set; }
@@ -97,6 +101,46 @@ public sealed class Issue
 
     /// <summary>台账 ID 列：序号补足三位（原表允许缺口，不重排）。</summary>
     public string DisplaySeqNo => (SeqNo ?? "").Trim().PadLeft(3, '0');
+
+    // ---- 时间管理（客户 2026-11-29 需求：新建问题时记开始/结束时间） ----
+
+    /// <summary>开始时间按系统时区展示（yyyy-MM-dd HH:mm）；未填破折号。</summary>
+    public string StartAtDisplay => AppTime.Display(StartAt, "yyyy-MM-dd HH:mm");
+
+    /// <summary>结束时间按系统时区展示；未填破折号。</summary>
+    public string EndAtDisplay => AppTime.Display(EndAt, "yyyy-MM-dd HH:mm");
+
+    /// <summary>本地时间版本，界面日期/时间控件回填用。</summary>
+    public DateTime? StartAtLocal => AppTime.ToLocal(StartAt);
+    public DateTime? EndAtLocal => AppTime.ToLocal(EndAt);
+
+    /// <summary>是否"已开始、未结束、且问题未关闭"：详情页据此显示进行中已用时。</summary>
+    public bool IsTimeRunning => StartAtLocal.HasValue && !EndAtLocal.HasValue && !IsClosed;
+
+    /// <summary>
+    /// 实际耗时文本（时间管理的核心展示）：结束 − 开始。
+    /// - 两边都有：按天/小时/分钟给可读跨度；
+    /// - 只有开始且未关闭：算到当前时刻，前缀"进行中"；
+    /// - 缺开始或数据倒挂（结束早于开始）：破折号，不编数字。
+    /// 纯展示，不参与任何统计口径（统计仍只认计划日 due_date，见根 AGENTS.md 第 6 节）。
+    /// </summary>
+    public string DurationText
+    {
+        get
+        {
+            var start = StartAtLocal;
+            if (!start.HasValue) return "—";
+            var end = EndAtLocal ?? (IsClosed ? null : DateTime.Now);
+            if (!end.HasValue || end.Value < start.Value) return "—";
+            var span = end.Value - start.Value;
+            var text = span.TotalDays >= 1
+                ? $"{(int)span.TotalDays} 天 {span.Hours} 小时"
+                : span.TotalHours >= 1
+                    ? $"{(int)span.TotalHours} 小时 {span.Minutes} 分"
+                    : $"{Math.Max(0, span.Minutes)} 分钟";
+            return IsTimeRunning ? $"进行中 · 已 {text}" : text;
+        }
+    }
 
     /// <summary>
     /// 完整问题号：总项目号 + 三位序号（P7391-009）。
@@ -285,6 +329,9 @@ public sealed class IssueDraft
     public string Category { get; set; } = "";
     public string Status { get; set; } = IssueStatuses.Unassigned;
     public string CompletionText { get; set; } = "";
+    /// <summary>实际开始/结束时间（UTC ISO）。为空表示未填；新建弹窗默认填开始=当前时刻。</summary>
+    public string? StartAt { get; set; }
+    public string? EndAt { get; set; }
     public int Version { get; set; } = 1;
     /// <summary>Excel 导入批次与源行号；新建/编辑时保持 null。用于追溯"来自哪个文件第几行"。</summary>
     public string? SourceBatchId { get; set; }

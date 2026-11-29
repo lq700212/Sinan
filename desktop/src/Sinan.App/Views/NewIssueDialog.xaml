@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
+        xmlns:controls="clr-namespace:Sinan.App.Controls"
         Title="新建问题"
         Subtitle="{Binding ProjectCode, StringFormat={}{0} · 现场问题录入}"
         TitleIconChar="＋"
@@ -103,6 +104,40 @@
                          AutomationProperties.AutomationId="CategoryBox"
                          Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}"
                          ToolTip="例如：气路、传感器、结构件"/>
+
+                <!-- 时间管理（客户 2026-11-29 需求）：开始/结束时间用于算实际耗时。
+                     2026-11-30 按客户反馈重做：点输入框弹出"日历 + 时钟"；
+                     开始/结束并排一行，输入框不再横跨整行。 -->
+                <TextBlock Text="时间管理" Style="{StaticResource T.Label}" Margin="2,0,0,6"/>
+                <Border Style="{StaticResource Card.Inset}" Padding="16,12" Margin="0,0,0,16">
+                    <StackPanel>
+                        <!-- 一行放完：开始 [日期 时间] 结束 [日期 时间] 清空。
+                             两个框固定 238 宽，不随弹窗拉满（客户反馈"太长很丑"）。 -->
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="开始" Style="{StaticResource T.Value}"
+                                       FontSize="12.5" VerticalAlignment="Center"/>
+                            <controls:DateTimeField Width="238" Margin="8,0,0,0"
+                                                    AutomationProperties.AutomationId="StartDateTimeField"
+                                                    SelectedValue="{Binding StartAt, Mode=TwoWay}"/>
+
+                            <TextBlock Text="结束" Style="{StaticResource T.Value}"
+                                       FontSize="12.5" VerticalAlignment="Center"
+                                       Margin="16,0,0,0"/>
+                            <controls:DateTimeField Width="238" Margin="8,0,0,0"
+                                                    AutomationProperties.AutomationId="EndDateTimeField"
+                                                    Placeholder="未结束"
+                                                    SelectedValue="{Binding EndAt, Mode=TwoWay}"/>
+
+                            <Button Content="清空" Style="{StaticResource Btn.Ghost}"
+                                    Height="30" Margin="8,0,0,0" Padding="10,0"
+                                    AutomationProperties.AutomationId="ClearEndTimeButton"
+                                    Command="{Binding ClearEndTimeCommand}"/>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource T.Tiny}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="开始时间默认当前时刻；结束时间可留空，问题关闭时会自动记为当前时刻。耗时按 结束 − 开始 计算，只作展示，不参与逾期统计。"/>
+                    </StackPanel>
+                </Border>
 
                 <!-- 四阶段 -->
                 <Border Style="{StaticResource Card.Inset}" Padding="16,14">

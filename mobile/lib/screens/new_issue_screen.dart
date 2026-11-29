@@ -35,6 +35,12 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
   String _stageCode = StageCodes.assembly;
   String _status = IssueStatuses.assembling;
   DateTime? _dueDate;
+
+  // 时间管理（客户 2026-11-29 需求）：开始时间默认当前时刻，结束时间可空。
+  // 新建时就把这两个时间记下来，"保存并继续"后开始时间重置为新的当前时刻。
+  DateTime _startAt = DateTime.now();
+  DateTime? _endAt;
+
   final List<String> _photos = [];
   bool _saving = false;
   String? _error;
@@ -85,6 +91,45 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
     });
   }
 
+  /// 选择开始/结束时间：先选日期再选时分（系统日期 + 时间控件）。
+  /// 结束时间早于开始时间时不落值，就地提示——与桌面端保存校验同口径。
+  Future<void> _pickDateTime({required bool isStart}) async {
+    final base = isStart ? _startAt : (_endAt ?? _startAt);
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: base,
+      firstDate: DateTime(now.year - 2),
+      lastDate: DateTime(now.year + 3),
+      helpText: isStart ? '开始日期' : '结束日期',
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(base),
+      helpText: isStart ? '开始时间' : '结束时间',
+    );
+    if (time == null || !mounted) return;
+
+    final value =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (!isStart && value.isBefore(_startAt)) {
+      setState(() => _error = '结束时间不能早于开始时间。');
+      return;
+    }
+    setState(() {
+      if (isStart) {
+        _startAt = value;
+        // 开始时间被改晚、超过已填的结束时间时，把结束时间一并清掉，
+        // 避免界面上留着一条"结束早于开始"的矛盾数据。
+        if (_endAt != null && _endAt!.isBefore(value)) _endAt = null;
+      } else {
+        _endAt = value;
+      }
+      _error = null;
+    });
+  }
+
   Future<void> _addPhoto({required bool fromCamera}) async {
     if (_photos.length >= _maxPhotos) {
       setState(() => _error = '现场照片最多 $_maxPhotos 张。');
@@ -125,6 +170,10 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
       setState(() => _error = '问题描述不能为空，写一句现场看到的现象即可。');
       return;
     }
+    if (_endAt != null && _endAt!.isBefore(_startAt)) {
+      setState(() => _error = '结束时间不能早于开始时间。');
+      return;
+    }
 
     setState(() {
       _saving = true;
@@ -139,6 +188,8 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
         ownerText: _owner.text,
         dueRaw: _dueDate == null ? '' : Rules.formatRawDate(_dueDate),
         status: _status,
+        startAt: _startAt,
+        endAt: _endAt,
       );
       for (final path in _photos) {
         await widget.state.addPhotoFromPath(issue.id, path);
@@ -152,6 +203,9 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
         _owner.clear();
         _due.clear();
         _dueDate = null;
+        // 时间管理：下一条从新的当前时刻开始，结束时间回到未填。
+        _startAt = DateTime.now();
+        _endAt = null;
         _photos.clear();
         _error = null;
       });
@@ -335,6 +389,72 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
                       ],
                     ),
                     const SizedBox(height: 14),
+                    // 时间管理（客户 2026-11-29 需求）：记录实际开始/结束时间。
+                    Row(
+                      children: [
+                        _label(p, '时间管理'),
+                        const Spacer(),
+                        Text('用于统计实际耗时',
+                            style:
+                                TextStyle(fontSize: 10.5, color: p.faint)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _label(p, '开始时间'),
+                              const SizedBox(height: 5),
+                              _timeField(
+                                p,
+                                value: _startAt,
+                                onTap: () => _pickDateTime(isStart: true),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  _label(p, '结束时间'),
+                                  const Spacer(),
+                                  if (_endAt != null)
+                                    GestureDetector(
+                                      onTap: () =>
+                                          setState(() => _endAt = null),
+                                      child: Text('清空',
+                                          style: TextStyle(
+                                              fontSize: 10.5,
+                                              color: p.primary)),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              _timeField(
+                                p,
+                                value: _endAt,
+                                placeholder: '未结束',
+                                onTap: () => _pickDateTime(isStart: false),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '开始时间默认此刻；结束时间可留空，问题关闭时会自动补当前时刻。',
+                      style: TextStyle(fontSize: 10, height: 1.5, color: p.faint),
+                    ),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         _label(p, '现场照片'),
@@ -501,6 +621,35 @@ class _NewIssueScreenState extends State<NewIssueScreen> {
         if (required)
           Text(' *', style: TextStyle(fontSize: 11.5, color: p.ng)),
       ],
+    );
+  }
+
+  /// 时间管理输入框：与"计划完成"同款 InputDecorator 外观，点开走日期+时间两步选择。
+  Widget _timeField(
+    SinanPalette p, {
+    required DateTime? value,
+    required VoidCallback onTap,
+    String placeholder = '选择时间',
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          isDense: true,
+          suffixIcon: Icon(Icons.schedule, size: 15),
+        ),
+        child: Text(
+          value == null ? placeholder : Rules.formatDateTime(value),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 11.5,
+            color: value == null ? p.faint : p.fg,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
     );
   }
 

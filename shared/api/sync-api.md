@@ -237,7 +237,9 @@ pull `users` 的行字段增加 `avatar`（文件名，空串 = 未设置）。
         "status": "装配中",
         "stage_code": "assembly",
         "owner_text": "张工",
-        "due_raw": "11.28"
+        "due_raw": "11.28",
+        "start_at": "2026-11-26T09:30:00.000Z",
+        "end_at": ""
       }
     }
   ]
@@ -248,7 +250,7 @@ pull `users` 的行字段增加 `avatar`（文件名，空串 = 未设置）。
 
 | entity | op | payload | 说明 |
 |---|---|---|---|
-| `issue` | `create` | 见上 | 手机新建问题；桌面端重编 `seq_no`（L001 占位作废） |
+| `issue` | `create` | 见上 | 手机新建问题；桌面端重编 `seq_no`（L001 占位作废）。`start_at` / `end_at` 为 UTC ISO（可空串），桌面端原样落库，不做时区换算 |
 | `issue_stage` | `upsert` | `owner_text` / `due_raw` / `due_date` / `state` / `actual_date` / `remark` | `entityId` 形如 `<issueId>:<stageCode>` |
 | `issue` | `status` | `{"status":"设计中"}` | 人工覆盖状态 |
 | `issue` | `comment` | `{"author":"张工","body":"...","created_at":"2026-11-29T08:30:00.000"}` | 追加现场评论；`created_at` 是手机端本地时间，桌面端**沿用该时间落库**——下行快照里这条评论与手机本地行 (author, body, created_at) 指纹一致，手机端按指纹去重，同一条评论不会显示两遍。缺省时桌面端用服务器时间 |
@@ -344,6 +346,8 @@ pull `users` 的行字段增加 `avatar`（文件名，空串 = 未设置）。
 ```
 
 - `payload` 是桌面端 `Issue` 的 camelCase JSON（含 `stages`、`attachments` 元数据）。
+  `startAt` / `endAt` 是问题级"实际开始/结束时间"（UTC ISO，可空）；桌面端把问题状态
+  改为 `已关闭` 且 `endAt` 为空时，会自动补成关闭时刻（手机端收到快照后以桌面值为准）。
 - `op = delete` 时 `payload` 只含 `id` 与 `deletedAt`。
 - `users` 是**每次 pull 全量下发**的账号快照（不参与 cursor 增量），手机端按 `id` 幂等
   upsert 本地副本，用于离线登录校验。含 `passwordHash`（PBKDF2 串）：手机端拿它做

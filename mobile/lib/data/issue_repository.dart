@@ -103,12 +103,17 @@ class IssueRepository {
       );
       // version 不在这里递增：它是"桌面主库的版本号"，本地写只改内容，
       // 递增留给主库；否则下次上行 baseVersion 会比桌面实际版本大，误报冲突。
+      final issuePatch = <String, Object?>{
+        'status': derived,
+        'updated_at': now,
+      };
+      // 时间管理：阶段推进把状态推到"已关闭"时，与桌面 SaveStage 同口径补结束时间。
+      if (derived == IssueStatuses.closed && issue.endAt == null) {
+        issuePatch['end_at'] = DateTime.now().toUtc().toIso8601String();
+      }
       await txn.update(
         'issues',
-        {
-          'status': derived,
-          'updated_at': now,
-        },
+        issuePatch,
         where: 'id = ?',
         whereArgs: [issue.id],
       );
@@ -131,12 +136,18 @@ class IssueRepository {
     final db = await _db.database;
     final now = DateTime.now().toIso8601String();
     await db.transaction((txn) async {
+      final patch = <String, Object?>{
+        'status': status,
+        'updated_at': now,
+      };
+      // 时间管理：与桌面 SetStatus 同一口径——关闭且未填结束时间时记当前时刻。
+      // 只在本机展示用；上行不携带（桌面端会按服务器时刻补），pull 后以桌面值为准。
+      if (status == IssueStatuses.closed && issue.endAt == null) {
+        patch['end_at'] = DateTime.now().toUtc().toIso8601String();
+      }
       await txn.update(
         'issues',
-        {
-          'status': status,
-          'updated_at': now,
-        },
+        patch,
         where: 'id = ?',
         whereArgs: [issue.id],
       );
@@ -193,6 +204,8 @@ class IssueRepository {
     String ownerText = '',
     String dueRaw = '',
     String? status,
+    DateTime? startAt,
+    DateTime? endAt,
   }) async {
     final machine = machineCode.trim().toUpperCase();
     final headline = title.trim();
@@ -226,6 +239,9 @@ class IssueRepository {
         ),
     ];
     final finalStatus = status ?? IssueStatuses.forStage(stageCode);
+    // 时间管理：本机时间 → UTC ISO 落库；上行 payload 同一份值，桌面端原样落库。
+    final startIso = startAt?.toUtc().toIso8601String();
+    final endIso = endAt?.toUtc().toIso8601String();
 
     await db.transaction((txn) async {
       await txn.insert('issues', {
@@ -239,6 +255,8 @@ class IssueRepository {
         'solution': solution.trim(),
         'status': finalStatus,
         'completion_text': '',
+        'start_at': startIso,
+        'end_at': endIso,
         'source_row': null,
         'photo_count': 0,
         'version': 1,
@@ -267,6 +285,9 @@ class IssueRepository {
         'stage_code': stageCode,
         'owner_text': ownerText.trim(),
         'due_raw': dueRaw.trim(),
+        // 时间管理：UTC ISO（空串 = 未填），桌面端原样落库。
+        'start_at': startIso ?? '',
+        'end_at': endIso ?? '',
         'state': stages
             .firstWhere((s) => s.code == stageCode,
                 orElse: () => stages.last)
@@ -673,6 +694,9 @@ class IssueRepository {
           'solution': json['solution'] as String? ?? '',
           'status': json['status'] as String? ?? IssueStatuses.unassigned,
           'completion_text': json['completionText'] as String? ?? '',
+          // 时间管理：桌面主库快照里的 UTC ISO（可能为 null）。
+          'start_at': json['startAt'] as String?,
+          'end_at': json['endAt'] as String?,
           'source_row': json['sourceRow'] as int?,
           'photo_count': photoCount,
           'version': json['version'] as int? ?? 1,
@@ -970,11 +994,21 @@ class IssueRepository {
       solution: row['solution'] as String? ?? '',
       status: row['status'] as String? ?? IssueStatuses.unassigned,
       completionText: row['completion_text'] as String? ?? '',
+      // 时间管理：库内存 UTC ISO，模型转成本地 DateTime；空值/老库为 null。
+      startAt: _parseTime(row['start_at']),
+      endAt: _parseTime(row['end_at']),
       stages: stages,
       sourceRow: row['source_row'] as int?,
       photoCount: (row['photo_count'] as int?) ?? 0,
       version: (row['version'] as int?) ?? 1,
     );
+  }
+
+  /// 解析库内时间：兼容 `...Z`、`+08:00` 与无时区（按本地时间）三种历史写法。
+  static DateTime? _parseTime(Object? value) {
+    final text = value as String?;
+    if (text == null || text.trim().isEmpty) return null;
+    return DateTime.tryParse(text)?.toLocal();
   }
 }
 

@@ -13,7 +13,7 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 手机端版本 | `0.1.0+17` | 与桌面端各自独立升版，默认只动第三位；唯一真源是根 `version.props`，`pubspec.yaml` / `lib/app_info.dart` 由 `tools/sync_version.py` 生成 |
+| 手机端版本 | `0.1.1+18` | 与桌面端各自独立升版，默认只动第三位；唯一真源是根 `version.props`，`pubspec.yaml` / `lib/app_info.dart` 由 `tools/sync_version.py` 生成 |
 | Android 最低 | API 24 / Android 7.0 | `minSdk`，Flutter 3.50 引擎下限，主流现场手机都能装 |
 | Android 目标 | API 36 / Android 16 | `targetSdk`，行为适配目标，**不是装机上限** |
 | Android 编译 | API 36 | `compileSdk`，与 Flutter 引擎一致 |
@@ -50,8 +50,8 @@ flutter build apk --debug
 python tools/build_release.py --mobile-only
 ```
 
-输出 `dist/司南_0.1.0.apk`（universal）、`dist/司南_0.1.0_arm64-v8a.apk`、
-`dist/司南_0.1.0_armeabi-v7a.apk` 与 `dist/SHA256SUMS.txt`。脚本会跑 `flutter test`、
+输出 `dist/司南_0.1.1.apk`（universal）、`dist/司南_0.1.1_arm64-v8a.apk`、
+`dist/司南_0.1.1_armeabi-v7a.apk` 与 `dist/SHA256SUMS.txt`。脚本会跑 `flutter test`、
 用 `aapt dump badging` 核对 versionName/versionCode、用 `apksigner` 核对 v2+v3 签名；
 任何一项不符直接失败，不会留下错包。Android Studio 手动构建仍可用
 `flutter build apk --release --split-per-abi`。
@@ -85,10 +85,16 @@ iOS 工程保留但本机无法构建（需 macOS）。
 
 ## 图标
 
-启动器图标与桌面端同一枚司南磁勺：五档 `ic_launcher.png`
-（`android/app/src/main/res/mipmap-*`）+ 自适应图标
-`mipmap-anydpi-v26/ic_launcher.xml`（橙色底 `#C5540A` + 透明前景只放白勺与地盘环）。
-源图是桌面端 `desktop/src/Sinan.App/Assets/app.ico`，改图标时两端一起换。
+启动器图标与 App 内 splash / 顶栏的 `BrandMark` **同一枚图形、同一套几何**：
+圆形橙色地盘 `#C5540A` + 白色 50% 地盘环（半径 36 / 线宽 4）+ 绕中心 −38° 的磁勺。
+- 五档 legacy 位图 `android/app/src/main/res/mipmap-*/ic_launcher.png`
+  （48/72/96/144/192，圆外透明），给 Android 7.x 与部分启动器兜底；
+- 自适应图标 `mipmap-anydpi-v26/ic_launcher.xml`：橙色底 + 矢量前景
+  `drawable/ic_launcher_foreground.xml`（Android 8+，含 Android 12 系统启动画面）。
+
+改图标时以 `mobile/lib/widgets/brand_mark.dart` 的绘制几何为准，三处同源一起改：
+原生矢量前景、五档 PNG、Flutter `BrandMark`（`docs/branding/logo-2-ladle.svg` 保留为
+最初设计稿，圆角方块渐变版不再用于启动器）。
 
 ## 目录
 
