@@ -171,8 +171,10 @@ developer 角色，不对用户展示、不允许注册占用、不在人员列�
   不要自行判断"这次改动大，所以升 0.1.0"。
 - `0.0.9` 之后是 `0.0.10`，**不自动进位成 `0.1.0`**；patch 可以到两位数。
 - 只改哪一端，就只升哪一端的版本；另一端保持原值（两端版本号可以长期不同）。
-- 版本号唯一来源：桌面 `desktop/src/Directory.Build.props` 的 `<Version>`；
-  手机 `mobile/pubspec.yaml` 的 `version` 与 `mobile/lib/app_info.dart`（两处必须一致）。
+- **版本号唯一真源：仓库根 `version.props`**（`DesktopVersion` / `MobileVersion` /
+  `MobileBuildNumber`）。桌面 `desktop/src/Directory.Build.props` 直接 Import；
+  手机 `mobile/pubspec.yaml` 的 `version` 与 `mobile/lib/app_info.dart` 是**生成物**，
+  由 `python tools/sync_version.py` 写入（发版脚本会自动同步），禁止手改生成物。
 - 不用 `0.01` 这种两段写法（Android/iOS 会按 `0.1.0` 解释）。
 - 根 `README.md` 的版本徽章跟随**桌面端**（桌面是主库/主程序）；手机端版本只在
   `mobile/README.md` 与设置页体现。
@@ -232,14 +234,18 @@ developer 角色，不对用户展示、不允许注册占用、不在人员列�
 
 | 文件 | 作用 |
 |---|---|
+| `version.props` | 双端版本号唯一真源（`DesktopVersion` / `MobileVersion` / `MobileBuildNumber`） |
 | `docs/ui_design_mockups.html` | 双端设计稿（20 页 + 11 弹窗），浏览器打开 |
 | `docs/_build/extra.css` | 设计 Token 与全部组件样式（颜色/间距/玻璃态） |
 | `docs/调研与方案.md` | 业务与 Excel 无损方案 |
 | `shared/db/schema.sql` | SQLite DDL 唯一真源（双端） |
 | `shared/db/seed/` | 36 条样例、31 台机台、分项目映射 |
 | `shared/api/` | 局域网同步 API 契约 |
+| `tools/build_release.py` | 双端一键发版：同步版本 → 测试 → 桌面安装包/APK → 校验 → 中文命名 |
+| `tools/sync_version.py` | 把 `version.props` 刷到手机端 `pubspec.yaml` / `app_info.dart` 与 README |
 | `tools/ui_smoke/Program.cs` | 后台静默 UI 冒烟（桌面端）：逐页/弹窗截图 + 圆角自检 + `--write-test` 全链路 |
 | `tools/desensitize_scan.py` | 提交前脱敏扫描（敏感词读本机 `.sensitive.local`） |
+| `desktop/installer/` | Inno Setup 安装包脚本、简体中文语言文件、品牌向导图 |
 | `desktop/AGENTS.md` | Windows 桌面端细则与文件导航 |
 | `mobile/AGENTS.md` | 手机现场端细则与文件导航 |
 

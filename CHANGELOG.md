@@ -1,3 +1,85 @@
+## v0.1.0（2026-11-29）首个正式版 · 桌面安装包 + 一键发版 · 版本号收拢 + 三处修复（桌面 v0.1.0 / 手机 v0.1.0）
+
+- 发版号经用户指定升到 **v0.1.0（首个正式版）**：桌面 `0.0.15 → 0.1.0`，手机
+  `0.0.13+14 → 0.1.0+17`（此前同名版本与 tag 已撤回并删除，本次为正式发版）。
+- 本版内容：桌面向导式安装包、双端版本号收拢到 `version.props`、账号菜单空行修复、
+  环形图气泡裁剪修复、演示数据注入不再受库中数据限制。
+
+### 桌面安装包（新增）
+
+- 桌面发版主交付改为 `dist/司南_<版本>_安装包.exe`（Inno Setup 6 向导式安装）：
+  - 欢迎/完成页品牌大图（橙金渐变 + 磁勺 logo），右上角品牌小图；
+  - 可自选安装目录（默认 `Program Files\司南`）；
+  - 默认勾选桌面快捷方式与开始菜单项（开始菜单含卸载入口）；
+  - 安装完成可直接勾选运行司南；卸载保留 `%LOCALAPPDATA%\Sinan` 现场数据。
+- 新增 `desktop/installer/`：`sinan.iss`、简体中文语言文件、品牌图生成脚本
+  `make_assets.py`（164×314 欢迎大图 + 55×55 小图）。
+- `tools/build_release.py` 自动定位 ISCC.exe（环境变量 `ISCC` → 注册表安装位置 →
+  常见路径 → PATH）并编译安装包；绿色版 `司南_<版本>_win-x64.zip` 同时保留。
+
+### 版本号收拢（双端）
+
+- 新增仓库根 `version.props` 作为唯一真源：
+  `DesktopVersion` / `MobileVersion` / `MobileBuildNumber`。
+- 桌面 `desktop/src/Directory.Build.props` 直接 Import，`<Version>$(DesktopVersion)</Version>`；
+  手机 `pubspec.yaml` 的 `version:` 与 `lib/app_info.dart` 改为 `tools/sync_version.py`
+  生成（发版脚本启动时自动同步并校验），README / 双端 AGENTS 的版本口径同步更新。
+
+### 一键发版脚本（新增）
+
+- `tools/build_release.py`：双端统一发版入口，一条命令完成
+  **同步版本 → 测试 → 打包 → 签名/版本校验 → 中文命名 → SHA-256 汇总**。
+  - `python tools/build_release.py` 打双端；`--desktop-only` / `--mobile-only` 只打单端；
+    `--skip-tests` 跳过测试只打包。
+  - 版本号只读 `version.props`，脚本内不写死，避免两端/多处漂移。
+  - 手机端先用 `aapt dump badging` 核对 versionName/versionCode，再用
+    `apksigner verify --verbose` 核对 v2+v3 签名与证书指纹，任何一项不符直接失败。
+    `aapt`/`apksigner` 在 Windows 下读不了中文路径，脚本先校验 Flutter 的 ASCII 原包，
+    复制成中文名后再用 SHA-256 确认是同一份。
+  - Java 自动定位：优先 `JAVA_HOME`，其次注册表里的 Android Studio JBR（本机即此路径），
+    不再要求发版前手动设环境变量。
+  - 桌面测试指向 `desktop/tests/Sinan.Tests/Sinan.Tests.csproj`：测试项目不在
+    `Sinan.sln` 里，跑 sln 只会构建、不会执行用例。
+- `desktop/publish.ps1` 改为兼容入口（内部调用统一脚本），旧调用方式仍然可用。
+
+### 修复
+
+- 账号菜单空行：裸 `Border` 当分隔线会被 WPF MenuBase 套成一个默认菜单项容器，
+  变成约 40px 的空白行；改用 `Separator` + `MenuItem.GlassSeparator`（1px 细线）。
+- 总览「问题分布」环形图气泡被裁：气泡原先挂在 ScrollContentPresenter 自带的
+  AdornerLayer 上，被 ScrollViewer 视口裁切（左侧扇区气泡贴页面边距时切掉一半）；
+  改为沿视觉树上溯到窗口级 AdornerDecorator 的层，气泡完整显示。
+- 演示数据注入不再受库中已有数据限制（桌面 + 手机）：只追加/恢复 seed 批次，
+  不改动现场数据（已有 Excel 导入/现场新建问题不影响注入）；桌面注入后自动切到
+  P7391、手机注入后自动选中演示项目，避免停在别的项目里误以为没注入。设置页文案同步。
+
+### 发布物统一中文命名
+
+- 所有产物落在仓库根 `dist/`，文件名用软件中文名 + 版本号：
+  - `司南_0.1.0_安装包.exe`（向导式安装，58.0MB，主交付）
+  - `司南_0.1.0_win-x64.zip`（绿色版，80.7MB，解压即用、免装 .NET）
+  - `司南_0.1.0.apk`（universal，微信/U 盘分享首选）
+  - `司南_0.1.0_arm64-v8a.apk`（现场首选）
+  - `司南_0.1.0_armeabi-v7a.apk`（32 位老机型兜底）
+  - `SHA256SUMS.txt`（上述文件校验值）
+- `.gitignore` 增加根 `/dist/`；`desktop/dist/` 只作为脚本的中间输出目录。
+
+### 验证
+
+- 桌面 xUnit **251 条全过**（新增"已有现场数据时仍可恢复演示数据"）；手机
+  `flutter test` **53 条全过**（新增同一口径的数据层回归）。
+- 桌面安装包：静默安装到临时目录后 `Sinan.exe` 就位、桌面/开始菜单快捷方式目标正确；
+  静默卸载后目录与快捷方式全部清理；欢迎页品牌图与中文文案目检通过；产物 58.0MB。
+- 桌面 `Sinan.exe` 文件版本 `0.1.0.0`，界面版本 `v0.1.0`；绿色版 80.7MB。
+- APK：versionName `0.1.0`、versionCode `17`（split 包 2017 / 1017 为 Flutter 的
+  ABI 偏移），v2+v3 签名通过，证书 SHA-256 `c6c50f7f…`（与 v0.0.13 起的正式证书一致）；
+  universal 32.7MB / arm64 12.5MB / armv7 11.9MB。
+
+### 文档
+
+- README / 双端 AGENTS / mobile README 的版本口径改为 `version.props` 唯一真源，
+  打包说明同步到安装包 + 绿色版。
+
 ## v0.0.15（2026-11-29）release 正式签名 · 记住密码/自动登录 · 演示数据热更 · 账号系统重构/环形图交互/头像裁剪/联机提醒（桌面 v0.0.15 / 手机 v0.0.13）
 
 - 版本号回到默认规则只升 patch：桌面 v0.0.14 → v0.0.15，手机 v0.0.12 → v0.0.13

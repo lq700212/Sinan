@@ -445,13 +445,25 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// 手动注入演示数据（设置页按钮）：空库才种；注入会新建演示项目，
-  /// 必须重新加载项目字典并选中它，再 refresh 让列表/统计/环形图当场更新，
-  /// 不用重启（热更）。返回注入条数（0 = 已有数据）。
+  /// 手动注入演示数据（设置页按钮）：只追加/恢复 seed 批次，不检查库里有没有现场
+  /// 数据（mock 与真实台账互不影响）。注入会新建（或已有）演示项目 P7391，必须
+  /// 重新加载项目字典并切到它，再 refresh 让列表/统计/环形图当场更新，不用重启（热更）。
+  /// 返回本次新增条数（0 = 演示数据已完整存在）。
   Future<int> injectDemoData() async {
     final injected = await LocalDb.instance.seedDemoData();
     await _loadProjects();
-    await refresh();
+    Project? demo;
+    for (final project in _projectList) {
+      if (project.id == LocalDb.demoProjectId) {
+        demo = project;
+        break;
+      }
+    }
+    if (demo != null && _currentProject?.id != demo.id) {
+      await switchProject(demo);
+    } else {
+      await refresh();
+    }
     return injected;
   }
 

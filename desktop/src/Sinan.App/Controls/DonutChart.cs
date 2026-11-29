@@ -111,8 +111,11 @@ public sealed class DonutChart : FrameworkElement
     private readonly Ellipse _tipDot = new();
     private readonly StackPanel _tipHead = new();
 
-    /// <summary>气泡装饰器（Loaded 时挂到 AdornerLayer；离屏测试可能拿不到 layer，保持 null 安全）。</summary>
+    /// <summary>气泡装饰器（Loaded 时挂到窗口级 AdornerLayer；离屏测试可能拿不到 layer，保持 null 安全）。</summary>
     private TooltipAdorner? _adorner;
+
+    /// <summary>气泡所在的 AdornerLayer：必须是窗口级那一层，不能是滚动态内部层。</summary>
+    private AdornerLayer? _adornerLayer;
 
     private bool _subscribedRendering;
     private bool _entryAnimated;
@@ -146,7 +149,8 @@ public sealed class DonutChart : FrameworkElement
             if (_adorner == null)
             {
                 _adorner = new TooltipAdorner(this);
-                AdornerLayer.GetAdornerLayer(this)?.Add(_adorner);
+                _adornerLayer = FindWindowAdornerLayer(this);
+                _adornerLayer?.Add(_adorner);
             }
         };
         Unloaded += (_, _) =>
@@ -158,10 +162,38 @@ public sealed class DonutChart : FrameworkElement
             }
             if (_adorner != null)
             {
-                AdornerLayer.GetAdornerLayer(this)?.Remove(_adorner);
+                _adornerLayer?.Remove(_adorner);
                 _adorner = null;
+                _adornerLayer = null;
             }
         };
+    }
+
+    /// <summary>
+    /// 取窗口级 AdornerLayer（Window 模板里的 AdornerDecorator 那一层）。
+    ///
+    /// 为什么不能直接用 `AdornerLayer.GetAdornerLayer(this)`：总览页根是 ScrollViewer，
+    /// 它内部的 ScrollContentPresenter 自带一层 AdornerLayer；`GetAdornerLayer` 返回最近的
+    /// 这一层，气泡会被 ScrollViewer 视口裁剪——左侧扇区的气泡向左展开、贴到页面 20px
+    /// 边距时被切掉一半（用户截图实测）。沿视觉树一路向上找最外层的 AdornerDecorator，
+    /// 再取它自己的 AdornerLayer，气泡就能覆盖到卡片外/页面边距外而不被裁剪。
+    /// </summary>
+    private static AdornerLayer? FindWindowAdornerLayer(Visual from)
+    {
+        AdornerDecorator? outermost = null;
+        DependencyObject? node = VisualTreeHelper.GetParent(from);
+        while (node != null)
+        {
+            if (node is AdornerDecorator decorator) outermost = decorator; // 继续向上，取最外层
+            node = VisualTreeHelper.GetParent(node);
+        }
+        if (outermost != null)
+        {
+            int count = VisualTreeHelper.GetChildrenCount(outermost);
+            for (int i = 0; i < count; i++)
+                if (VisualTreeHelper.GetChild(outermost, i) is AdornerLayer layer) return layer;
+        }
+        return AdornerLayer.GetAdornerLayer(from);
     }
 
     /// <summary>气泡外壳：玻璃态圆角卡 + 柔投影（颜色每次显示时按主题解析）。</summary>

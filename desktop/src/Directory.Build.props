@@ -1,10 +1,12 @@
 ﻿<Project>
-  <!-- 全解决方案共享的编译与版本约定；子工程只写自己特有的属性。 -->
+  <!-- 全解决方案共享的编译与版本约定；子工程只写自己特有的属性。
+       版本号唯一真源在仓库根 version.props：这里只 Import，不写死值。 -->
+  <Import Project="..\..\version.props" />
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.0.15</Version>
+    <Version>$(DesktopVersion)</Version>
     <Product>司南 · 安装调试问题闭环系统</Product>
     <Company>Sinan</Company>
     <NeutralLanguage>zh-CN</NeutralLanguage>

@@ -851,6 +851,23 @@
         </Setter>
     </Style>
 
+    <!-- 菜单分隔线：必须是 Separator 而不是裸 Border。
+         WPF 的 MenuBase 对非 MenuItem/Separator 的项会套一个默认 MenuItem 容器，
+         裸 Border 因此变成一个 ~40px 高的空菜单行（用户截图里的空白块）。
+         Separator 走 IsItemItsOwnContainerOverride，直接渲染这根 1px 线。 -->
+    <Style x:Key="MenuItem.GlassSeparator" TargetType="Separator">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Margin" Value="6,4"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.SepLine}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Background="{TemplateBinding Background}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- 菜单项：整行圆角高亮，无图标区（头部禁用项也走同一模板，颜色自定不被置灰） -->
     <Style x:Key="MenuItem.Glass" TargetType="MenuItem">
         <Setter Property="Foreground" Value="{DynamicResource Brush.Fg}"/>

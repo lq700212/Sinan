@@ -58,15 +58,17 @@ mobile/
 
 ## 3. 版本与平台兼容（改清单前必读）
 
-**版本号（与桌面端各自独立）**：`pubspec.yaml` 的 `version` 是唯一来源，界面只读
-`lib/app_info.dart`。当前 `0.0.13+14`（`+13` 是 build number，Android `versionCode` /
-iOS `CFBundleVersion`）。
+**版本号（与桌面端各自独立）**：唯一真源是仓库根 `version.props` 的
+`<MobileVersion>` / `<MobileBuildNumber>`。`pubspec.yaml` 的 `version:` 行与
+`lib/app_info.dart` 都是**生成物**，由 `python tools/sync_version.py` 写入
+（`tools/build_release.py` 会自动同步），**不要手改**。当前 `0.1.0+17`
+（`+16` 是 build number，Android `versionCode` / iOS `CFBundleVersion`）。
 
 - **默认只升 patch**：`0.0.1 → 0.0.2 → 0.0.3`，永远只动第三位；`0.0.9` 之后是
-  `0.0.10`，不自动进位成 `0.1.0`。只有用户明确要求才动 minor/major。
+  `0.0.10`，不自动进位成 `0.1.0`。只有用户明确要求才动 minor/major
+  （当前 v0.1.0，用户指定的首个正式版；之后默认只升 patch）。
 - 只改手机端时只升手机版本，桌面端版本保持不动；两端不要求同号。
-- 改版本必须同时改两处：`pubspec.yaml` 的 `version: 0.0.x+N` 与 `lib/app_info.dart`
-  的 `version = '0.0.x'`；`+N` 与 patch 同步递增（例如 `0.0.2+2`）。
+- 改版本只改 `version.props`，再跑 `python tools/sync_version.py`；`+N` 与 patch 同步递增。
 - 升完用 `aapt dump badging` 反查 `versionName`，确认是 `0.0.x`。
 - 不用 `0.01` 这种两段写法——Android/iOS 会按 `0.1.0` 解释。
 

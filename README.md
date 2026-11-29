@@ -9,7 +9,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203.14-02569B?logo=flutter&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![Excel](https://img.shields.io/badge/Excel-.xls%20%2B%20.xlsx-217346?logo=microsoftexcel&logoColor=white)
-![Version](https://img.shields.io/badge/version-v0.0.15-D97706)
+![Version](https://img.shields.io/badge/version-v0.1.0-D97706)
 
 </div>
 
@@ -215,6 +215,7 @@ graph LR
 ```text
 Sinan/
 ├── AGENTS.md                  ← 总纲：数据模型、业务口径、跨端铁律、脱敏
+├── version.props              ← 双端版本号唯一真源（桌面/手机各自独立）
 ├── desktop/                   ← ① Windows 桌面端（WPF 解决方案根）
 │   ├── AGENTS.md              ← 桌面端细则：MVVM、界面、Excel、构建
 │   ├── Sinan.sln
@@ -222,6 +223,7 @@ Sinan/
 │   │   ├── Sinan.Core/        ← 领域模型、枚举、纯规则（无 UI / 无数据库）
 │   │   ├── Sinan.Data/        ← SQLite 仓储、种子、Excel 通道
 │   │   └── Sinan.App/         ← WPF：Views / ViewModels / Services / Themes
+│   ├── installer/             ← Inno Setup 安装包脚本 + 品牌向导图
 │   ├── tests/Sinan.Tests/     ← xUnit 回归：仓储、Excel 往返、统计口径、离屏渲染
 │   └── ThirdParty/            ← Windows 专用依赖
 │       └── Kaleidoscope/      ← 公司级 WPF 复用库（git submodule）
@@ -239,6 +241,8 @@ Sinan/
 │   ├── 调研与方案.md
 │   └── images/                ← README 截图：桌面端平铺 + mobile/ 手机端
 └── tools/
+    ├── build_release.py       ← 一键发版：同步版本 → 测试 → 安装包/APK → 校验 → 中文命名
+    ├── sync_version.py        ← 从 version.props 生成手机端 pubspec / app_info
     ├── desensitize_scan.py    ← 脱敏扫描
     ├── ui_smoke/              ← 后台静默 UI 冒烟：登录、逐页与弹窗截图、圆角自检
     └── mobile_e2e/            ← 手机端真机 UI 回归：adb + 无障碍树，15 条只读用例
@@ -252,7 +256,7 @@ Sinan/
 | --- | --- |
 | 桌面端 | .NET 10 + WPF（`net10.0-windows`），MVVM，自写最小 `ObservableObject` / `RelayCommand` |
 | 手机端 | Flutter + Dart 3.14，MVVM，`sqflite` + `shared_preferences`（Android 可构建，iOS 仅设计支持） |
-| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.0.13 |
+| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.1.0 |
 | 数据库 | SQLite（WAL，单文件），`Microsoft.Data.Sqlite` 10.0；15 张表 |
 | Excel | NPOI 2.7.3，同时支持 `.xls`（BIFF8）与 `.xlsx` |
 | 复用库 | `Kaleidoscope.UI`：窗基类、标题栏、胶囊圆角控件、圆角自检 |
@@ -262,16 +266,28 @@ Sinan/
 
 ### 桌面端
 
-**分发给别人用**（推荐，收件人无需装任何 .NET）：
+**发版 / 分发给别人用**（推荐，收件人无需装任何 .NET）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File desktop\publish.ps1
+python tools/build_release.py --desktop-only   # 只打桌面安装包 + 绿色版
+python tools/build_release.py                  # 双端一起出包（先同步版本、跑两端测试）
 ```
 
-产出 `desktop/dist/Sinan-desktop-win-x64.zip`——把 zip 发给同事，对方**解压到任意目录、
-双击 `Sinan.exe` 即可运行**（自包含 .NET 运行时，约 78MB；已验证无 .NET 环境的机器可直跑）。
+主交付是 `dist/司南_0.1.0_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
+可自选安装目录（默认 `Program Files\司南`）、默认勾选创建桌面快捷方式与开始菜单项，
+装完可直接勾选运行司南；卸载会保留 `%LOCALAPPDATA%\Sinan` 下的现场数据。
+同时产出 `dist/司南_0.1.0_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
+约 80.7MB），现场排障或临时机器更方便。脚本同时刷新 `dist/SHA256SUMS.txt`。
 直接拷贝 `bin\Debug` 目录是不行的：目标机器没装 .NET Desktop Runtime 时会弹
 "You must install or update .NET to run this application"。
+旧的 `desktop/publish.ps1` 保留为兼容入口，内部同样调用该脚本。
+
+> 安装包需要本机装 Inno Setup 6（`ISCC.exe`）；发版脚本会自动从注册表定位，
+> 也可用环境变量 `ISCC` 指定。欢迎页品牌图由 `python desktop/installer/make_assets.py` 生成。
+
+版本号唯一真源是仓库根 `version.props`（桌面/手机各自独立）；桌面构建直接 Import，
+手机端 `pubspec.yaml` 与 `lib/app_info.dart` 由 `python tools/sync_version.py` 生成，
+发版脚本会自动同步，**不要手改生成物**。
 
 开发环境从源码跑：
 
@@ -282,7 +298,7 @@ dotnet build desktop/Sinan.sln -c Debug
 # 运行
 dotnet run --project desktop/src/Sinan.App/Sinan.App.csproj
 
-# 回归（210 条）
+# 回归（251 条）
 dotnet test desktop/tests/Sinan.Tests/Sinan.Tests.csproj -c Debug
 
 # 后台静默 UI 冒烟：登录 → 逐页/弹窗截图 → 圆角自检，不抢焦点
@@ -301,22 +317,32 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 ```powershell
 cd mobile
 flutter pub get
-flutter test          # 规则回归 22 条
+flutter test          # 规则回归 52 条
 flutter analyze       # 应为 0 issue
 
-# 开发调试包（约 184MB，不用于分发）
+# 开发调试包（体积大，不用于分发）
 flutter build apk --debug
-
-# 现场发布包（按 ABI 拆分，arm64 约 12.5MB / armv7 约 11.9MB）
-flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
-
-# 单包分发（一个 APK 覆盖所有机型，约 32.6MB，微信/U 盘分享更省事）
-flutter build apk --release
 ```
 
-产物：调试包 `mobile/build/app/outputs/flutter-apk/app-debug.apk`；
-发布包 `app-arm64-v8a-release.apk`（现场首选）与 `app-armeabi-v7a-release.apk`（32 位兜底）；
-单包 `app-release.apk`。
+**正式发版包（推荐，双端统一入口）**：
+
+```powershell
+python tools/build_release.py --mobile-only   # 只打 Android 包
+python tools/build_release.py                 # 双端一起出包
+```
+
+产物统一落在仓库根 `dist/`，文件名用软件中文名 + 版本号：
+
+| 文件 | 说明 |
+|---|---|
+| `司南_0.1.0.apk` | universal 单包（约 32.7MB）：一个包覆盖所有机型，微信/U 盘分享首选 |
+| `司南_0.1.0_arm64-v8a.apk` | 现场首选（约 12.5MB）：Android 7+ 主流 64 位手机 |
+| `司南_0.1.0_armeabi-v7a.apk` | 32 位老机型兜底（约 11.9MB） |
+| `SHA256SUMS.txt` | 上述产物的 SHA-256，便于传输后校验 |
+
+脚本会先跑 `flutter test`，再依次构建 universal 与 split 包，并自动用 `aapt` 复核
+versionName/versionCode、用 `apksigner` 复核 v2+v3 签名；任何一项不符直接失败，不会
+把错包留在 `dist/`。调试包与 Android Studio 手动构建仍按下面的原生命令。
 
 **release 签名（重要）**：release 包只会用本机 `mobile/android/key.properties`
 指向的正式证书签名（RSA 4096 / 100 年，v2+v3 方案）。该文件与

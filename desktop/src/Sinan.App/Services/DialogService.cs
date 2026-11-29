@@ -88,11 +88,15 @@ public sealed class DialogService : IDialogService
 
     public void Alert(string title, string message)
     {
+        // 自绘提示窗而不是系统 MessageBox：与应用同一套玻璃态外观，
+        // 且作为 WPF 顶层窗口居中于主窗，不会被页面卡片/滚动区域裁切或遮挡。
         var owner = Application.Current?.MainWindow;
-        if (owner is { IsVisible: true })
-            MessageBox.Show(owner, message, title, MessageBoxButton.OK, MessageBoxImage.Information);
-        else
-            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        var dialog = new AlertDialog
+        {
+            Owner = owner is { IsVisible: true } ? owner : null
+        };
+        dialog.Load(title, message);
+        dialog.ShowDialog();
     }
 
     public string? PickOpenFile(string filter, string title)

@@ -102,6 +102,54 @@ public class SeedAndUserTests
         Assert.Equal(36, db.Issues.All().Count);
     }
 
+    /// <summary>
+    /// mock 数据不参与"库里有没有现场数据"的判断：点注入只追加/恢复 seed 批次，
+    /// 已有 Excel 导入或现场新建的问题不应导致注入被拒绝（用户实测 P2629 空项目 +
+    /// 其他项目有数据时无法注入）。关闭演示数据（软删除）后再注入要能恢复 36 条。
+    /// </summary>
+    [Fact]
+    public void 注入演示数据_已有现场数据时仍可恢复且不覆盖()
+    {
+        using var db = new TempDb(seedDemo: false);
+
+        using (var connection = db.Db.Open())
+            Assert.Equal(36, SeedBootstrapper.SeedDemoData(connection));
+
+        // 造一条非 seed 的现场问题，并把 36 条演示问题全部软删除（模拟"关闭演示数据"）。
+        using (var connection = db.Db.Open())
+        {
+            using var insert = connection.CreateCommand();
+            insert.CommandText = """
+                INSERT INTO issues
+                    (id, project_id, subproject_id, machine_id, seq_no, title, solution, status,
+                     priority, category, completion_text, source_batch_id, source_row,
+                     created_by, updated_by, created_at, updated_at, version, deleted_at)
+                VALUES
+                    ('ISS-REAL-1', 'PRJ-P7391', 'SUB-P7391-01', 'MCH-P7391101', '001',
+                     '现场新增问题', '', '待分派', '中', '', '', 'excel', 3,
+                     'USR-admin', 'USR-admin', '2026-01-01T00:00:00Z',
+                     '2026-01-01T00:00:00Z', 1, NULL)
+                """;
+            insert.ExecuteNonQuery();
+
+            using var softDelete = connection.CreateCommand();
+            softDelete.CommandText =
+                "UPDATE issues SET deleted_at='2026-01-01T00:00:00Z' WHERE source_batch_id='seed'";
+            softDelete.ExecuteNonQuery();
+        }
+
+        Assert.Single(db.Issues.All()); // 只剩那条现场问题
+
+        // 再次注入：36 条演示恢复 + 现场问题保留，不应因为"库里有数据"返回 0。
+        using (var connection = db.Db.Open())
+            Assert.Equal(36, SeedBootstrapper.SeedDemoData(connection));
+
+        var all = db.Issues.All();
+        Assert.Equal(37, all.Count);
+        Assert.Equal(36, all.Count(i => i.SourceBatchId == "seed"));
+        Assert.Equal(1, all.Count(i => i.SourceBatchId == "excel"));
+    }
+
     [Fact]
     public void 分项目机台数与归属_按AGENTS规则()
     {

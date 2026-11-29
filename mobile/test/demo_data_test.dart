@@ -62,6 +62,35 @@ void main() {
       expect(await db.hasDemoData(), isTrue);
     });
 
+    test('数据层：已有现场问题时也可追加演示数据（mock 不依赖库状态）', () async {
+      final database = await db.database;
+      await db.seedDemoData();
+      await db.clearDemoData();
+
+      // 模拟一条现场问题（非 seed）：旧实现见 issues 非空就拒绝注入。
+      await database.insert('issues', {
+        'id': 'ISS-REAL-1',
+        'seq_no': '001',
+        'machine_code': 'P7391101',
+        'subproject_code': 'P7391-01',
+        'project_id': LocalDb.demoProjectId,
+        'title': '现场新增问题',
+        'solution': '',
+        'status': '待分派',
+        'completion_text': '',
+        'source_batch_id': 'excel',
+        'version': 1,
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      final injected = await db.seedDemoData();
+      expect(injected, 36, reason: '库里已有现场问题也应能追加 36 条演示数据');
+
+      final rows = await database.query('issues');
+      expect(rows.length, 37);
+      expect(rows.where((r) => r['source_batch_id'] == 'seed').length, 36);
+    });
+
     test('状态层：注入/关闭后立即 refresh，页面数字不用重启就更新', () async {
       final state = newState();
       await state.init();

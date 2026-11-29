@@ -230,7 +230,7 @@
                                             </StackPanel>
                                         </MenuItem.Header>
                                     </MenuItem>
-                                    <Border Height="1" Margin="6,4" Background="{DynamicResource Brush.SepLine}"/>
+                                    <Separator Style="{StaticResource MenuItem.GlassSeparator}"/>
                                     <MenuItem Style="{StaticResource MenuItem.Glass}" Header="编辑资料"
                                               Command="{Binding EditProfileCommand}"/>
                                     <MenuItem Style="{StaticResource MenuItem.Glass}" Header="修改密码"

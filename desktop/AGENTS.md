@@ -33,11 +33,15 @@ desktop/
 
 ### 1.1 版本号（桌面端）
 
-- 唯一来源：`desktop/src/Directory.Build.props` 的 `<Version>0.0.15</Version>`。
-  改版本只改这一处；`Sinan.App` 通过程序集版本读取，界面由 `AppInfo` 显示 `v0.0.15`，
-  不要在 XAML/代码里另写版本字符串。
+- 唯一真源：仓库根 `version.props` 的 `<DesktopVersion>`。
+  `desktop/src/Directory.Build.props` 只 Import 它并写 `<Version>$(DesktopVersion)</Version>`，
+  不要再写死数字；`Sinan.App` 通过程序集版本读取，界面由 `AppInfo` 显示
+  `v0.1.0`，不要在 XAML/代码里另写版本字符串。
+- 改版本只改 `version.props`，然后运行 `python tools/sync_version.py`（同步手机端生成物）；
+  发版脚本 `tools/build_release.py` 会自动同步并复核。
 - 升级节奏遵循根总纲：**默认只升 patch**（`0.0.1 → 0.0.2 → 0.0.3 → 0.0.4`），
-  `0.0.9` 之后是 `0.0.10`，不自动进位；只有用户明确要求才动 minor/major。
+  `0.0.9` 之后是 `0.0.10`，不自动进位；只有用户明确要求才动 minor/major
+  （当前 v0.1.0，用户指定的首个正式版；之后默认只升 patch）。
 - 只改桌面端时只升桌面版本，手机端版本保持不动；两端不要求同号。
 - 改完 `dotnet build` 后，用程序集版本或界面 `AppInfo.VersionLabel` 核对三段版本。
 

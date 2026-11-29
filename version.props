@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    双端版本号唯一真源。
+    - 改版本只改这里（默认只升 patch，不自动进位 minor/major）。
+    - 桌面构建：desktop/src/Directory.Build.props 直接 Import 本文件，<Version> 取 $(DesktopVersion)。
+    - 手机端：pubspec.yaml 的 version 与 lib/app_info.dart 是生成物，
+      改完这里运行 `python tools/sync_version.py`（发版脚本会自动同步并校验）。
+    - README / mobile/README 的徽章与产物文件名也由 sync_version.py 一并刷新。
+  -->
+  <PropertyGroup>
+    <DesktopVersion>0.1.0</DesktopVersion>
+    <MobileVersion>0.1.0</MobileVersion>
+    <MobileBuildNumber>17</MobileBuildNumber>
+  </PropertyGroup>
+</Project>

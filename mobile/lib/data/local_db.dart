@@ -74,20 +74,21 @@ class LocalDb {
     return db;
   }
 
-  /// 手动注入演示数据（设置页「注入演示数据」按钮）：空库才种（36 条种子问题
-  /// + 演示项目），已有数据绝不覆盖。返回注入条数，0 表示已有数据未注入。
+  /// 手动注入演示数据（设置页「注入演示数据」按钮）：只追加/恢复演示批次，
+  /// 不检查库里有没有现场数据（mock 与真实台账互不影响）。返回本次新增条数，
+  /// 0 表示演示数据已完整存在。
   Future<int> seedDemoData() async {
     final db = await database;
-    final count = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM issues'),
-        ) ??
+    final before = Sqflite.firstIntValue(await db.rawQuery(
+          "SELECT COUNT(*) FROM issues WHERE source_batch_id = 'seed'",
+        )) ??
         0;
-    if (count > 0) return 0;
     await _seedIfEmpty(db);
-    return Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM issues'),
-        ) ??
+    final after = Sqflite.firstIntValue(await db.rawQuery(
+          "SELECT COUNT(*) FROM issues WHERE source_batch_id = 'seed'",
+        )) ??
         0;
+    return after - before;
   }
 
   /// 本机是否有演示批次数据（设置页按钮状态与"关闭"入口）。
@@ -423,15 +424,10 @@ class LocalDb {
         'CREATE INDEX IF NOT EXISTS idx_attachments_issue ON attachments(issue_id)');
   }
 
-  /// 首启种入 36 条虚构演示数据（与桌面端同一份 JSON）。
-  /// 空库才种；已有数据绝不覆盖，避免现场记录被演示数据冲掉。
+  /// 种入 36 条虚构演示数据（与桌面端同一份 JSON）。
+  /// 幂等：按固定 id 插入，已存在的种子问题/阶段跳过（ignore），不覆盖现场对演示数据的改动；
+  /// 不检查库里有没有其他数据——演示批次只追加自己的 36 条，真实台账不受影响。
   Future<void> _seedIfEmpty(Database db) async {
-    final count = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM issues'),
-        ) ??
-        0;
-    if (count > 0) return;
-
     final raw = await rootBundle.loadString('assets/seed/issues.seed.json');
     final list = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
     final now = DateTime.now().toIso8601String();
@@ -460,7 +456,7 @@ class LocalDb {
         'photo_count': entry.key < 6 ? 2 : 0,
         'version': 1,
         'updated_at': now,
-      });
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
       final stages = (item['stages'] as Map).cast<String, dynamic>();
       for (final code in StageCodes.all) {
@@ -477,7 +473,7 @@ class LocalDb {
           'actual_date': '',
           'remark': stage['note'] ?? '',
           'version': 1,
-        });
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
 

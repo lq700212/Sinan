@@ -62,18 +62,26 @@ public static class SeedBootstrapper
 
     /// <summary>
     /// 注入演示业务数据（项目/分项目/机台/种子问题/阶段）。
-    /// 幂等：issues 已有数据（现场导入或已注入过）时拒绝，返回 0；
-    /// 成功返回种入的问题条数。由设置页「注入演示数据」按钮触发，不再随启动自动执行。
+    /// 不检查库里有没有其他数据：mock 数据与现场台账互不影响，点注入就应该能看到演示数据
+    /// （旧实现"全库有任何问题就拒绝"会让空项目 + 已有其他项目数据的库永远注入不了）。
+    /// 幂等：已存在且未删除的种子问题原样保留（不覆盖现场改动）；只补缺失的、
+    /// 以及被「关闭演示数据」软删除的。返回本次新注入/恢复的条数，0 = 演示数据已完整存在。
     /// </summary>
     public static int SeedDemoData(SqliteConnection connection)
     {
-        using var countCommand = connection.CreateCommand();
-        countCommand.CommandText = "SELECT COUNT(*) FROM issues WHERE deleted_at IS NULL";
-        var existing = Convert.ToInt32(countCommand.ExecuteScalar());
-        if (existing > 0) return 0;
-
         var rows = LoadSeedRows();
         if (rows.Count == 0) return 0;
+
+        // 只要"未删除的 seed 问题"这一口径：现场导入/新建的真实问题不参与判断。
+        int CountLiveSeed()
+        {
+            using var countCommand = connection.CreateCommand();
+            countCommand.CommandText =
+                "SELECT COUNT(*) FROM issues WHERE source_batch_id = 'seed' AND deleted_at IS NULL";
+            return Convert.ToInt32(countCommand.ExecuteScalar());
+        }
+
+        var before = CountLiveSeed();
 
         using var transaction = connection.BeginTransaction();
         var now = AppTime.UtcNowIso();
@@ -132,7 +140,7 @@ public static class SeedBootstrapper
         Database.WriteMeta(connection, "seed_version", "1");
         Database.WriteMeta(connection, "seeded_at", now);
         transaction.Commit();
-        return rows.Count;
+        return Math.Max(0, CountLiveSeed() - before);
     }
 
     private static List<SeedIssue> LoadSeedRows()
@@ -254,6 +262,7 @@ public static class SeedBootstrapper
                 deleted_at = NULL,
                 updated_at = excluded.updated_at,
                 version = issues.version + 1
+            WHERE issues.deleted_at IS NOT NULL
             """;
         issueCommand.Parameters.AddWithValue("$id", row.Id);
         issueCommand.Parameters.AddWithValue("$project", projectId);

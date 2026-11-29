@@ -237,7 +237,7 @@ class SettingsScreen extends StatelessWidget {
                               ? '演示数据已开启：关闭后立即回到空台账，可随时再次注入。'
                               : state.issues.isEmpty
                                   ? '当前是空库：注入后可获得种子问题、机台与演示照片占位。'
-                                  : '当前台账已有数据：为避免演示数据混入真实台账，注入已禁用。',
+                                  : '注入会追加 P7391 演示批次，不改动当前台账里的现场数据。',
                           style:
                               TextStyle(fontSize: 10.5, height: 1.5, color: p.faint),
                         ),
@@ -250,13 +250,13 @@ class SettingsScreen extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       OutlinedButton(
-                        onPressed: state.hasDemoData || state.issues.isNotEmpty
+                        onPressed: state.hasDemoData
                             ? null
                             : () async {
                                 final injected = await state.injectDemoData();
                                 state.setSyncStatus(injected > 0
                                     ? '已注入演示数据 $injected 条（已即时刷新）。'
-                                    : '已有数据，演示数据未注入。');
+                                    : '演示数据已完整存在，本次没有新增。');
                               },
                         style: OutlinedButton.styleFrom(
                           foregroundColor: p.primary,

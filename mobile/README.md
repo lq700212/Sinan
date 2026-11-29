@@ -13,7 +13,7 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 手机端版本 | `0.0.13+14` | 与桌面端各自独立升版，只动第三位；唯一来源 `pubspec.yaml`，界面只读 `lib/app_info.dart` |
+| 手机端版本 | `0.1.0+17` | 与桌面端各自独立升版，默认只动第三位；唯一真源是根 `version.props`，`pubspec.yaml` / `lib/app_info.dart` 由 `tools/sync_version.py` 生成 |
 | Android 最低 | API 24 / Android 7.0 | `minSdk`，Flutter 3.50 引擎下限，主流现场手机都能装 |
 | Android 目标 | API 36 / Android 16 | `targetSdk`，行为适配目标，**不是装机上限** |
 | Android 编译 | API 36 | `compileSdk`，与 Flutter 引擎一致 |
@@ -37,15 +37,24 @@ $env:FLUTTER_STORAGE_BASE_URL = 'https://storage.flutter-io.cn'
 $env:PUB_HOSTED_URL = 'https://pub.flutter-io.cn'
 
 flutter pub get
-flutter test          # 纯规则回归，22 条
+flutter test          # 纯规则回归，52 条
 flutter analyze       # 应为 0 issue
 
 # 开发调试包（体积大，不用于分发）
 flutter build apk --debug
-
-# 现场发布包：按 CPU 架构拆分，只带一套原生库
-flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 ```
+
+**发版包（推荐）**：在仓库根目录执行一键脚本，产物自动改成中文名并做签名/版本校验：
+
+```powershell
+python tools/build_release.py --mobile-only
+```
+
+输出 `dist/司南_0.1.0.apk`（universal）、`dist/司南_0.1.0_arm64-v8a.apk`、
+`dist/司南_0.1.0_armeabi-v7a.apk` 与 `dist/SHA256SUMS.txt`。脚本会跑 `flutter test`、
+用 `aapt dump badging` 核对 versionName/versionCode、用 `apksigner` 核对 v2+v3 签名；
+任何一项不符直接失败，不会留下错包。Android Studio 手动构建仍可用
+`flutter build apk --release --split-per-abi`。
 
 `image_picker` 必须用官方源安装：镜像缺 `image_picker_android`，会解析失败。
 `flutter pub get` 前去掉 `PUB_HOSTED_URL` / `FLUTTER_STORAGE_BASE_URL` 两个环境变量即可。

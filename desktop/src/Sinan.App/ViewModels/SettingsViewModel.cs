@@ -97,7 +97,7 @@ public sealed class SettingsViewModel : ObservableObject
         ? "演示数据已开启：点「关闭演示数据」立即回到空台账，可随时再次注入，均无需重启。"
         : IssueCount == 0
             ? "当前是空库：注入后可获得种子问题、机台与演示照片占位，便于查看界面效果。"
-            : "当前台账已有数据：为避免演示数据混入真实台账，注入已禁用。";
+            : "注入会追加 P7391 演示批次，不改动当前台账里的现场数据。";
 
     private SettingNavItem? _sectionItem;
 
@@ -229,23 +229,15 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>
     /// 注入演示数据（mock 收拢为手动操作，不点按钮就是空库）：
     /// 种子业务数据（SeedDemoData）+ 演示附件占位（EnsureDemoAttachments），均幂等。
-    /// 已有任何问题时拒绝注入，避免演示数据混进现场导入的真实台账。
+    /// 不再因为"库里已有现场数据"而拒绝：演示批次只追加/恢复自己的 36 条种子问题，
+    /// 不会改动任何非 seed 问题；注入后自动切到演示项目 P7391，避免用户停在
+    /// 别的项目里看到空台账、误以为没注入成功。
     /// </summary>
     private async System.Threading.Tasks.Task InjectDemoDataAsync()
     {
         if (HasDemoData)
         {
             _app.Dialogs.Alert("演示数据已存在", "当前库中已有演示数据，无需重复注入。");
-            return;
-        }
-
-        var existing = _app.Issues.All(_app.ProjectsContext.CurrentId);
-        if (existing.Count > 0)
-        {
-            _app.Dialogs.Alert("无法注入",
-                "当前台账里已有数据（可能是导入的真实数据）。\n\n"
-                + "为避免演示数据混入真实台账，注入被拒绝。\n"
-                + "如确需要演示库，请先备份并清空数据后再注入。");
             return;
         }
 
@@ -258,13 +250,17 @@ public sealed class SettingsViewModel : ObservableObject
             });
             if (injected == 0)
             {
-                _app.Dialogs.Alert("未注入", "库中已有问题数据，演示数据未注入。");
+                _app.Dialogs.Alert("演示数据已存在", "演示批次已完整存在于库中，本次没有新增。");
                 return;
             }
 
             var demoPhotos = await System.Threading.Tasks.Task.Run(() =>
                 _app.Attachments.EnsureDemoAttachments());
             AppLog.Info($"手动注入演示数据：{injected} 条问题、演示附件 {demoPhotos} 个");
+
+            // 演示数据固定在 P7391；切换项目会触发壳层重建页面，设置页随之刷新。
+            if (_app.ProjectsContext.CurrentId != "PRJ-P7391")
+                _app.ProjectsContext.Switch("PRJ-P7391");
 
             RefreshStats();
             OnPropertiesChanged(nameof(HasDemoData), nameof(DemoDataStateText),
