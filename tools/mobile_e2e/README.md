@@ -25,7 +25,7 @@ Flutter 在 Android 上把界面文本放进 accessibility 的 `content-desc`，
 | adb | 自动发现 `E:\Android\Sdk\platform-tools\adb.exe`、`%LOCALAPPDATA%\Android\Sdk\...`、PATH；也可用 `--adb` / 环境变量 `ADB` 指定 |
 | 设备 | 模拟器或真机在线（`adb devices` 状态为 `device`） |
 | 应用 | 已安装 `com.sinan.sinan_mobile`；没装可加 `--install mobile/build/app/outputs/flutter-apk/app-debug.apk` |
-| 账号 | 默认 `engineer / 123456`，可用 `--username` / `--password` 覆盖 |
+| 账号 | 默认 `dev / dev123`（开发者账号），可用 `--username` / `--password` 覆盖 |
 
 登录态不持久化是手机端的既有口径：脚本每次运行会自动登录，冷启动模式会真的验证
 「启动后停在登录页」。
@@ -145,7 +145,7 @@ wait_until / screenshot`，用法见 `e2e/ui.py`。
 | `--install APK` | 先安装 APK |
 | `--device SERIAL` | 多设备时指定一台 |
 | `--adb PATH` | 指定 adb |
-| `--username / --password` | 覆盖登录账号（默认 `engineer / 123456`） |
+| `--username / --password` | 覆盖登录账号（默认 `dev / dev123`） |
 | `--json PATH` | 输出 JSON 结果 |
 | `-v / --verbose` | 打印每一步动作与失败堆栈 |
 | `--stop-on-fail` | 首个失败后停止 |

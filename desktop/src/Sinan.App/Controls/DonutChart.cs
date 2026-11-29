@@ -1,22 +1,40 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
+using System.Windows.Shapes;
 
 namespace Sinan.App.Controls;
 
 /// <summary>
-/// 极简环形图（设计稿 .donut）：只负责把一组数值画成等宽圆环段。
+/// 交互式环形图（设计稿 .donut）：按值分段 + 段间留白 + 悬停浮起 + 跟随气泡 + 入场扫入。
 ///
 /// 为什么自绘：WPF 没有 CSS conic-gradient，也没有内置环形图；引第三方图表库会为
-/// 一个 170px 的图多背一个依赖。这里只实现设计稿需要的"按值分段 + 段间留白"，
-/// 中心文字由页面用 TextBlock 叠在上面。
+/// 一个 170px 的图多背一个依赖。交互目标（总项目总览"问题分布"卡）：
+/// - 鼠标悬停扇区：沿中角方向浮起 + 提亮 + 柔投影，其余段降透明度形成聚焦感；
+/// - 气泡环绕扇形图：锚定悬停段外侧中角（左侧段气泡在左、右侧段气泡在右），
+///   不遮扇区与图例；切段沿环平滑滑动。项目名 + 机台/问题明细 + 占比，玻璃态卡片；
+/// - 中心数字与图例联动：HoverChanged 事件由页面 glue 消费，图例反向驱动 SetHoverAt；
+/// - 入场：从 12 点方向按角度扫入（RenderingTick 缓动驱动），不做逐段级联的炫技。
 ///
-/// 数据项约定（弱类型，避免 ViewModel 引用 WPF 类型）：
-/// - <c>Value</c>：double / int，段的数值（0 的段自动跳过）；
-/// - <c>PaletteKey</c>：主题 Brush 的 key（如 <c>Brush.Primary</c>），找不到时退主色。
+/// 动画实现：CompositionTarget.Rendering 里对 _liftOffset / _dimAmount 做
+/// 指数平滑趋近目标值，只在有过渡需要时 InvalidateVisual，静止零开销。
+///
+/// 数据项约定（弱类型，避免 ViewModel 引用 WPF 类型；与 DistributionRow 对齐）：
+/// - <c>Value</c>：double / int，段的数值（0 的段不参与命中，也不画）；
+/// - <c>PaletteKey</c>：主题 Brush 的 key（如 <c>Brush.Primary</c>），找不到时退主色；
+/// - <c>Label</c> / <c>Detail</c> / <c>PercentText</c>：气泡文案（反射读取，缺省不显示）。
 /// </summary>
+/// <summary>悬停变化回调：sender + 数据源行下标（null = 离开所有段）。XAML 事件绑定要求带 sender 签名。</summary>
+public delegate void SegmentHoverEventHandler(object? sender, int? sourceIndex);
+
 public sealed class DonutChart : FrameworkElement
 {
     public static readonly DependencyProperty SegmentsProperty = DependencyProperty.Register(
@@ -32,6 +50,15 @@ public sealed class DonutChart : FrameworkElement
     public static readonly DependencyProperty GapDegreesProperty = DependencyProperty.Register(
         nameof(GapDegrees), typeof(double), typeof(DonutChart),
         new FrameworkPropertyMetadata(1.6d, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>悬停段浮起距离（像素）。设计稿 .spcard:hover 的 translateY(-1px) 在圆环上的对应夸张版。</summary>
+    private const double LiftDistance = 5;
+
+    /// <summary>非悬停段的透明度（聚焦效果：其他段让位给悬停段）。</summary>
+    private const double DimmedAlpha = 0.42;
+
+    /// <summary>悬停段颜色向白色混合的比例（提亮），比换 hover 专用色更贴主题。</summary>
+    private const double HighlightMix = 0.18;
 
     public IEnumerable? Segments
     {
@@ -51,6 +78,242 @@ public sealed class DonutChart : FrameworkElement
         set => SetValue(GapDegreesProperty, value);
     }
 
+    /// <summary>入场进度；仅 Loaded 动画与测试写入（RegisterReadOnly 的 DP）。</summary>
+        /// <summary>
+    /// 悬停变化通知。参数是数据源（Segments）里的行下标，null 表示离开所有段。
+    /// 页面 glue 用它联动中心数字；图例行反向驱动走 <see cref="SetHoverAt"/>。
+    /// </summary>
+    public event SegmentHoverEventHandler? HoverChanged;
+
+    // ------------------------------------------------------------------
+    // 交互状态
+    // ------------------------------------------------------------------
+
+    /// <summary>段渲染快照：OnRender、命中测试、气泡共用同一份数据。</summary>
+    private List<Segment>? _segments;
+
+    private Point _center;
+    private double _radius;
+    private double _thickness;
+
+    /// <summary>当前悬停段（_segments 下标；-1 = 无）。</summary>
+    private int _hoverIndex = -1;
+
+    /// <summary>悬停段当前实际浮起距离（插值趋近 LiftDistance / 0）。</summary>
+    private double _liftOffset;
+
+    /// <summary>非悬停段当前实际压暗程度（插值趋近 DimmedAlpha / 1）。</summary>
+    private double _normalAlpha = 1;
+
+    private readonly TextBlock _tipTitle = new();
+    private readonly TextBlock _tipDetail = new();
+    private readonly TextBlock _tipPercent = new();
+    private readonly Ellipse _tipDot = new();
+    private readonly StackPanel _tipHead = new();
+
+    /// <summary>气泡装饰器（Loaded 时挂到 AdornerLayer；离屏测试可能拿不到 layer，保持 null 安全）。</summary>
+    private TooltipAdorner? _adorner;
+
+    private bool _subscribedRendering;
+    private bool _entryAnimated;
+
+    public DonutChart()
+    {
+        // 气泡内容一次构建、每次悬停改文案/颜色；颜色走 FindResource 逐次解析，
+        // 保证明暗主题切换立即生效（内容只建一份，不随主题重建）。
+        _tipDot.Width = 8;
+        _tipDot.Height = 8;
+        _tipDot.VerticalAlignment = VerticalAlignment.Center;
+        _tipTitle.FontSize = 12.5;
+        _tipTitle.FontWeight = FontWeights.SemiBold;
+        _tipTitle.VerticalAlignment = VerticalAlignment.Center;
+        _tipHead.Orientation = Orientation.Horizontal;
+        _tipHead.Children.Add(_tipDot);
+        _tipHead.Children.Add(_tipTitle);
+
+        _tipDetail.FontSize = 11;
+        _tipDetail.Margin = new Thickness(0, 5, 0, 0);
+        _tipPercent.FontSize = 17;
+        _tipPercent.FontWeight = FontWeights.Bold;
+        _tipPercent.Margin = new Thickness(0, 4, 0, 0);
+
+        Loaded += (_, _) =>
+        {
+            PlayEntryAnimation();
+            CompositionTarget.Rendering -= OnRenderingTick;
+            CompositionTarget.Rendering += OnRenderingTick;
+            _subscribedRendering = true;
+            if (_adorner == null)
+            {
+                _adorner = new TooltipAdorner(this);
+                AdornerLayer.GetAdornerLayer(this)?.Add(_adorner);
+            }
+        };
+        Unloaded += (_, _) =>
+        {
+            if (_subscribedRendering)
+            {
+                CompositionTarget.Rendering -= OnRenderingTick;
+                _subscribedRendering = false;
+            }
+            if (_adorner != null)
+            {
+                AdornerLayer.GetAdornerLayer(this)?.Remove(_adorner);
+                _adorner = null;
+            }
+        };
+    }
+
+    /// <summary>气泡外壳：玻璃态圆角卡 + 柔投影（颜色每次显示时按主题解析）。</summary>
+    private Border BuildTooltipShell()
+    {
+        var stack = new StackPanel { MinWidth = 132 };
+        stack.Children.Add(_tipHead);
+        stack.Children.Add(_tipDetail);
+        stack.Children.Add(_tipPercent);
+
+        return new Border
+        {
+            CornerRadius = new CornerRadius(11),
+            Padding = new Thickness(11, 9, 11, 10),
+            Child = stack,
+            Effect = new DropShadowEffect
+            {
+                BlurRadius = 14,
+                ShadowDepth = 3,
+                Opacity = 0.26
+            }
+        };
+    }
+
+    // ------------------------------------------------------------------
+    // 悬停入口（鼠标 + 图例联动）
+    // ------------------------------------------------------------------
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_segments == null || _segments.Count == 0) return;
+
+        var pos = e.GetPosition(this);
+        int index = HitTest(pos);
+        if (index == _hoverIndex)
+        {
+            // 同段内移动：气泡锚定段外侧不动，无需任何更新（环绕式定位）。
+            return;
+        }
+
+        _hoverIndex = index;
+        InvalidateVisual();
+        UpdatePopup();
+        HoverChanged?.Invoke(this, index < 0 ? null : _segments[index].SourceIndex);
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        SetHoverInternal(-1);
+    }
+
+    /// <summary>
+    /// 图例联动入口：按数据源行下标设置悬停（反射在 <see cref="BuildSegments"/> 时已缓存 SourceIndex）。
+    /// 图例侧不弹气泡（气泡只跟鼠标走），只做扇区浮起与中心联动。
+    /// </summary>
+    public void SetHoverAt(int sourceIndex)
+    {
+        var index = _segments?.FindIndex(s => s.SourceIndex == sourceIndex) ?? -1;
+        if (index == _hoverIndex) return;
+        SetHoverInternal(index);
+    }
+
+    /// <summary>图例 MouseLeave / 页面 glue 的取消入口。</summary>
+    public void ClearHover()
+    {
+        if (_hoverIndex >= 0) SetHoverInternal(-1);
+    }
+
+    private void SetHoverInternal(int index)
+    {
+        if (_hoverIndex == index) return;
+        _hoverIndex = index;
+        InvalidateVisual();
+        HoverChanged?.Invoke(this, index < 0 ? null : _segments![index].SourceIndex);
+
+        if (index < 0)
+        {
+            HidePopup();
+        }
+        else
+        {
+            // 图例联动也按段外侧锚定（不依赖鼠标位置）；鼠标不在图上时不弹。
+            UpdatePopup(show: IsMouseOver);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 段解析（OnRender / 命中测试 / 气泡共用）
+    // ------------------------------------------------------------------
+
+    private sealed class Segment
+    {
+        public double Value;
+        public double Start;   // 起始角（度，12 点 = -90）
+        public double Sweep;   // 占用角
+        public Brush BaseBrush = default!;
+        public Brush HoverBrush = default!;
+        public int SourceIndex;
+        public string Label = "";
+        public string Detail = "";
+        public string PercentText = "";
+    }
+
+    /// <summary>解析 Segments（反射弱类型）为渲染快照。Segments 变化时由 OnRender 重建。</summary>
+    private List<Segment> BuildSegments()
+    {
+        var list = new List<Segment>();
+        double total = 0;
+        var pending = new List<Segment>();
+
+        int sourceIndex = 0;
+        foreach (var item in Segments ?? Array.Empty<object>())
+        {
+            var type = item!.GetType();
+            double value = ReadDouble(type, item, "Value");
+            var source = sourceIndex++;
+            if (value <= 0) continue;
+
+            string? key = type.GetProperty("PaletteKey")?.GetValue(item) as string;
+            var brush = (key == null ? null : TryFindResource(key) as Brush)
+                        ?? TryFindResource("Brush.Primary") as Brush
+                        ?? Brushes.Orange;
+            pending.Add(new Segment
+            {
+                Value = value,
+                BaseBrush = brush,
+                SourceIndex = source,
+                Label = type.GetProperty("Label")?.GetValue(item) as string ?? "",
+                Detail = type.GetProperty("Detail")?.GetValue(item) as string ?? "",
+                PercentText = type.GetProperty("PercentText")?.GetValue(item) as string ?? ""
+            });
+            total += value;
+        }
+
+        double start = -90; // 12 点方向顺时针，与设计稿 conic-gradient 一致
+        foreach (var seg in pending)
+        {
+            seg.Start = start;
+            seg.Sweep = 360 * seg.Value / total;
+            seg.HoverBrush = Lighten(seg.BaseBrush, HighlightMix);
+            start += seg.Sweep;
+            list.Add(seg);
+        }
+        return list;
+    }
+
+    // ------------------------------------------------------------------
+    // 渲染
+    // ------------------------------------------------------------------
+
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc);
@@ -60,54 +323,344 @@ public sealed class DonutChart : FrameworkElement
         if (w <= 2 || h <= 2 || Segments == null) return;
 
         double size = Math.Min(w, h);
-        double thickness = Math.Max(1, Math.Min(Thickness, size / 2 - 1));
-        double radius = (size - thickness) / 2;
-        var center = new Point(w / 2, h / 2);
+        _thickness = Math.Max(1, Math.Min(Thickness, size / 2 - 1));
+        _radius = (size - _thickness) / 2;
+        _center = new Point(w / 2, h / 2);
 
-        var items = new System.Collections.Generic.List<(double Value, Brush Brush)>();
-        double total = 0;
-        foreach (var item in Segments)
-        {
-            if (item == null) continue;
-            var type = item.GetType();
-            double value = ReadDouble(type, item, "Value");
-            if (value <= 0) continue;
-            string? key = type.GetProperty("PaletteKey")?.GetValue(item) as string;
-            var brush = (key == null ? null : TryFindResource(key) as Brush)
-                        ?? TryFindResource("Brush.Primary") as Brush
-                        ?? Brushes.Orange;
-            items.Add((value, brush));
-            total += value;
-        }
-
-        if (total <= 0)
+        _segments = BuildSegments();
+        if (_segments.Count == 0)
         {
             // 全 0 时画一圈空槽，避免中心文字悬空。
             var empty = TryFindResource("Brush.CardWell") as Brush ?? Brushes.Gainsboro;
-            dc.DrawEllipse(null, new Pen(empty, thickness), center, radius, radius);
+            dc.DrawEllipse(null, new Pen(empty, _thickness), _center, _radius, _radius);
             return;
         }
 
-        double start = -90; // 12 点方向顺时针
-        foreach (var (value, brush) in items)
-        {
-            double sweep = 360 * value / total;
-            double drawn = Math.Max(0.4, sweep - GapDegrees);
-            var pen = new Pen(brush, thickness) { StartLineCap = PenLineCap.Flat, EndLineCap = PenLineCap.Flat };
+        bool anyHover = _hoverIndex >= 0;
+        double progress = Math.Clamp(_sweepProgress, 0, 1);
+        double sweepBudget = 360 * progress; // 入场扫入：从 12 点起累计可见角
 
-            if (drawn >= 359.4)
+        foreach (var seg in _segments)
+        {
+            // 入场裁剪：该段可见部分 = 全局扫入进度落在本段范围内的角度。
+            double visible = Math.Clamp(sweepBudget - (seg.Start + 90), 0, seg.Sweep);
+            if (visible < 0.2) continue;
+
+            bool isHover = _hoverIndex >= 0 && seg == _segments[_hoverIndex];
+            var brush = isHover ? seg.HoverBrush
+                : anyHover ? WithAlpha(seg.BaseBrush, _normalAlpha)
+                : seg.BaseBrush;
+
+            // 悬停浮起：沿中角方向平移（位移向量随段角度变化，视觉是"扇区被顶出来"）。
+            var center = _center;
+            if (isHover && _liftOffset > 0.05)
             {
-                dc.DrawEllipse(null, pen, center, radius, radius);
+                var lift = Direction(seg.Start + seg.Sweep / 2, _liftOffset);
+                center = new Point(_center.X + lift.X, _center.Y + lift.Y);
+            }
+
+            double drawn = Math.Max(0.4, visible - GapDegrees);
+            var pen = new Pen(brush, _thickness)
+            {
+                StartLineCap = PenLineCap.Flat,
+                EndLineCap = PenLineCap.Flat
+            };
+
+            // 悬停观感 = 沿中角浮起 5px + 颜色提亮 + 其余段压暗；不加投影——
+            // DrawingContext.PushEffect 只接受已废弃的 BitmapEffect（.NET Core 里是 no-op），
+            // 而整控件套 DropShadowEffect 会让空槽一起投影，得不偿失。
+            DrawSegment(dc, center, pen, seg.Start, drawn);
+        }
+    }
+
+    private void DrawSegment(DrawingContext dc, Point center, Pen pen, double start, double drawn)
+    {
+        if (drawn >= 359.4)
+        {
+            dc.DrawEllipse(null, pen, center, _radius, _radius);
+        }
+        else
+        {
+            dc.DrawGeometry(null, pen, BuildArc(center, _radius, start, drawn));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 命中测试
+    // ------------------------------------------------------------------
+
+    private int HitTest(Point pos)
+    {
+        if (_segments == null || _segments.Count == 0) return -1;
+
+        var dx = pos.X - _center.X;
+        var dy = pos.Y - _center.Y;
+        double distance = Math.Sqrt(dx * dx + dy * dy);
+        // 命中带：环体 ±3px，比几何精确判定宽容，手指/触控板场景不"点不中"。
+        double inner = _radius - _thickness / 2 - 3;
+        double outer = _radius + _thickness / 2 + 3;
+        if (distance < inner || distance > outer) return -1;
+
+        // 屏幕 Y 向下，atan2 直接给屏幕角；换算成"12 点顺时针"角度再配段。
+        double angle = Math.Atan2(dy, dx) * 180 / Math.PI; // -180..180，0 = 3 点方向
+        double clock = angle - (-90);                      // 相对 12 点
+        clock = ((clock % 360) + 360) % 360;               // 0..360
+
+        foreach (var seg in _segments)
+        {
+            double relative = ((clock - (seg.Start + 90)) % 360 + 360) % 360;
+            if (relative <= seg.Sweep) return _segments.IndexOf(seg);
+        }
+        return -1;
+    }
+
+    // ------------------------------------------------------------------
+    // 气泡
+    // ------------------------------------------------------------------
+
+    private void UpdatePopup(bool show = true)
+    {
+        if (_hoverIndex < 0 || _segments == null) { HidePopup(); return; }
+        var seg = _segments[_hoverIndex];
+        if (!show) { HidePopup(); return; }
+
+        FillTooltip(seg);
+        var adorner = _adorner;
+        if (adorner == null) return; // Loaded 前不会触发悬停，null 仅出现在离屏测试
+        adorner.Show();
+        adorner.AnchorTo(SegmentAnchor(seg), seg);
+    }
+
+    /// <summary>
+    /// 气泡锚点：悬停段中角方向、环外一点（半径 + 浮起距离 + 14px 间隙）。
+    /// 气泡锚定在段外侧而不是跟随鼠标——"环绕扇形图"布局，永远不遮扇区；
+    /// 同段内移动鼠标气泡不动，切段时气泡沿环平滑滑动（见 TooltipAdorner.Tick）。
+    /// </summary>
+    private Point SegmentAnchor(Segment seg)
+    {
+        var dir = Direction(seg.Start + seg.Sweep / 2, _radius + LiftDistance + 14);
+        return new Point(_center.X + dir.X, _center.Y + dir.Y);
+    }
+
+    private void HidePopup() => _adorner?.Hide();
+
+    /// <summary>
+    /// 气泡装饰器：挂在 DonutChart 所在窗口的 AdornerLayer 上，与控件同窗口同坐标系。
+    /// 为什么不用 Popup：Popup 是独立 HWND，宿主窗口移动 / DPI 变化 / 关闭重开的间隙里
+    /// 重定位失败时，会把 RelativePoint 的相对偏移当屏幕绝对坐标用——气泡随机飞到屏幕
+    /// 左上角（用户实测）。Adorner 只改一次 Arrange，不存在窗口级重定位 bug。
+    ///
+    /// 定位策略（环绕式）：气泡整体放在锚点的外侧象限——锚点在环右侧时气泡左缘贴锚点
+    /// 向右展开，左侧时右缘贴锚点向左展开，上下同理；展开方向由段中角方向向量决定，
+    /// 气泡矩形不与环外接圆重叠，扇区与图例都不被遮住。位置按窗口边界钳制（环绕布局
+    /// 常超出控件范围，但不能出窗口），切换段时按指数平滑滑向新位置（≈150ms，与扇区
+    /// 浮起同一节奏）。
+    /// </summary>
+    private sealed class TooltipAdorner : Adorner
+    {
+        private readonly Border _shell;
+        private Point _position;
+        private Point _target;
+        private bool _visible;
+        private bool _hasTarget;
+
+        /// <summary>外壳供 FillTooltip 改文案/配色（DonutChart 持有内容控件，adorner 只管摆放）。</summary>
+        public Border Shell => _shell;
+
+        public TooltipAdorner(DonutChart adorned) : base(adorned)
+        {
+            _shell = (Border)adorned.BuildTooltipShell();
+            _shell.IsHitTestVisible = false; // 鼠标穿透：气泡不截获 Move，避免显隐抖动
+            _shell.Visibility = Visibility.Collapsed;
+            AddVisualChild(_shell);
+        }
+
+        /// <summary>
+        /// 环绕定位。先强制 Measure 拿气泡实测尺寸（首帧 DesiredSize 在 Arrange 前就能用）；
+        /// 首次出现直接落在目标位（无滑动），后续切段只更新目标、由 Tick 平滑趋近。
+        /// </summary>
+        public void AnchorTo(Point anchor, Segment seg)
+        {
+            _shell.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double w = _shell.DesiredSize.Width > 0 ? _shell.DesiredSize.Width : 150;
+            double h = _shell.DesiredSize.Height > 0 ? _shell.DesiredSize.Height : 84;
+
+            // 段中角方向向量决定展开象限：dx≥0 气泡向右展开（左缘贴锚点），dy≥0 向下（顶贴锚点）。
+            var dir = Direction(seg.Start + seg.Sweep / 2, 1);
+            double x = dir.X >= 0 ? anchor.X : anchor.X - w;
+            double y = dir.Y >= 0 ? anchor.Y : anchor.Y - h;
+
+            _target = ClampToWindow(x, y, w, h);
+            if (!_hasTarget)
+            {
+                _position = _target;
+                _hasTarget = true;
+                InvalidateArrange();
+            }
+        }
+
+        /// <summary>渲染帧驱动（DonutChart.OnRenderingTick 调用）：向目标位置指数趋近，静止零开销。</summary>
+        public void Tick()
+        {
+            if (!_visible || !_hasTarget) return;
+            double dx = _target.X - _position.X;
+            double dy = _target.Y - _position.Y;
+            if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5)
+            {
+                if (_position != _target)
+                {
+                    _position = _target;
+                    InvalidateArrange();
+                }
+                return;
+            }
+            _position = new Point(_position.X + dx * 0.25, _position.Y + dy * 0.25);
+            InvalidateArrange();
+        }
+
+        /// <summary>气泡可超出控件边界（环绕布局），但钳制在宿主窗口内，不出屏。</summary>
+        private Point ClampToWindow(double x, double y, double w, double h)
+        {
+            if (AdornedElement is FrameworkElement fe && Window.GetWindow(fe) is Window win)
+            {
+                var origin = fe.TransformToVisual(win).Transform(new Point(0, 0));
+                const double margin = 8;
+                if (origin.X + x < margin) x = margin - origin.X;
+                if (origin.X + x + w > win.ActualWidth - margin)
+                    x = win.ActualWidth - margin - w - origin.X;
+                if (origin.Y + y < margin) y = margin - origin.Y;
+                if (origin.Y + y + h > win.ActualHeight - margin)
+                    y = win.ActualHeight - margin - h - origin.Y;
+            }
+            return new Point(x, y);
+        }
+
+        public void Show()
+        {
+            if (_visible) return;
+            _visible = true;
+            _shell.Visibility = Visibility.Visible;
+            InvalidateArrange();
+        }
+
+        public void Hide()
+        {
+            if (!_visible) return;
+            _visible = false;
+            _shell.Visibility = Visibility.Collapsed;
+        }
+
+        protected override int VisualChildrenCount => 1;
+
+        protected override Visual GetVisualChild(int index) => _shell;
+
+        protected override Size MeasureOverride(Size constraint)
+        {
+            _shell.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return constraint;
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            _shell.Arrange(new Rect(_position, _shell.DesiredSize));
+            return finalSize;
+        }
+    }
+
+    private void FillTooltip(Segment seg)
+    {
+        var panel = TryFindResource("Brush.Panel") as SolidColorBrush;
+        var fg = TryFindResource("Brush.Fg") as SolidColorBrush;
+        var muted = TryFindResource("Brush.Muted") as SolidColorBrush;
+        var border = TryFindResource("Brush.Border") as Brush;
+        var primary = TryFindResource("Brush.Primary") as SolidColorBrush;
+
+        if (_adorner?.Shell is Border shell)
+        {
+            shell.Background = panel ?? Brushes.White;
+            shell.BorderBrush = border ?? Brushes.Gray;
+            shell.BorderThickness = new Thickness(1);
+        }
+
+        var dot = seg.BaseBrush as SolidColorBrush;
+        _tipDot.Fill = dot ?? seg.BaseBrush;
+        _tipTitle.Foreground = fg ?? Brushes.Black;
+        _tipTitle.Text = string.IsNullOrEmpty(seg.Label) ? "占比" : seg.Label;
+        _tipDetail.Foreground = muted ?? Brushes.Gray;
+        _tipDetail.Text = seg.Detail;
+        _tipDetail.Visibility = string.IsNullOrEmpty(seg.Detail) ? Visibility.Collapsed : Visibility.Visible;
+        _tipPercent.Foreground = primary ?? fg ?? Brushes.Black;
+        _tipPercent.Text = seg.PercentText;
+        _tipPercent.Visibility = string.IsNullOrEmpty(seg.PercentText) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // ------------------------------------------------------------------
+    // 平滑过渡（CompositionTarget.Rendering 指数平滑）
+    // ------------------------------------------------------------------
+
+    private void OnRenderingTick(object? sender, EventArgs e)
+    {
+        bool dirty = false;
+
+        // 入场扫入：Linear 进度按 elapsed 转 QuadraticEase（与 DoubleAnimation 的 EaseOut 等价）。
+        // 不用 DP 动画：readonly DP 不支持 BeginAnimation，且这里只有一个消费方，
+        // 统一在 RenderingTick 里驱动，与悬停插值共用同一条重绘通道。
+        if (_sweepProgress < 1)
+        {
+            var elapsed = (DateTime.UtcNow - _entryStart).TotalMilliseconds / EntryDurationMs;
+            if (elapsed >= 1)
+            {
+                _sweepProgress = 1;
             }
             else
             {
-                var geometry = BuildArc(center, radius, start, drawn);
-                dc.DrawGeometry(null, pen, geometry);
+                var t = Math.Clamp(elapsed, 0, 1);
+                _sweepProgress = 1 - (1 - t) * (1 - t); // QuadraticEase EaseOut
             }
-
-            start += sweep;
+            dirty = true;
         }
+
+        double liftTarget = _hoverIndex >= 0 ? LiftDistance : 0;
+        if (Math.Abs(_liftOffset - liftTarget) > 0.05)
+        {
+            _liftOffset += (liftTarget - _liftOffset) * 0.25; // 每帧 25% 趋近：≈150ms 收敛
+            dirty = true;
+        }
+
+        double alphaTarget = _hoverIndex >= 0 ? DimmedAlpha : 1;
+        if (Math.Abs(_normalAlpha - alphaTarget) > 0.02)
+        {
+            _normalAlpha += (alphaTarget - _normalAlpha) * 0.25;
+            dirty = true;
+        }
+
+        if (dirty) InvalidateVisual();
+
+        // 气泡滑动插值：切段时气泡沿环平滑移动（与浮起同一节奏）。
+        _adorner?.Tick();
     }
+
+    /// <summary>入场时长（毫秒）：180ms 扫入，QuadraticEase 减速。</summary>
+    private const int EntryDurationMs = 180;
+
+    /// <summary>入场扫入进度 0→1（RenderingTick 驱动；起点由 PlayEntryAnimation 归零）。</summary>
+    private double _sweepProgress = 1;
+    private DateTime _entryStart = DateTime.UtcNow;
+
+    /// <summary>入场：进度归零，随后的 RenderingTick 按 180ms 缓动推进到 1。</summary>
+    private void PlayEntryAnimation()
+    {
+        if (_entryAnimated) return;
+        _entryAnimated = true;
+
+        _entryStart = DateTime.UtcNow;
+        _sweepProgress = 0;
+        InvalidateVisual();
+    }
+
+    // ------------------------------------------------------------------
+    // 静态工具
+    // ------------------------------------------------------------------
 
     private static double ReadDouble(Type type, object item, string property)
     {
@@ -143,5 +696,40 @@ public sealed class DonutChart : FrameworkElement
     {
         double rad = degrees * Math.PI / 180;
         return new Point(center.X + radius * Math.Cos(rad), center.Y + radius * Math.Sin(rad));
+    }
+
+    private static Point Direction(double degrees, double distance)
+    {
+        double rad = degrees * Math.PI / 180;
+        return new Point(distance * Math.Cos(rad), distance * Math.Sin(rad));
+    }
+
+    /// <summary>克隆纯色刷并改透明度；非纯色刷退化为半透明主色。</summary>
+    private static Brush WithAlpha(Brush brush, double alpha)
+    {
+        if (brush is SolidColorBrush solid)
+        {
+            var clone = new SolidColorBrush(Color.FromArgb(
+                (byte)Math.Round(solid.Color.A * alpha), solid.Color.R, solid.Color.G, solid.Color.B));
+            clone.Freeze();
+            return clone;
+        }
+        var fallback = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * alpha), 217, 119, 6));
+        fallback.Freeze();
+        return fallback;
+    }
+
+    /// <summary>颜色向白色混合（悬停提亮），不做 HSL 变换——与主题色板的观感偏差最小。</summary>
+    private static Brush Lighten(Brush brush, double mix)
+    {
+        if (brush is not SolidColorBrush solid) return brush;
+        var c = solid.Color;
+        var lightened = Color.FromRgb(
+            (byte)Math.Round(c.R + (255 - c.R) * mix),
+            (byte)Math.Round(c.G + (255 - c.G) * mix),
+            (byte)Math.Round(c.B + (255 - c.B) * mix));
+        var clone = new SolidColorBrush(lightened);
+        clone.Freeze();
+        return clone;
     }
 }

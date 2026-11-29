@@ -19,9 +19,10 @@ CREATE TABLE IF NOT EXISTS app_meta (
 CREATE TABLE IF NOT EXISTS users (
     id              TEXT PRIMARY KEY,
     employee_no     TEXT NOT NULL UNIQUE,
-    name            TEXT NOT NULL,
+    name            TEXT NOT NULL,                      -- 昵称（可随时改；内置账号默认 管理员 / 开发者）
     password_hash   TEXT NOT NULL,
-    role            TEXT NOT NULL DEFAULT 'engineer',  -- admin / engineer / viewer
+    role            TEXT NOT NULL DEFAULT 'engineer',  -- developer / admin / engineer / viewer；developer 为开发者后门角色，不对普通用户展示
+    avatar          TEXT NOT NULL DEFAULT '',           -- 头像文件名（相对 avatars/ 目录）；空 = 未设置（显示首字占位圆）
     dept            TEXT NOT NULL DEFAULT '',
     phone           TEXT NOT NULL DEFAULT '',
     active          INTEGER NOT NULL DEFAULT 1,
@@ -134,11 +135,12 @@ CREATE TABLE IF NOT EXISTS attachments (
 CREATE INDEX IF NOT EXISTS ix_attachments_issue ON attachments(issue_id);
 
 CREATE TABLE IF NOT EXISTS comments (
-    id          TEXT PRIMARY KEY,
-    issue_id    TEXT NOT NULL REFERENCES issues(id),
-    user_id     TEXT,
-    content     TEXT NOT NULL,
-    created_at  TEXT NOT NULL
+    id           TEXT PRIMARY KEY,
+    issue_id     TEXT NOT NULL REFERENCES issues(id),
+    user_id      TEXT,
+    author_name  TEXT NOT NULL DEFAULT '',              -- 作者昵称原文（现场自由文本优先于 join users.name）
+    content      TEXT NOT NULL,
+    created_at   TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS ix_comments_issue ON comments(issue_id);

@@ -1,8 +1,11 @@
 namespace Sinan.Core.Models;
 
-/// <summary>账号角色。MVP 只做页面门禁，不做细粒度字段权限。</summary>
+/// <summary>账号角色。MVP 只做页面门禁，不做细粒度字段权限。
+/// Developer 是开发者后门专用最高角色：高于 Admin、可做一切，但对普通用户隐藏
+/// （设置页人员列表不显示、注册保留名单拦截），不开放给现场用户。</summary>
 public enum UserRole
 {
+    Developer,
     Admin,
     Engineer,
     Viewer
@@ -10,19 +13,23 @@ public enum UserRole
 
 public static class RoleNames
 {
+    public const string Developer = "developer";
     public const string Admin = "admin";
     public const string Engineer = "engineer";
     public const string Viewer = "viewer";
 
     public static UserRole Parse(string? role) => role?.Trim().ToLowerInvariant() switch
     {
+        Developer => UserRole.Developer,
         Admin => UserRole.Admin,
         Viewer => UserRole.Viewer,
         _ => UserRole.Engineer
     };
 
+    // ToDb 不能用 default 兜底吞掉新枚举值：漏 case 会把 Developer 静默写坏成 engineer。
     public static string ToDb(UserRole role) => role switch
     {
+        UserRole.Developer => Developer,
         UserRole.Admin => Admin,
         UserRole.Viewer => Viewer,
         _ => Engineer
@@ -30,6 +37,7 @@ public static class RoleNames
 
     public static string Display(UserRole role) => role switch
     {
+        UserRole.Developer => "开发者",
         UserRole.Admin => "管理员",
         UserRole.Viewer => "只读",
         _ => "工程师"

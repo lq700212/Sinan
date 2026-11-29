@@ -9,7 +9,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203.14-02569B?logo=flutter&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![Excel](https://img.shields.io/badge/Excel-.xls%20%2B%20.xlsx-217346?logo=microsoftexcel&logoColor=white)
-![Version](https://img.shields.io/badge/version-v0.0.10-D97706)
+![Version](https://img.shields.io/badge/version-v0.0.15-D97706)
 
 </div>
 
@@ -156,14 +156,22 @@
 
 ## 账号与权限
 
-首次启动自动建库并种入演示数据，两个演示账号：
+新装库只有两个内置账号（台账为空；演示数据可在"系统设置 → 数据与备份"手动注入），
+登录页支持注册新账号（昵称与可选头像，选图后先经 QQ/微信式圆形裁剪，注册后可随时修改）：
 
 | 账号 | 角色 | 说明 |
 | --- | --- | --- |
-| `engineer` | 工程师 | 日常记录、推进阶段、导入导出 |
-| `admin` | 管理员 | 同上 + 人员与设置管理 |
+| `admin` | 管理员 | 内置管理员，日常管理 + 人员与设置管理 |
+| `dev` | 开发者 | 开发者后门账号（最高权限），不对现场用户开放 |
+| （注册） | 工程师 | 登录页"注册新账号"，写入桌面主库并同步到手机端 |
 
-> 演示口令为种子内置值，首次登录后应修改。正式交付时由交付人当面提供账号。
+> 内置账号口令为初始值，首次登录后请在账号菜单"修改密码"中修改。
+> `engineer` 演示账号已移除；老库升级时自动停用，历史记录不受影响。
+>
+> **登录体验**：桌面端登录页默认回填上次工号，可勾选「记住密码」（Windows DPAPI
+> 加密存本机，仅当前电脑账户可解密，换机/换账户自动回落手动输入）；手机端登录后
+> 自动保持登录态，冷启动直接进主壳，只有主动退出、改密或账号停用才需要重新输入。
+> 两端都不保存明文密码。
 
 ## 架构
 
@@ -244,7 +252,7 @@ Sinan/
 | --- | --- |
 | 桌面端 | .NET 10 + WPF（`net10.0-windows`），MVVM，自写最小 `ObservableObject` / `RelayCommand` |
 | 手机端 | Flutter + Dart 3.14，MVVM，`sqflite` + `shared_preferences`（Android 可构建，iOS 仅设计支持） |
-| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.0.9 |
+| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.0.13 |
 | 数据库 | SQLite（WAL，单文件），`Microsoft.Data.Sqlite` 10.0；15 张表 |
 | Excel | NPOI 2.7.3，同时支持 `.xls`（BIFF8）与 `.xlsx` |
 | 复用库 | `Kaleidoscope.UI`：窗基类、标题栏、胶囊圆角控件、圆角自检 |
@@ -253,6 +261,19 @@ Sinan/
 ## 构建与运行
 
 ### 桌面端
+
+**分发给别人用**（推荐，收件人无需装任何 .NET）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File desktop\publish.ps1
+```
+
+产出 `desktop/dist/Sinan-desktop-win-x64.zip`——把 zip 发给同事，对方**解压到任意目录、
+双击 `Sinan.exe` 即可运行**（自包含 .NET 运行时，约 78MB；已验证无 .NET 环境的机器可直跑）。
+直接拷贝 `bin\Debug` 目录是不行的：目标机器没装 .NET Desktop Runtime 时会弹
+"You must install or update .NET to run this application"。
+
+开发环境从源码跑：
 
 ```powershell
 # 还原 + 构建
@@ -286,12 +307,32 @@ flutter analyze       # 应为 0 issue
 # 开发调试包（约 184MB，不用于分发）
 flutter build apk --debug
 
-# 现场发布包（按 ABI 拆分，arm64 约 8.8MB / armv7 约 8.5MB）
+# 现场发布包（按 ABI 拆分，arm64 约 12.5MB / armv7 约 11.9MB）
 flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+
+# 单包分发（一个 APK 覆盖所有机型，约 32.6MB，微信/U 盘分享更省事）
+flutter build apk --release
 ```
 
 产物：调试包 `mobile/build/app/outputs/flutter-apk/app-debug.apk`；
-发布包 `app-arm64-v8a-release.apk`（现场首选）与 `app-armeabi-v7a-release.apk`（32 位兜底）。
+发布包 `app-arm64-v8a-release.apk`（现场首选）与 `app-armeabi-v7a-release.apk`（32 位兜底）；
+单包 `app-release.apk`。
+
+**release 签名（重要）**：release 包只会用本机 `mobile/android/key.properties`
+指向的正式证书签名（RSA 4096 / 100 年，v2+v3 方案）。该文件与
+`mobile/android/keystore/sinan-release.jks` 都已 gitignore，**公开仓库不入库**。
+换电脑首次构建前先放好这两样，否则 release 包不会回落到 debug 证书，而是产出
+未签名、不可安装的 APK。证书丢失会导致现场已装手机无法覆盖升级，请离线备份
+keystore 与密码。
+
+> 旧版本（用 debug 证书签名的 v0.0.12 及更早）与新包签名不同，**升级前需先卸载旧包**；
+> 之后的版本只要用同一份 keystore 打包，就能直接覆盖升级。
+
+**安装失败 -9477 / 提示"未退出 Google 账号的设备重置后无法直接安装"**：
+这是手机的 Google FRP（恢复出厂保护）拦截，**不是 APK 或签名问题**。
+设备恢复出厂前登录过 Google 账号、重置时没有退出，系统会拒绝安装任何未知来源应用。
+按提示打开"谷歌基础服务"→ 登录**重置前使用的那个 Google 账号**（需要海外网络）即可解除，
+与司南的版本、签名无关。
 Android 构建走国内镜像：Gradle 腾讯云、Maven 阿里云（已写入
 `mobile/android/gradle/wrapper/gradle-wrapper.properties` 与 `settings.gradle.kts`）。
 Flutter 资源与 pub 包建议设置 `FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn`、
@@ -308,7 +349,7 @@ python tools/mobile_e2e/run.py --module smoke         # 登录 + 四页可达
 python tools/mobile_e2e/run.py --module projects      # 多总项目 / 切换 / 空项目
 python tools/mobile_e2e/run.py --module ledger        # 搜索 / 倒挂筛选 / 详情
 python tools/mobile_e2e/run.py                        # 全部只读用例（约 3.5 分钟）
-python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动必须停在登录页
+python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动：有会话自动进主壳，无会话停登录页
 ```
 
 用例只读、不写库；失败在 `tools/mobile_e2e/artifacts/` 留截图与 UI 树（已 gitignore）。
@@ -375,7 +416,7 @@ due_raw   TEXT          -- "11.5" / "已下图" / "/"，用于原样导出
 | 局域网同步 | 已实现，待现场多机联调。桌面端监听 5180（仅局域网），手机端扫桌面端二维码配对（手输 6 位码兜底）；不做外网穿透、不做双主库双向合并 |
 | 相机扫码 | 已接入：同步中心扫桌面端配对二维码；选机台扫机台标签条码/二维码（识别 `{项目号}+3 位序号`）。非本项目的码只提示、不误填；没有标签仍可手输 |
 | 手机端附件上传 | 已实现：拍照存本机 `attachments/{issueId}/`，同步时按 outbox 逐张上传；桌面端按 `attachmentId` 幂等归档 |
-| 手机端登录态 | 不持久化，冷启动需重新输工号密码（共享现场设备的默认口径） |
+| 手机端登录态 | 登录一次长期保持（自动登录）：只存用户 id + 密码哈希指纹，不存密码；主动退出、改密、账号停用才回登录页 |
 | 传递依赖漏洞 | `SixLabors.ImageSharp` 2.1.10 中危（GHSA-rxmq-m78w-7wmc）。修复需 NPOI 升 2.8.x + OSMF 商业许可；本项目不调用 ImageSharp API，风险路径不走 |
 | iOS | 仅设计支持，构建需 macOS |
 

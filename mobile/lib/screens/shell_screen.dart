@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_state.dart';
@@ -10,6 +12,8 @@ import 'issue_list_screen.dart';
 import 'new_issue_screen.dart';
 import 'project_list_screen.dart';
 import 'settings_screen.dart';
+// showEditProfileSheet / showChangePasswordSheet 由 settings_screen.dart 顶层提供
+
 import 'sync_screen.dart';
 
 /// 现场端主壳：设计稿 m-home/m-projects/m-list/m-sync 共用的五槽底栏。
@@ -205,6 +209,8 @@ class _ShellScreenState extends State<ShellScreen> {
             onSelected: (value) {
               if (value == 'logout') widget.state.logout();
               if (value == 'settings') _openSettings();
+              if (value == 'profile') showEditProfileSheet(context, widget.state);
+              if (value == 'password') showChangePasswordSheet(context, widget.state);
             },
             itemBuilder: (context) => [
               PopupMenuItem(
@@ -223,6 +229,8 @@ class _ShellScreenState extends State<ShellScreen> {
                 ),
               ),
               const PopupMenuDivider(),
+              const PopupMenuItem(value: 'profile', child: Text('编辑资料')),
+              const PopupMenuItem(value: 'password', child: Text('修改密码')),
               const PopupMenuItem(value: 'settings', child: Text('系统设置')),
               const PopupMenuItem(value: 'logout', child: Text('退出登录')),
             ],
@@ -239,15 +247,20 @@ class _ShellScreenState extends State<ShellScreen> {
                   CircleAvatar(
                     radius: 10,
                     backgroundColor: p.primaryDim,
-                    child: Text(
-                      widget.state.userName.isEmpty
-                          ? '?'
-                          : widget.state.userName.substring(0, 1),
-                      style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: p.primary),
-                    ),
+                    backgroundImage: widget.state.userAvatarPath.isNotEmpty
+                        ? FileImage(File(widget.state.userAvatarPath))
+                        : null,
+                    child: widget.state.userAvatarPath.isEmpty
+                        ? Text(
+                            widget.state.userName.isEmpty
+                                ? '?'
+                                : widget.state.userName.substring(0, 1),
+                            style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: p.primary),
+                          )
+                        : null,
                   ),
                   const SizedBox(width: 5),
                   Text(widget.state.userName,

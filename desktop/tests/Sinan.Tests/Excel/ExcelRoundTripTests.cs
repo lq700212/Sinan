@@ -29,7 +29,7 @@ public class ExcelRoundTripTests
         var dir = TempDir();
         try
         {
-            var result = db.Export.Export(new ExportRequest { Layout = "original" }, db.Engineer);
+            var result = db.Export.Export(new ExportRequest { Layout = "original" }, db.DevUser);
 
             Assert.True(File.Exists(result.OutputPath));
             Assert.EndsWith(".xlsx", result.OutputPath);
@@ -49,7 +49,7 @@ public class ExcelRoundTripTests
     public void Export_标准与汇总版式_可生成(string layout)
     {
         using var db = new TempDb();
-        var result = db.Export.Export(new ExportRequest { Layout = layout }, db.Engineer);
+        var result = db.Export.Export(new ExportRequest { Layout = layout }, db.DevUser);
         Assert.True(File.Exists(result.OutputPath));
         Assert.Equal(36, result.IssueCount);
     }
@@ -58,9 +58,9 @@ public class ExcelRoundTripTests
     public void Export_三种版式_文件名与内容不同()
     {
         using var db = new TempDb();
-        var a = db.Export.Export(new ExportRequest { Layout = "original" }, db.Engineer);
-        var b = db.Export.Export(new ExportRequest { Layout = "standard" }, db.Engineer);
-        var c = db.Export.Export(new ExportRequest { Layout = "summary" }, db.Engineer);
+        var a = db.Export.Export(new ExportRequest { Layout = "original" }, db.DevUser);
+        var b = db.Export.Export(new ExportRequest { Layout = "standard" }, db.DevUser);
+        var c = db.Export.Export(new ExportRequest { Layout = "summary" }, db.DevUser);
 
         Assert.Equal(3, new[] { a.OutputPath, b.OutputPath, c.OutputPath }.Distinct().Count());
         Assert.Contains("原表版式", a.OutputPath);
@@ -74,9 +74,9 @@ public class ExcelRoundTripTests
         using var db = new TempDb();
         var request = new ExportRequest { Layout = "standard", PreferredFileName = "回归撞名.xlsx" };
 
-        var first = db.Export.Export(request, db.Engineer);
-        var second = db.Export.Export(request, db.Engineer);
-        var third = db.Export.Export(request, db.Engineer);
+        var first = db.Export.Export(request, db.DevUser);
+        var second = db.Export.Export(request, db.DevUser);
+        var third = db.Export.Export(request, db.DevUser);
 
         Assert.NotEqual(first.OutputPath, second.OutputPath);
         Assert.NotEqual(second.OutputPath, third.OutputPath);
@@ -96,7 +96,7 @@ public class ExcelRoundTripTests
     {
         using var db = new TempDb();
         var request = new ExportRequest { Layout = "standard", PreferredFileName = preferred };
-        var result = db.Export.Export(request, db.Engineer);
+        var result = db.Export.Export(request, db.DevUser);
 
         var exportsDir = Path.GetFullPath(Path.Combine(db.Db.Paths.ArchiveDir, "exports"));
         Assert.StartsWith(exportsDir, Path.GetFullPath(result.OutputPath), StringComparison.OrdinalIgnoreCase);
@@ -110,7 +110,7 @@ public class ExcelRoundTripTests
     public void Export_原表往返导入_36条全部无变化()
     {
         using var db = new TempDb();
-        var exported = db.Export.Export(new ExportRequest { Layout = "original" }, db.Engineer);
+        var exported = db.Export.Export(new ExportRequest { Layout = "original" }, db.DevUser);
 
         var preview = db.Import.Preview(exported.OutputPath);
 
@@ -126,7 +126,7 @@ public class ExcelRoundTripTests
     public void Export_日期原文11点5_逐字保留()
     {
         using var db = new TempDb();
-        var exported = db.Export.Export(new ExportRequest { Layout = "original" }, db.Engineer);
+        var exported = db.Export.Export(new ExportRequest { Layout = "original" }, db.DevUser);
 
         var texts = ReadAllStrings(exported.OutputPath);
         Assert.Contains(texts, t => t == "11.5");        // 不能被格式化成 2026-11-05
@@ -151,7 +151,7 @@ public class ExcelRoundTripTests
             Assert.Equal(1, preview.InvertedRowCount);    // 设计 11.25 晚于装配 11.20
             Assert.Equal(1, preview.TextPlanRowCount);    // 已下图
 
-            var result = db.Import.Apply(preview, "merge", db.Engineer);
+            var result = db.Import.Apply(preview, "merge", db.DevUser);
             Assert.Equal(2, result.Inserted);
             Assert.Equal(0, result.Skipped);
             Assert.StartsWith("IMP-", result.BatchId);
@@ -201,7 +201,7 @@ public class ExcelRoundTripTests
         try
         {
             var first = db.Import.Preview(file);
-            db.Import.Apply(first, "merge", db.Engineer);
+            db.Import.Apply(first, "merge", db.DevUser);
 
             var second = db.Import.Preview(file);
             Assert.Equal(2, second.Total);
@@ -223,7 +223,7 @@ public class ExcelRoundTripTests
         var file = BuildFlatXlsx();
         try
         {
-            db.Import.Apply(db.Import.Preview(file), "merge", db.Engineer);
+            db.Import.Apply(db.Import.Preview(file), "merge", db.DevUser);
             var issue = db.Issues.All().Single(i => i.Title == "回归测试：气缸到位信号闪烁");
             var originalSolution = issue.Solution;
 
@@ -241,7 +241,7 @@ public class ExcelRoundTripTests
             var updateRow = preview.Rows.Single(r => r.Title == "回归测试：气缸到位信号闪烁");
             Assert.Equal(ImportRowKind.Update, updateRow.Kind);
 
-            var result = db.Import.Apply(preview, "only_new", db.Engineer);
+            var result = db.Import.Apply(preview, "only_new", db.DevUser);
             Assert.Equal(0, result.Updated);
             Assert.Equal(originalSolution,
                 db.Issues.Get(issue.Id)!.Solution);
@@ -301,10 +301,10 @@ public class ExcelRoundTripTests
         using var db = new TempDb();
         var all = db.Issues.All();
 
-        var inverted = db.Export.Export(new ExportRequest { Layout = "standard", Scope = "inverted" }, db.Engineer);
+        var inverted = db.Export.Export(new ExportRequest { Layout = "standard", Scope = "inverted" }, db.DevUser);
         Assert.Equal(all.Count(i => i.IsInverted), inverted.IssueCount);
 
-        var overdue = db.Export.Export(new ExportRequest { Layout = "standard", Scope = "overdue" }, db.Engineer);
+        var overdue = db.Export.Export(new ExportRequest { Layout = "standard", Scope = "overdue" }, db.DevUser);
         Assert.Equal(all.Count(i => i.OverdueDays > 0), overdue.IssueCount);
 
         var selected = db.Export.Export(new ExportRequest
@@ -312,7 +312,7 @@ public class ExcelRoundTripTests
             Layout = "standard",
             SelectAll = false,
             IssueIds = new List<string> { all[0].Id, all[1].Id }
-        }, db.Engineer);
+        }, db.DevUser);
         Assert.Equal(2, selected.IssueCount);
     }
 

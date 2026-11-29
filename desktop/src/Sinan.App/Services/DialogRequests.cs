@@ -231,3 +231,19 @@ public sealed class ProjectCreateResult
     public string Name { get; set; } = "";
     public string Customer { get; set; } = "";
 }
+
+/// <summary>修改密码弹窗的请求；当前账号只用于展示，落库走 UserRepository.ChangePassword。</summary>
+public sealed class ChangePasswordRequest
+{
+    public string EmployeeNo { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+}
+
+/// <summary>编辑资料弹窗（昵称/头像）的请求；落库走 UserRepository.UpdateName / SaveAvatar。</summary>
+public sealed class EditProfileRequest
+{
+    public string EmployeeNo { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    /// <summary>当前头像文件名（avatars/ 下）；空 = 未设置。</summary>
+    public string Avatar { get; set; } = "";
+}

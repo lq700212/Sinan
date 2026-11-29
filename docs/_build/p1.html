@@ -1,9 +1,9 @@
       <!-- ==================== 01 登录 ==================== -->
       <section class="page" data-page="login" data-title="登录" data-group="入口"
-               data-w="1440" data-h="900" data-states="default"
+               data-w="1440" data-h="900" data-states="default,register"
                data-galaxy="Forms,Buttons,Notifications,Tooltips"
-               data-desc="工号登录本机数据库，离线可用；服务器地址仅用于移动端同步。"
-               data-points="左侧讲清“离线也能用”，右侧只留三个输入|登录失败原因就地展开，不弹二级窗|左下角常驻数据库路径与版本，便于现场排障">
+               data-desc="工号登录本机数据库，离线可用；没有账号在卡片内切换注册，支持昵称与可选头像。"
+               data-points="左侧讲清“离线也能用”，右侧只留三个输入|登录/注册单卡双模式，底部链接切换，注册成功自动登录|登录失败原因就地展开，不弹二级窗">
         <div class="app">
           <div class="login-wrap">
             <div class="login-brand">
@@ -28,28 +28,55 @@
               </div>
             </div>
             <div class="login-panel">
+              <!-- 默认态：登录 -->
+              <div class="state-block" data-for="default" data-display="contents">
               <div class="login-card">
                 <div class="login-h">
                   <div class="login-t">登录工作台</div>
                   <div class="login-s">使用调试组工号，数据保存在本机</div>
                 </div>
-                <div class="formrow"><label>工号</label><div class="tin">engineer</div></div>
+                <div class="formrow"><label>工号</label><div class="tin"></div></div>
                 <div class="formrow"><label>密码</label><div class="tin">••••••••</div></div>
                 <div class="formrow"><label>数据文件</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\data\sinan.db</div></div>
                 <div class="formrow" style="margin-bottom:12px"><label></label>
                   <label class="chk"><i>✓</i>记住工号</label>
                   <span class="sp"></span>
-                  <span class="tiny muted">上次登录 11-22 17:40</span>
+                  <span class="tiny muted">首次登录后请修改默认密码</span>
                 </div>
                 <button class="btn primary" style="width:100%;height:38px" data-go="projects">进入项目总览</button>
-                <div class="login-err"><span class="ic">!</span>演示稿：直接点击即可进入，无需真实口令</div>
+                <div class="login-links" style="justify-content:center;margin-top:10px">
+                  <span data-state-goto="register" style="cursor:pointer;color:var(--primary);font-weight:600">没有账号？注册新账号</span>
+                </div>
                 <div class="login-links">
                   <span>数据目录</span><span class="mono">D:\Sinan\data\</span>
                   <span class="sp"></span>
                   <span data-open="dlg-bind" style="cursor:pointer;color:var(--primary);font-weight:600">手机端配对</span>
                 </div>
               </div>
-              <div class="login-note">首次使用请先在“数据交换”导入 Excel，建立台账。</div>
+              <div class="login-note">首次使用请先在“数据交换”导入 Excel，建立台账；空库时可在“系统设置 → 数据与备份”注入演示数据。</div>
+              </div>
+
+              <!-- 注册态：单卡切换，昵称 + 可选头像 -->
+              <div class="state-block" data-for="register" data-display="contents">
+              <div class="login-card">
+                <div class="login-h">
+                  <div class="login-t">注册新账号</div>
+                  <div class="login-s">注册后即可登录本机工作台，账号保存于桌面数据库</div>
+                </div>
+                <div style="display:flex;justify-content:center;margin:2px 0 12px">
+                  <div class="avatar-pick"><span>＋</span><i>头像（可选）</i></div>
+                </div>
+                <div class="formrow"><label>工号</label><div class="tin mono" style="font-size:10.5px;color:var(--muted)">3–32 位字母 / 数字 / 下划线</div></div>
+                <div class="formrow"><label>昵称</label><div class="tin">王工</div></div>
+                <div class="formrow"><label>密码</label><div class="tin" style="color:var(--muted);font-size:10.5px">至少 6 位</div></div>
+                <div class="formrow" style="margin-bottom:12px"><label>确认密码</label><div class="tin"></div></div>
+                <button class="btn primary" style="width:100%;height:38px" data-go="projects">注册并进入</button>
+                <div class="login-err"><span class="ic">!</span>该工号已存在，返回登录直接使用即可</div>
+                <div class="login-links" style="justify-content:center;margin-top:10px">
+                  <span data-state-goto="default" style="cursor:pointer;color:var(--primary);font-weight:600">已有账号？返回登录</span>
+                </div>
+              </div>
+              </div>
             </div>
           </div>
         </div>

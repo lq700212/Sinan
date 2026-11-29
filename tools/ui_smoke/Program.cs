@@ -18,7 +18,8 @@ namespace UiSmoke;
 /// - 启动进程时 Windows 会自动激活窗口，因此记录启动前的前台句柄，启动后立即还原；
 /// - 截图走 PrintWindow，不激活、不移动鼠标。
 ///
-/// 这是开发/验收工具，账号密码用种子演示账号（engineer / 123456）。
+/// 这是开发/验收工具：默认用内置账号（dev / dev123）登录，启动目标进程时
+/// 追加 --seed-demo 注入演示数据（账号种子始终自动，业务种子已收拢为手动操作）。
 /// </summary>
 internal static class Program
 {
@@ -142,7 +143,12 @@ internal static class Program
         }
 
         Console.WriteLine("[launch] starting Sinan...");
-        var start = new ProcessStartInfo(options.ExePath) { UseShellExecute = true };
+        var start = new ProcessStartInfo(options.ExePath)
+        {
+            UseShellExecute = true,
+            // 空库时注入演示数据（幂等）：页面截图与 --write-test 依赖 36 条种子数据
+            Arguments = "--seed-demo"
+        };
         string? previousDataDir = null;
         if (!string.IsNullOrEmpty(options.DataDir))
         {
@@ -1084,8 +1090,8 @@ internal static class Program
                 ExePath: Path.Combine(repo, "desktop", "src", "Sinan.App",
                     "bin", "Debug", "net10.0-windows", "Sinan.exe"),
                 ShotsDir: Path.Combine(Path.GetTempPath(), "sinan-ui-shots"),
-                EmployeeNo: "engineer",
-                Password: "123456",
+                EmployeeNo: "dev",
+                Password: "dev123",
                 Launch: false,
                 Restart: false,
                 KeepOpen: false,

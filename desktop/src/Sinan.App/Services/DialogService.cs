@@ -18,6 +18,12 @@ public interface IDialogService
     string? PickSaveFile(string filter, string title, string defaultFileName);
 
     /// <summary>
+    /// 头像裁剪（QQ/微信式，注册卡/编辑资料选图后共用）：圆形拖放裁剪，
+    /// 返回 256×256 PNG 字节；取消返回 null。
+    /// </summary>
+    byte[]? CropAvatar(string imagePath);
+
+    /// <summary>
     /// 更新阶段弹窗（设计稿 dlg-stage）：阶段切换 + 阶段结果 + 实际完成日 + 责任人 +
     /// 调整计划日 + 变更原因 + 倒挂提示。返回 null 表示用户取消。
     /// </summary>
@@ -52,6 +58,12 @@ public interface IDialogService
 
     /// <summary>新建总项目：项目号/名称/客户，校验重复与格式后就地报错。返回 null 表示取消。</summary>
     ProjectCreateResult? CreateProject(ProjectCreateRequest request);
+
+    /// <summary>修改密码（顶栏账号菜单）：旧密码校验 + 新密码重哈希在弹窗内完成，返回 true 表示已改成功。</summary>
+    bool ChangePassword(ChangePasswordRequest request);
+
+    /// <summary>编辑资料（昵称/头像，顶栏账号菜单）：落库在弹窗内完成，返回 true 表示已保存。</summary>
+    bool EditProfile(EditProfileRequest request);
 
     /// <summary>
     /// 手机扫码配对二维码（顶栏手机图标直接打开）。二维码由 <see cref="PairingSession"/>
@@ -107,6 +119,22 @@ public sealed class DialogService : IDialogService
         return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
 
+    public byte[]? CropAvatar(string imagePath)
+    {
+        // Owner 取当前主窗（登录场景=登录窗，编辑资料场景=主窗），保证弹窗居中于宿主。
+        var dialog = new CropAvatarDialog { Owner = Application.Current?.MainWindow };
+        try
+        {
+            dialog.Load(imagePath);
+        }
+        catch (Exception ex)
+        {
+            Alert("裁剪头像", $"图片无法解码：{ex.Message}");
+            return null;
+        }
+        return dialog.ShowDialog() == true ? dialog.Result : null;
+    }
+
     /// <summary>
     /// 三个业务弹窗都走 ChromeDialogWindow，与新建问题弹窗同一套窗口壳
     /// （标题栏、圆角、投影、主题键都来自 Kaleidoscope.UI，不在页面里重复实现）。
@@ -159,6 +187,22 @@ public sealed class DialogService : IDialogService
         var dialog = new ProjectCreateDialog { Owner = Application.Current?.MainWindow };
         dialog.Load(request);
         return dialog.ShowDialog() == true ? dialog.Result : null;
+    }
+
+    public bool ChangePassword(ChangePasswordRequest request)
+    {
+        if (Application.Current is not App app) return false;
+        var dialog = new ChangePasswordDialog { Owner = Application.Current?.MainWindow };
+        dialog.Load(app, request);
+        return dialog.ShowDialog() == true;
+    }
+
+    public bool EditProfile(EditProfileRequest request)
+    {
+        if (Application.Current is not App app) return false;
+        var dialog = new EditProfileDialog { Owner = Application.Current?.MainWindow };
+        dialog.Load(app, request);
+        return dialog.ShowDialog() == true;
     }
 
     public void ShowPairQr()

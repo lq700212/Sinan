@@ -7,11 +7,17 @@ using Microsoft.Data.Sqlite;
 namespace Sinan.Data;
 
 /// <summary>
-/// 首启种子。数据来自客户原表解析产物 shared/db/seed/issues.seed.json（57 条），
+/// 种子写入。数据来自客户原表解析产物 shared/db/seed/issues.seed.json（57 条），
 /// 机台按真实编号规则归入 P7391-01/02/03；P73913118 保持"待确认"（subproject_id=NULL）。
 ///
-/// 幂等规则：users 用 INSERT OR IGNORE 补齐；业务数据只在 issues 为空时种入，
-/// 不覆盖现场后来改动。seed 标记写 app_meta，便于以后做"恢复样例库"。
+/// 拆成两层（mock 数据收拢为手动操作）：
+/// - <see cref="SeedAccounts"/>：账号种子，每次启动幂等执行——新库/重置库必须保证
+///   admin 与开发者后门 dev 可登录，否则应用无法进入；
+/// - <see cref="SeedDemoData"/>：演示业务数据（项目/机台/问题/阶段），只在 issues 为空时
+///   由用户在「系统设置 → 数据与备份」手动注入，不点按钮就是干净的空库。
+///
+/// 幂等规则：账号 INSERT OR IGNORE 补齐；演示数据不覆盖现场后来改动。
+/// seed 标记写 app_meta，便于以后做"恢复样例库"。
 /// </summary>
 public static class SeedBootstrapper
 {
@@ -22,17 +28,52 @@ public static class SeedBootstrapper
         PropertyNameCaseInsensitive = true
     };
 
-    public static void Seed(SqliteConnection connection)
-    {
-        SeedUsers(connection);
+    /// <summary>
+    /// 注册时禁止占用的工号（含大小写变体）：dev（开发者后门）、developer（角色名，防混淆）、
+    /// admin（内置管理员）、engineer（已停用的历史演示账号，注册也不允许占用）。
+    /// </summary>
+    public static readonly string[] ReservedEmployeeNos =
+        { "dev", RoleNames.Developer, RoleNames.Admin, RoleNames.Engineer };
 
+    /// <summary>
+    /// 账号种子：每次启动幂等执行。
+    /// admin 为内置管理员（初始密码 123456）；dev 为开发者后门（dev123，最高权限 developer 角色），
+    /// 不在人员列表展示、不允许注册占用。老库里的 engineer 演示账号已由 dev 替代，此处幂等停用
+    /// （保留记录不删除：历史问题/评论里引用的名字不能变成"未知"，见数据模型红线）。
+    /// </summary>
+    public static void SeedAccounts(SqliteConnection connection)
+    {
+        var now = AppTime.UtcNowIso();
+        // 昵称（users.name）可随时在"编辑资料"里改：内置账号未改昵称时，默认分别是
+        // "管理员"（admin）与"开发者"（dev），头像为空（显示首字占位圆）。
+        InsertUser(connection, "USR-admin", RoleNames.Admin, "管理员", RoleNames.Admin, "信息部", "123456", now);
+        // dev 后门账号：工号固定 "dev"（不是角色字符串 developer），初始密码 dev123。
+        InsertUser(connection, "USR-dev", "dev", "开发者", RoleNames.Developer, "", "dev123", now);
+
+        using var deactivate = connection.CreateCommand();
+        deactivate.CommandText = """
+            UPDATE users SET active=0, updated_at=$now
+            WHERE employee_no=$no COLLATE NOCASE AND active=1
+            """;
+        deactivate.Parameters.AddWithValue("$now", now);
+        deactivate.Parameters.AddWithValue("$no", RoleNames.Engineer);
+        deactivate.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// 注入演示业务数据（项目/分项目/机台/种子问题/阶段）。
+    /// 幂等：issues 已有数据（现场导入或已注入过）时拒绝，返回 0；
+    /// 成功返回种入的问题条数。由设置页「注入演示数据」按钮触发，不再随启动自动执行。
+    /// </summary>
+    public static int SeedDemoData(SqliteConnection connection)
+    {
         using var countCommand = connection.CreateCommand();
-        countCommand.CommandText = "SELECT COUNT(*) FROM issues";
+        countCommand.CommandText = "SELECT COUNT(*) FROM issues WHERE deleted_at IS NULL";
         var existing = Convert.ToInt32(countCommand.ExecuteScalar());
-        if (existing > 0) return;
+        if (existing > 0) return 0;
 
         var rows = LoadSeedRows();
-        if (rows.Count == 0) return;
+        if (rows.Count == 0) return 0;
 
         using var transaction = connection.BeginTransaction();
         var now = AppTime.UtcNowIso();
@@ -91,6 +132,7 @@ public static class SeedBootstrapper
         Database.WriteMeta(connection, "seed_version", "1");
         Database.WriteMeta(connection, "seeded_at", now);
         transaction.Commit();
+        return rows.Count;
     }
 
     private static List<SeedIssue> LoadSeedRows()
@@ -103,15 +145,8 @@ public static class SeedBootstrapper
         return JsonSerializer.Deserialize<List<SeedIssue>>(json, JsonOptions) ?? new List<SeedIssue>();
     }
 
-    private static void SeedUsers(SqliteConnection connection)
-    {
-        var now = AppTime.UtcNowIso();
-        InsertUser(connection, "USR-admin", "admin", "系统管理员", "admin", "信息部", now);
-        InsertUser(connection, "USR-engineer", "engineer", "张工", "engineer", "工程部", now);
-    }
-
     private static void InsertUser(SqliteConnection connection, string id, string employeeNo,
-        string name, string role, string dept, string now)
+        string name, string role, string dept, string password, string now)
     {
         using var command = connection.CreateCommand();
         command.CommandText = """
@@ -122,7 +157,7 @@ public static class SeedBootstrapper
         command.Parameters.AddWithValue("$id", id);
         command.Parameters.AddWithValue("$no", employeeNo);
         command.Parameters.AddWithValue("$name", name);
-        command.Parameters.AddWithValue("$hash", PasswordHasher.Hash("123456"));
+        command.Parameters.AddWithValue("$hash", PasswordHasher.Hash(password));
         command.Parameters.AddWithValue("$role", role);
         command.Parameters.AddWithValue("$dept", dept);
         command.Parameters.AddWithValue("$now", now);
@@ -144,7 +179,7 @@ public static class SeedBootstrapper
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
-            INSERT INTO projects(id, code, name, customer, status, created_at, updated_at, version)
+            INSERT OR IGNORE INTO projects(id, code, name, customer, status, created_at, updated_at, version)
             VALUES ($id, 'P7391', 'P7391 安装调试问题闭环', '', 'active', $now, $now, 1)
             """;
         command.Parameters.AddWithValue("$id", id);
@@ -158,7 +193,7 @@ public static class SeedBootstrapper
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
-            INSERT INTO subprojects(id, project_id, code, name, machine_range, status, sort_no, created_at, updated_at, version)
+            INSERT OR IGNORE INTO subprojects(id, project_id, code, name, machine_range, status, sort_no, created_at, updated_at, version)
             VALUES ($id, $project, $code, $name, $range, 'active', $sort, $now, $now, 1)
             """;
         command.Parameters.AddWithValue("$id", id);
@@ -177,7 +212,7 @@ public static class SeedBootstrapper
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = """
-            INSERT INTO machines(id, project_id, subproject_id, code, name, seq_no, status, created_at, updated_at, version)
+            INSERT OR IGNORE INTO machines(id, project_id, subproject_id, code, name, seq_no, status, created_at, updated_at, version)
             VALUES ($id, $project, $sub, $code, $code, $seq, 'active', $now, $now, 1)
             """;
         command.Parameters.AddWithValue("$id", "MCH-" + code);
@@ -215,6 +250,10 @@ public static class SeedBootstrapper
             VALUES
                 ($id, $project, $sub, $machine, $seq, $title, $solution, $status, '中',
                  '', $completion, NULL, 'seed', $row, $admin, $admin, $now, $now, 1, NULL)
+            ON CONFLICT(id) DO UPDATE SET
+                deleted_at = NULL,
+                updated_at = excluded.updated_at,
+                version = issues.version + 1
             """;
         issueCommand.Parameters.AddWithValue("$id", row.Id);
         issueCommand.Parameters.AddWithValue("$project", projectId);
@@ -244,7 +283,7 @@ public static class SeedBootstrapper
             using var stageCommand = connection.CreateCommand();
             stageCommand.Transaction = transaction;
             stageCommand.CommandText = """
-                INSERT INTO issue_stages
+                INSERT OR IGNORE INTO issue_stages
                     (id, issue_id, stage_code, owner_text, owner_ids, due_date, due_raw, state, actual_date, remark, updated_at, version)
                 VALUES ($id, $issue, $code, $owner, '', $due, $raw, $state, NULL, $note, $now, 1)
                 """;

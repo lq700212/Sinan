@@ -552,13 +552,16 @@ public sealed class IssueRepository
         using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction;
+            // author_name 存作者昵称原文：设备没绑到在册用户（或作者与设备用户不同名）时，
+            // 显示名不能再靠 join users 撑着——现场原文优先（双字段原则），join 只做兜底。
             command.CommandText = """
-                INSERT INTO comments(id, issue_id, user_id, content, created_at)
-                VALUES ($id, $issue, $user, $content, $now)
+                INSERT INTO comments(id, issue_id, user_id, author_name, content, created_at)
+                VALUES ($id, $issue, $user, $author, $content, $now)
                 """;
             command.Parameters.AddWithValue("$id", comment.Id);
             command.Parameters.AddWithValue("$issue", issueId);
             command.Parameters.AddWithValue("$user", user.Id);
+            command.Parameters.AddWithValue("$author", comment.UserName);
             command.Parameters.AddWithValue("$content", comment.Content);
             command.Parameters.AddWithValue("$now", now);
             command.ExecuteNonQuery();
@@ -759,8 +762,10 @@ public sealed class IssueRepository
     private static void LoadComments(SqliteConnection connection, Issue issue)
     {
         using var command = connection.CreateCommand();
+        // 作者显示名以 author_name 原文优先（设备没绑到在册用户时 join 为空，不能再丢作者），
+        // 旧数据（v3 之前只有 user_id）回退到 join users.name。
         command.CommandText = """
-            SELECT c.*, u.name AS user_name FROM comments c
+            SELECT c.*, COALESCE(NULLIF(c.author_name, ''), u.name) AS user_name FROM comments c
             LEFT JOIN users u ON u.id=c.user_id
             WHERE c.issue_id=$id ORDER BY c.created_at DESC
             """;

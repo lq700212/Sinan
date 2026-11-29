@@ -145,10 +145,36 @@
                             CornerRadius="{DynamicResource Radius.Card}"
                             RenderOptions.ClearTypeHint="Enabled">
                         <StackPanel>
-                            <TextBlock Text="登录工作台" FontSize="20" FontWeight="Bold"
+                            <TextBlock Text="{Binding ModeTitle}" FontSize="20" FontWeight="Bold"
                                        Foreground="{DynamicResource Brush.Fg}"/>
-                            <TextBlock Text="使用调试组工号，数据保存在本机" FontSize="12.5"
+                            <TextBlock Text="{Binding ModeSubtitle}" FontSize="12.5"
                                        Foreground="{DynamicResource Brush.Muted}" Margin="0,4,0,18"/>
+
+                            <!-- 注册模式：可选头像圈（点击选图并裁剪，默认首字占位）。
+                                 显式 Height=56 覆盖 Btn.Base 的 30——胶囊边框会按自身高度裁内容，
+                                 不覆盖的话 56px 头像只露出中间 30px（用户实测"只露一半"）。 -->
+                            <Button Style="{StaticResource Btn.Account}" Click="OnRegisterAvatarClick"
+                                    Height="56" FocusVisualStyle="{x:Null}"
+                                    HorizontalAlignment="Center" Margin="0,0,0,12" Cursor="Hand"
+                                    Visibility="{Binding IsRegisterMode, Converter={StaticResource TrueToVisibility}}"
+                                    AutomationProperties.AutomationId="RegisterAvatarButton"
+                                    ToolTip="设置头像（可选，PNG/JPG）">
+                                <Grid Width="56" Height="56">
+                                    <Ellipse Fill="{DynamicResource Brush.PrimaryDim}"/>
+                                    <Ellipse Stroke="{DynamicResource Brush.Border}" StrokeThickness="1"/>
+                                    <Grid ClipToBounds="True" Margin="2">
+                                        <Ellipse Width="52" Height="52">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding AvatarPreview}" Stretch="UniformToFill"/>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <TextBlock Text="＋" FontSize="14"
+                                                   Foreground="{DynamicResource Brush.Primary}" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="{Binding HasAvatarPreview, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                    </Grid>
+                                </Grid>
+                            </Button>
 
                             <!-- 工号 -->
                             <Grid Margin="0,0,0,9">
@@ -165,6 +191,23 @@
                                          Text="{Binding EmployeeNo, UpdateSourceTrigger=PropertyChanged}"/>
                             </Grid>
 
+                            <!-- 昵称（注册模式）：入库 users.name，顶栏/待办/评论按它显示 -->
+                            <Grid Margin="0,0,0,9"
+                                  Visibility="{Binding IsRegisterMode, Converter={StaticResource TrueToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="86"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="昵称" FontSize="12.5"
+                                           Foreground="{DynamicResource Brush.Muted}"
+                                           TextAlignment="Right" VerticalAlignment="Center"
+                                           Margin="0,0,8,0"/>
+                                <TextBox Grid.Column="1" x:Name="DisplayNameBox"
+                                         MaxLength="32"
+                                         Style="{StaticResource Input.Text}" Height="30" FontSize="12.5"
+                                         Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+
                             <!-- 密码 -->
                             <Grid Margin="0,0,0,9">
                                 <Grid.ColumnDefinitions>
@@ -178,6 +221,22 @@
                                 <PasswordBox Grid.Column="1" x:Name="PasswordInput"
                                              Style="{StaticResource Input.Password}" Height="30" FontSize="12.5"
                                              PasswordChanged="OnPasswordChanged"/>
+                            </Grid>
+
+                            <!-- 确认密码（注册模式）：两次一致才允许注册 -->
+                            <Grid Margin="0,0,0,9"
+                                  Visibility="{Binding IsRegisterMode, Converter={StaticResource TrueToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="86"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="确认密码" FontSize="12.5"
+                                           Foreground="{DynamicResource Brush.Muted}"
+                                           TextAlignment="Right" VerticalAlignment="Center"
+                                           Margin="0,0,8,0"/>
+                                <PasswordBox Grid.Column="1" x:Name="ConfirmPasswordInput"
+                                             Style="{StaticResource Input.Password}" Height="30" FontSize="12.5"
+                                             PasswordChanged="OnConfirmPasswordChanged"/>
                             </Grid>
 
                             <!-- 数据文件（真实路径，只读） -->
@@ -198,34 +257,38 @@
                                          ToolTip="{Binding DataPathDisplay}"/>
                             </Grid>
 
-                            <!-- 记住工号 + 上次提示 -->
+                            <!-- 记住密码（登录模式）：工号始终回填上次登录值，不需要开关。
+                                 密码用 Windows DPAPI 加密存本机（见 PasswordVault），
+                                 换电脑或换 Windows 账户解不开就静默回落手动输入。 -->
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="86"/>
-                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <CheckBox Grid.Column="1" Style="{StaticResource Check.Box}"
-                                          Content="记住工号" FontSize="12"
-                                          IsChecked="{Binding RememberEmployeeNo}"/>
-                                <TextBlock Grid.Column="2" Text="首次登录后请修改默认密码" FontSize="11.5"
-                                           Foreground="{DynamicResource Brush.Muted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                          Content="记住密码" FontSize="12"
+                                          IsChecked="{Binding RememberPassword}"
+                                          AutomationProperties.AutomationId="RememberPasswordCheck"
+                                          ToolTip="密码经 Windows 凭据保护后存本机，仅当前电脑账户可解密；默认密码请及时修改"
+                                          Visibility="{Binding IsRegisterMode, Converter={StaticResource InverseBoolToVisibility}}"/>
                             </Grid>
 
-                            <Button Content="进入项目总览" Style="{StaticResource Btn.Primary}"
-                                    Command="{Binding LoginCommand}" IsDefault="True"
+                            <Button x:Name="SubmitButton" Content="{Binding SubmitButtonText}" Style="{StaticResource Btn.Primary}"
+                                    Command="{Binding SubmitCommand}" IsDefault="True"
                                     Height="38" FontSize="14" HorizontalContentAlignment="Center"/>
 
-                            <!-- 演示账号常驻提示：现场演示不必翻文档；真实使用仍要求改密 -->
-                            <Border Margin="0,10,0,0" Padding="9,7" CornerRadius="8"
-                                    Background="{DynamicResource Brush.CardWell}"
-                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                                <TextBlock FontSize="11.5" Foreground="{DynamicResource Brush.Muted}"
-                                           TextWrapping="Wrap" LineHeight="16">
-                                    <Run Text="演示账号："/><Run Text="engineer / 123456" FontFamily="{DynamicResource Font.Mono}"/><Run Text=" · "/><Run Text="admin / 123456" FontFamily="{DynamicResource Font.Mono}"/>
-                                </TextBlock>
-                            </Border>
+                            <!-- 登录 ⇄ 注册切换：说明文字（muted）+ 主色链接，与设计稿 p1 一致。
+                                 之前整段塞进一个 Btn.Ghost 胶囊，文字和框挤在一起显得笨重。 -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                        Margin="0,10,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SwitchModePrefix}" FontSize="11.5"
+                                           Foreground="{DynamicResource Brush.Muted}"
+                                           VerticalAlignment="Center"/>
+                                <Button Content="{Binding SwitchModeLink}" Style="{StaticResource Btn.Link}"
+                                        Command="{Binding SwitchModeCommand}"
+                                        AutomationProperties.AutomationId="SwitchModeButton"
+                                        Margin="3,0,0,0"/>
+                            </StackPanel>
 
                             <!-- 失败原因就地展开，不弹二级窗 -->
                             <Border Margin="0,12,0,0" Padding="9,7" CornerRadius="8"
@@ -255,9 +318,10 @@
                                                Margin="7,0,0,0" MaxWidth="150"
                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <Button Content="手机端配对" Style="{StaticResource Btn.Ghost}"
-                                        HorizontalAlignment="Right" Height="22" Padding="0" FontSize="11.5"
-                                        Command="{Binding ShowPairingCommand}"/>
+                                <Button Content="手机端配对" Style="{StaticResource Btn.Link}"
+                                        Command="{Binding ShowPairingCommand}"
+                                        AutomationProperties.AutomationId="PairingLinkButton"
+                                        HorizontalAlignment="Right"/>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -265,7 +329,7 @@
                     <TextBlock Style="{StaticResource T.Tiny}" FontSize="12"
                                HorizontalAlignment="Center" Margin="0,14,0,0"
                                LineHeight="19" TextAlignment="Center"
-                               Text="首次使用请先在「数据交换」导入 Excel，建立台账。&#10;演示数据：项目与人员均为虚构样例，照片为演示占位。"/>
+                               Text="首次使用请先在「数据交换」导入 Excel，建立台账；空库时可在「系统设置 → 数据与备份」注入演示数据。"/>
                 </StackPanel>
             </Grid>
 

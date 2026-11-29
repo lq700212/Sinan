@@ -36,3 +36,9 @@ docs/_build/shots_current/
 
 # 手机端 E2E 失败产物（截图 + UI 树，需要时重新跑用例生成）
 tools/mobile_e2e/artifacts/
+
+# 桌面端自包含发布产物（publish.ps1 输出，不入库）
+desktop/dist/
+
+# ZCode 客户端本机会话/配置目录（不入库）
+.zcode/

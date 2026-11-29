@@ -115,6 +115,45 @@
       </div>
     </div>
 
+    <!-- 修改密码（顶栏账号菜单） -->
+    <div class="dlg-modal" data-dialog="dlg-password" data-title="修改密码" data-w="470" data-h="430" data-parent="settings" style="display:none">
+      <div class="dlg" style="--dw:470px">
+        <div class="dlg-title"><span class="ic">◈</span>修改密码<span class="sub">修改后手机端随同步拿到新哈希</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-body">
+          <div class="formrow"><label>当前账号</label><div class="tin mono" style="font-size:11px">admin（管理员）</div></div>
+          <div class="formrow"><label>旧密码</label><div class="tin">••••••••</div></div>
+          <div class="formrow"><label>新密码</label><div class="tin" style="color:var(--muted);font-size:10.5px">至少 6 位</div></div>
+          <div class="formrow"><label>确认新密码</label><div class="tin">••••••••</div></div>
+          <div class="dlg-check" style="margin-top:10px"><span class="tiny muted">密码区分大小写；旧密码校验失败就地提示，不关弹窗。</span></div>
+        </div>
+        <div class="dlg-foot">
+          <span class="footnote">随 pull users 下发到已配对手机</span><span class="sp"></span>
+          <button class="btn ghost" data-close>取消</button>
+          <button class="btn primary" data-close>确认修改</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑资料（昵称 / 头像，顶栏账号菜单） -->
+    <div class="dlg-modal" data-dialog="dlg-profile" data-title="编辑资料" data-w="470" data-h="470" data-parent="settings" style="display:none">
+      <div class="dlg" style="--dw:470px">
+        <div class="dlg-title"><span class="ic">◈</span>编辑资料<span class="sub">昵称与头像可随时修改</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-body">
+          <div style="display:flex;justify-content:center;margin-bottom:12px">
+            <div class="avatar-pick" style="--ap:84px"><span style="width:34px;height:34px;font-size:20px">王</span><i>更换头像</i></div>
+          </div>
+          <div class="formrow"><label>工号</label><div class="tin mono" style="font-size:11px;color:var(--muted)">admin</div></div>
+          <div class="formrow"><label>昵称</label><div class="tin">管理员</div><span class="tiny muted" style="align-self:center">≤32 字</span></div>
+          <div class="dlg-check" style="margin-top:8px"><span class="tiny muted">PNG · 长边 256px · 2MB 内；未设置头像显示首字占位圆。手机端随 pull users 更新。</span></div>
+        </div>
+        <div class="dlg-foot">
+          <span class="footnote">界面各处显示的名字</span><span class="sp"></span>
+          <button class="btn ghost" data-close>取消</button>
+          <button class="btn primary" data-close>保存</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 删除确认 -->
     <div class="dlg-modal" data-dialog="dlg-del" data-title="删除问题" data-w="480" data-h="300" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:480px">

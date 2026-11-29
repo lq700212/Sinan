@@ -91,7 +91,9 @@ public sealed class OverviewViewModel : ObservableObject
                     Value = card.IssueCount,
                     Percent = IssueCount == 0 ? 0 : card.IssueCount * 100d / IssueCount,
                     PaletteKey = card.IsUnassigned ? keys[3] : keys[Math.Min(i, 2)],
-                    IsUnassigned = card.IsUnassigned
+                    IsUnassigned = card.IsUnassigned,
+                    // 行下标：图例行 ↔ 扇区双向联动的 key（DonutChart.SetHoverAt / HoverChanged）
+                    SourceIndex = rows.Count
                 });
             }
             return rows;
@@ -128,6 +130,11 @@ public sealed class OverviewViewModel : ObservableObject
 
     public string TotalIssuesText => $"{IssueCount} 条";
     public string PhotoFooterText => $"照片 {PhotoCount} 张 · {PhotoIssueCount} 条问题有附件";
+    /// <summary>空库信号：mock 数据收拢为手动注入后，新装库没有分布数据是正常状态，页面要如实告知而不是假装 0。</summary>
+    public bool HasNoDistribution => Distribution.Count == 0;
+    public string EmptyDistributionHint => HasNoDistribution
+        ? "暂无问题数据。可在「系统设置 → 数据与备份」注入演示数据，或在「数据交换」导入 Excel 台账。"
+        : "";
     public string PhotoStripSummary => $"{PhotoCount} 张 · {PhotoIssueCount} 条";
     public string ImportNote => $"最后导入 {LastImportDisplay}";
 
@@ -170,6 +177,9 @@ public sealed class DistributionRow
     public double Percent { get; set; }
     public string PaletteKey { get; set; } = "Brush.Primary";
     public bool IsUnassigned { get; set; }
+
+    /// <summary>本行在 Distribution 列表中的下标；图例行 ↔ 扇区联动用。</summary>
+    public int SourceIndex { get; set; }
 
     public string PercentText => $"{Percent:0.#}%";
     public string BarWidth => Percent.ToString("0.##");

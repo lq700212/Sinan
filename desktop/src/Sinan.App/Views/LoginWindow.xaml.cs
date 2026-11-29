@@ -29,13 +29,46 @@ public partial class LoginWindow : Kaleidoscope.UI.Views.ChromeBorderlessWindow
         _viewModel = new LoginViewModel(App.Instance);
         DataContext = _viewModel;
         _viewModel.LoginSucceeded += OnLoginSucceeded;
-        Loaded += (_, _) => EmployeeNoBox.Focus();
+        Loaded += (_, _) =>
+        {
+            // 记住的密码要在 PasswordBox 上显式回填（WPF 出于安全不支持绑定 Password）。
+            // 已经具备一键进入条件时把焦点放到「进入」按钮，按回车即可。
+            if (_viewModel.HasRememberedPassword)
+            {
+                PasswordInput.Password = _viewModel.Password;
+                SubmitButton.Focus();
+            }
+            else if (!string.IsNullOrWhiteSpace(_viewModel.EmployeeNo))
+            {
+                PasswordInput.Focus();
+            }
+            else
+            {
+                EmployeeNoBox.Focus();
+            }
+        };
         Closed += OnClosed;
     }
 
     private void OnPasswordChanged(object sender, RoutedEventArgs e)
     {
         if (sender is PasswordBox box) _viewModel.SetPassword(box.Password);
+    }
+
+    private void OnConfirmPasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (sender is PasswordBox box) _viewModel.SetConfirmPassword(box.Password);
+    }
+
+    /// <summary>注册模式头像圈：选图 → 裁剪弹窗（QQ/微信式圆形裁剪）→ VM 暂存 PNG，注册成功后落 avatars/。</summary>
+    private void OnRegisterAvatarClick(object sender, RoutedEventArgs e)
+    {
+        var path = App.Instance.Dialogs.PickOpenFile(
+            "图片文件 (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg", "选择头像图片");
+        if (path == null) return;
+
+        var png = App.Instance.Dialogs.CropAvatar(path);
+        if (png != null) _viewModel.SetAvatar(png);
     }
 
     private void OnLoginSucceeded(object? sender, User user)

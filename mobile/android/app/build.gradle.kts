@@ -1,8 +1,35 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// ---------------------------------------------------------------------------
+// release 签名（本机私有配置，不入库）
+//
+// 背景：此前的 release 包直接复用 debug 证书签名，带来三个问题：
+//   1. debug 证书是每台开发机各自生成的（~/.android/debug.keystore），
+//      换一台电脑打包，签名就变了，现场已装手机无法覆盖升级，只能卸载重装；
+//   2. debug 证书有效期只有 365 天，过期后同样无法升级；
+//   3. 部分 ROM 对 debug 证书签名的 APK 安装校验更严。
+//
+// 现在固定使用一套自签 release 证书（RSA 4096 / 100 年），
+// 凭据放在 mobile/android/key.properties（已 gitignore），
+// 仓库是公开的，证书与密码绝不能提交。
+//
+// key.properties 缺失时不签名（构建能过但 APK 不可安装），
+// 绝不静默回落到 debug 证书——那正是要消灭的行为。
+// ---------------------------------------------------------------------------
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        FileInputStream(keystorePropertiesFile).use { load(it) }
+    }
+}
+val hasReleaseKeystore = keystorePropertiesFile.exists()
 
 android {
     namespace = "com.sinan.sinan_mobile"
@@ -56,11 +83,31 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                // minSdk 24（Android 7.0）不需要 v1（JAR）签名；
+                // v2 覆盖 7.0+，v3 覆盖 9.0+（密钥轮换等增强），两者同时写入不冲突。
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = false
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // 正式证书签名；缺 key.properties 时保持未签名（不可安装），不回落 debug 证书。
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                logger.warn("缺少 mobile/android/key.properties：release 包将不签名，无法安装。")
+            }
         }
     }
 }

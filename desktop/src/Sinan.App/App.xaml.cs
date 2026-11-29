@@ -39,9 +39,13 @@ public partial class App : Application
 
     public static App Instance => (App)Current;
 
+    /// <summary>启动参数（如 --seed-demo）：窗口级交互（每日联机提醒等）按此跳过冒烟/演示场景。</summary>
+    public string[] Args { get; private set; } = Array.Empty<string>();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Args = e.Args;
 
         // 全局异常兜底：WPF 里漏网的 async void / 事件处理器异常会直接杀掉进程，
         // 现场表现是"点了按钮就退出"。这里记录并提示，避免用户丢数据。
@@ -70,14 +74,23 @@ public partial class App : Application
 
             // 局域网同步服务：端口固定 5180，仅监听本机局域网 IPv4。
             // 启动失败不阻断主程序，设置页如实显示"未运行 + 原因"。
-            SyncServer = new SyncServer(Sync, Attachments);
+            SyncServer = new SyncServer(Sync, Attachments, Users);
             SyncServer.Start();
             Pairing = new PairingSession(this);
 
-            // 演示附件（12 张 / 6 条）只登记元数据并标记 is_demo=1；
-            // 界面显示"演示"角标，导出 ZIP 只写说明不塞假图。
-            var demoCount = Attachments.EnsureDemoAttachments();
-            if (demoCount > 0) AppLog.Info($"已补演示附件 {demoCount} 个");
+            // 演示数据（种子问题 + 演示附件）不再随启动注入：新库保持全空，
+            // 由用户在「系统设置 → 数据与备份 → 注入演示数据」手动触发。
+            // --seed-demo 启动参数是同一条链路的命令行入口（UI 冒烟自动化、
+            // 现场快速演示用）：空库时注入，已有数据时幂等跳过。
+            if (e.Args.Contains("--seed-demo", StringComparer.OrdinalIgnoreCase))
+            {
+                using (var connection = Database.Open())
+                {
+                    var injected = SeedBootstrapper.SeedDemoData(connection);
+                    var demoPhotos = Attachments.EnsureDemoAttachments();
+                    AppLog.Info($"--seed-demo：种子问题 {injected} 条、演示附件 {demoPhotos} 个");
+                }
+            }
 
             ThemeManager.Initialize(paths.Root);
 

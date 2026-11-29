@@ -1,13 +1,17 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/attachment_store.dart';
 import '../data/issue_repository.dart';
 import '../data/local_db.dart';
+import '../data/password_hasher.dart';
 import '../data/project_repository.dart';
 import '../data/sync_client.dart';
+import '../data/user_repository.dart';
 import '../models/attachment.dart';
 import '../models/issue.dart';
 import '../models/project.dart';
@@ -18,27 +22,43 @@ class AppState extends ChangeNotifier {
   AppState(this.repository,
       {ProjectRepository? projects,
       AttachmentStore? attachments,
-      SyncClient? syncClient})
+      SyncClient? syncClient,
+      UserRepository? users})
       : projects = projects ?? ProjectRepository(LocalDb.instance),
         attachments = attachments ?? AttachmentStore(),
-        syncClient = syncClient ?? SyncClient();
+        syncClient = syncClient ?? SyncClient(),
+        usersRepo = users ?? UserRepository(LocalDb.instance);
 
   final IssueRepository repository;
   final ProjectRepository projects;
   final AttachmentStore attachments;
   final SyncClient syncClient;
+  final UserRepository usersRepo;
 
   ThemeMode _themeMode = ThemeMode.light;
   String? _loadError;
+
+  /// 冷启动恢复会话中：首屏先显示品牌过渡页，避免"闪一下登录页再跳进主壳"。
+  /// 本地库通常几百毫秒就绪，这个页面不会长时间停留。
+  bool _restoring = true;
+
   bool _loggedIn = false;
   String _userName = '';
   String _userRole = '';
   String _userAccount = '';
+  /// 当前登录用户的 id（本地 users 副本）；改密/改资料按它定位。
+  String _userId = '';
+  /// 当前用户头像本地缓存路径（空 = 未设置头像，UI 显示首字占位圆）。
+  String _userAvatarPath = '';
 
   List<Issue> _issues = const [];
   IssueStats? _stats;
   int _pendingOutbox = 0;
   int _todayRecorded = 0;
+
+  /// 本机是否已有演示批次数据（设置页「关闭演示数据」入口据此显示）。
+  bool _hasDemoData = false;
+  bool get hasDemoData => _hasDemoData;
 
   List<Project> _projectList = const [];
   List<ProjectSummary> _projectSummaries = const [];
@@ -56,10 +76,16 @@ class AppState extends ChangeNotifier {
 
   ThemeMode get themeMode => _themeMode;
   String? get loadError => _loadError;
+
+  /// 首屏是否还在恢复登录态（true → 显示品牌过渡页）。
+  bool get restoring => _restoring;
+
   bool get loggedIn => _loggedIn;
   String get userName => _userName;
   String get userRole => _userRole;
   String get userAccount => _userAccount;
+  String get userId => _userId;
+  String get userAvatarPath => _userAvatarPath;
   List<Issue> get issues => _issues;
   IssueStats? get stats => _stats;
   int get pendingOutbox => _pendingOutbox;
@@ -90,7 +116,7 @@ class AppState extends ChangeNotifier {
       _syncToken.isNotEmpty && _syncServerUrl.isNotEmpty;
 
   /// 首次启动与“重试”共用：读主题、建库、灌种子、拉统计。
-  /// 不挡首屏——调用方已先渲染登录页，这里读完只负责 notifyListeners；
+  /// 首屏先显示品牌过渡页（restoring=true），恢复登录态与数据期间不闪登录页；
   /// 任何一步失败都不留空白，错误交给 `loadError` 由 UI 展示。
   Future<void> init() async {
     _loadError = null;
@@ -99,15 +125,92 @@ class AppState extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _themeMode =
           prefs.getString('theme') == 'dark' ? ThemeMode.dark : ThemeMode.light;
+      // 先恢复上次登录态，再读业务数据：主壳首帧就有当前用户。
+      await _restoreSession(prefs);
       await _loadSyncConfig();
       await _loadProjects();
       await refresh();
       await _refreshConflicts();
     } catch (e) {
       _loadError = e.toString();
+    } finally {
+      _restoring = false;
     }
     notifyListeners();
   }
+
+  /// 上次登录成功的工号：登录页默认回填（手机绝大多数时候走自动登录，
+  /// 只有主动退出或会话失效才会看到登录页，账号不用再手输）。
+  String _lastAccount = '';
+  String get lastAccount => _lastAccount;
+
+  // ---- 自动登录：本地会话（SharedPreferences，App 私有目录）----
+  // 只存用户 id 与密码哈希指纹，不存密码、不存密码哈希原文。
+  static const String _kSessionUserId = 'session_user_id';
+  static const String _kSessionFingerprint = 'session_fingerprint';
+  static const String _kSessionSavedAt = 'session_saved_at';
+  static const String _kLastAccount = 'last_employee_no';
+
+  /// 恢复上次登录会话（自动登录）。
+  ///
+  /// 主流现场 App 的登录规则（微信 / 钉钉 / 企业微信同款）：
+  /// 登录一次后长期保持，只有主动退出、改密、账号被停用/删除才回登录页，
+  /// **密码本身不保存**。这里存用户 id + 指纹：
+  /// 指纹 = sha256(userId:passwordHash)；改密后主库哈希变了指纹就对不上，
+  /// 会话立即失效并强制重新登录（不存明文密码，也不存密码哈希原文）。
+  ///
+  /// 会话在 App 私有 SharedPreferences 里，其它应用（未 root）读不到；
+  /// 手机被他人拿到时由系统锁屏保护——与主流 App 的自动登录边界一致。
+  Future<void> _restoreSession(SharedPreferences prefs) async {
+    // 上次登录的工号与是否有会话无关：退出登录/会话失效后登录页照样回填。
+    _lastAccount = prefs.getString(_kLastAccount) ?? '';
+
+    final userId = prefs.getString(_kSessionUserId) ?? '';
+    if (userId.isEmpty) return;
+
+    final user = await usersRepo.byId(userId);
+    final fingerprint = prefs.getString(_kSessionFingerprint) ?? '';
+    if (user == null ||
+        !user.active ||
+        fingerprint.isEmpty ||
+        fingerprint != _sessionFingerprint(user.id, user.passwordHash)) {
+      await _clearSession();
+      return;
+    }
+
+    _applyUser(user);
+    _loggedIn = true;
+    // DB 里 avatar 存的是文件名，界面要用本地缓存文件的绝对路径。
+    _userAvatarPath = await usersRepo.localAvatarPath(user.avatar) ?? '';
+  }
+
+  /// 登录/注册成功后写入会话（下次冷启动直接进主壳）。
+  Future<void> _saveSession({
+    required String userId,
+    required String passwordHash,
+    required String account,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kSessionUserId, userId);
+    await prefs.setString(
+        _kSessionFingerprint, _sessionFingerprint(userId, passwordHash));
+    await prefs.setString(_kSessionSavedAt, DateTime.now().toIso8601String());
+    // 工号总是记住：自动登录失效/主动退出后，登录页还能直接回填。
+    await prefs.setString(_kLastAccount, account);
+    _lastAccount = account;
+  }
+
+  /// 清除本地会话（主动退出、账号停用/删除、指纹不匹配时调用）。
+  Future<void> _clearSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kSessionUserId);
+    await prefs.remove(_kSessionFingerprint);
+    await prefs.remove(_kSessionSavedAt);
+  }
+
+  /// 会话指纹：用户 id + 当前密码哈希的 SHA-256，改密后自动失效。
+  static String _sessionFingerprint(String userId, String passwordHash) =>
+      sha256.convert(utf8.encode('$userId:$passwordHash')).toString();
 
   Future<void> refresh() async {
     final projectId = _currentProject?.id;
@@ -119,6 +222,7 @@ class AppState extends ChangeNotifier {
         projectId == null ? null : await repository.stats(projectId: projectId);
     _pendingOutbox = await repository.pendingOutbox();
     _todayRecorded = await repository.todayOutboxCount();
+    _hasDemoData = await LocalDb.instance.hasDemoData();
     _projectSummaries =
         await projects.summaries(currentId: _currentProject?.id);
     notifyListeners();
@@ -155,34 +259,226 @@ class AppState extends ChangeNotifier {
     await refresh();
   }
 
-  /// 演示账号：engineer / 123456（张工，工程师）、admin / 123456（系统管理员）。
-  /// 工号不区分大小写（现场常输 Engineer / ENGINEER）；密码必须逐字一致。
-  /// MVP 只在页面层做门禁，不做真实鉴权。
-  bool login(String account, String password) {
-    final name = account.trim().toLowerCase();
-    if (password != '123456') return false;
-    if (name == 'engineer') {
-      _userAccount = 'engineer';
-      _userName = '张工';
-      _userRole = '工程师';
-    } else if (name == 'admin') {
-      _userAccount = 'admin';
-      _userName = '系统管理员';
-      _userRole = '管理员';
-    } else {
-      return false;
+  /// 登录：查本地 users 副本（PBKDF2 校验，与桌面端同格式互验）。
+  /// 内置账号（admin / dev）与注册账号、pull 下发的账号一律走同一张表。
+  /// 返回 null 表示成功；非 null 是给登录页展示的错误文案——"账号不存在 /
+  /// 密码错误 / 已停用"三分开（与桌面登录窗同口径），现场排障不用猜。
+  Future<String?> login(String account, String password) async {
+    final attempt = await usersRepo.authenticateDetailed(account, password);
+    if (attempt.error != null) {
+      return switch (attempt.error) {
+        'account_not_found' => '账号不存在。若刚注册过，先在「同步」页连一次桌面端拉取账号。',
+        'password_wrong' => '密码错误，请重新输入（区分大小写）。',
+        'user_disabled' => '该账号已停用，请联系管理员。',
+        _ => '工号或密码不正确。',
+      };
     }
+    _applyUser(attempt.user!);
     _loggedIn = true;
+    // 自动登录：写入会话（只存 id + 密码哈希指纹，不存密码）。
+    await _saveSession(
+      userId: attempt.user!.id,
+      passwordHash: attempt.user!.passwordHash,
+      account: attempt.user!.employeeNo,
+    );
     notifyListeners();
-    return true;
+    return null;
   }
 
-  void logout() {
+  void _applyUser(SinanUser user) {
+    _userId = user.id;
+    _userAccount = user.employeeNo;
+    _userName = user.name;
+    _userRole = _roleDisplay(user.role);
+    _userAvatarPath = user.avatar;
+  }
+
+  /// 角色显示名（与桌面端 RoleNames.Display 对齐）。
+  static String _roleDisplay(String role) => switch (role) {
+        'developer' => '开发者',
+        'admin' => '管理员',
+        'viewer' => '只读',
+        _ => '工程师',
+      };
+
+  /// 注册（需已配对桌面端）：写桌面主库 → 本地 upsert → 自动登录。
+  /// 返回 null 表示成功；非 null 是给登录页展示的错误文案。
+  Future<String?> register({
+    required String employeeNo,
+    required String name,
+    required String password,
+  }) async {
+    if (!syncConfigured) {
+      return '注册需要先与桌面端配对：请在「同步」页完成配对后再注册。';
+    }
+    try {
+      final result = await syncClient.register(
+        baseUrl: _syncServerUrl,
+        employeeNo: employeeNo,
+        name: name,
+        password: password,
+      );
+      await usersRepo.upsertLocal(
+        id: result.id,
+        employeeNo: result.employeeNo,
+        name: result.name,
+        role: result.role,
+        passwordHash: PasswordHasher.hash(password),
+      );
+      final user = await usersRepo.authenticate(result.employeeNo, password);
+      if (user != null) {
+        _applyUser(user);
+        _loggedIn = true;
+        // 注册成功同样建立自动登录会话，下次打开不用再输。
+        await _saveSession(
+          userId: user.id,
+          passwordHash: user.passwordHash,
+          account: user.employeeNo,
+        );
+        notifyListeners();
+      }
+      return null;
+    } on SyncException catch (e) {
+      return _registerErrorText(e.code, e.message);
+    } catch (e) {
+      return '注册失败：$e';
+    }
+  }
+
+  static String _registerErrorText(String code, String message) => switch (code) {
+        'employee_invalid' => '工号需为 3–32 位字母、数字或下划线。',
+        'employee_reserved' => '该工号是系统内置账号，不能用于注册。',
+        'employee_exists' => '该工号已存在，返回登录直接使用即可。',
+        'name_invalid' => '请填写昵称。',
+        'password_weak' => '密码至少 6 位。',
+        _ => message.isEmpty ? '注册失败' : message,
+      };
+
+  /// 修改密码（需在线）：桌面主库重哈希 → 本地副本即时更新新哈希。
+  Future<bool> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    if (!syncConfigured) {
+      _syncStatus = '修改密码需要连接桌面端：请先配对或检查网络。';
+      notifyListeners();
+      return false;
+    }
+    try {
+      final hash = await syncClient.changePassword(
+        baseUrl: _syncServerUrl,
+        token: _syncToken,
+        employeeNo: _userAccount,
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+      );
+      if (hash.isNotEmpty) {
+        await usersRepo.updatePasswordHash(_userId, hash);
+        // 当前设备保持登录：指纹同步成新哈希；其它设备下次启动会因指纹不符回到登录页。
+        await _saveSession(
+          userId: _userId,
+          passwordHash: hash,
+          account: _userAccount,
+        );
+      }
+      _syncStatus = '密码已修改。';
+      notifyListeners();
+      return true;
+    } on SyncException catch (e) {
+      _syncStatus = e.code == 'password_wrong' ? '旧密码不正确。' : e.message;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _syncStatus = '修改密码失败：$e';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// 编辑资料（昵称 / 头像，均可单独改，需在线）：
+  /// 昵称走 update-name；头像字节走 /api/avatars 上传后本地也存一份即时显示。
+  /// [avatarBytes] 为 null 表示只改昵称；[avatarMime] 是所选图片的类型。
+  Future<bool> updateProfile({
+    String? name,
+    Uint8List? avatarBytes,
+    String avatarMime = 'image/png',
+  }) async {
+    if (!syncConfigured) {
+      _syncStatus = '修改资料需要连接桌面端：请先配对或检查网络。';
+      notifyListeners();
+      return false;
+    }
+    try {
+      if (name != null && name.trim().isNotEmpty && name.trim() != _userName) {
+        await syncClient.updateName(
+          baseUrl: _syncServerUrl,
+          token: _syncToken,
+          employeeNo: _userAccount,
+          name: name,
+        );
+        await usersRepo.updateName(_userId, name.trim());
+        _userName = name.trim();
+      }
+      if (avatarBytes != null) {
+        final avatarFile = await syncClient.uploadAvatar(
+          baseUrl: _syncServerUrl,
+          token: _syncToken,
+          employeeNo: _userAccount,
+          bytes: avatarBytes,
+          mimeType: avatarMime,
+        );
+        if (avatarFile.isNotEmpty) {
+          _userAvatarPath = await usersRepo.saveAvatar(avatarFile, avatarBytes);
+        }
+      }
+      _syncStatus = '资料已更新。';
+      notifyListeners();
+      return true;
+    } on SyncException catch (e) {
+      _syncStatus = e.message;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _syncStatus = '修改资料失败：$e';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// 手动注入演示数据（设置页按钮）：空库才种；注入会新建演示项目，
+  /// 必须重新加载项目字典并选中它，再 refresh 让列表/统计/环形图当场更新，
+  /// 不用重启（热更）。返回注入条数（0 = 已有数据）。
+  Future<int> injectDemoData() async {
+    final injected = await LocalDb.instance.seedDemoData();
+    await _loadProjects();
+    await refresh();
+    return injected;
+  }
+
+  /// 关闭演示数据（设置页按钮）：物理删除本机种子批次；写完立即 refresh（热更）。
+  /// 返回删除的问题条数（0 = 本机没有演示数据）。
+  Future<int> clearDemoData() async {
+    final removed = await LocalDb.instance.clearDemoData();
+    await refresh();
+    return removed;
+  }
+
+  /// 同步状态文案直接写入（设置页"演示数据注入"等一次性操作的结果展示）。
+  void setSyncStatus(String text) {
+    _syncStatus = text;
+    notifyListeners();
+  }
+
+  /// 退出登录：清内存会话并删除自动登录标记，下次打开回到登录页。
+  Future<void> logout() async {
     _loggedIn = false;
+    _userId = '';
     _userAccount = '';
     _userName = '';
     _userRole = '';
+    _userAvatarPath = '';
     notifyListeners();
+    await _clearSession();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -485,6 +781,29 @@ class AppState extends ChangeNotifier {
           token: _syncToken,
           cursor: cursor,
         );
+
+        // 账号快照：每次全量 upsert（桌面主库为准），头像文件只在文件名变化时下载。
+        for (final map in pull.users) {
+          final id = map['id'] as String? ?? '';
+          final before = id.isEmpty ? null : await usersRepo.byId(id);
+          final cachedAvatar = before?.avatar ?? '';
+          await usersRepo.applyServerUser(map);
+          final avatar = map['avatar'] as String? ?? '';
+          if (avatar.isNotEmpty && avatar != cachedAvatar) {
+            try {
+              final bytes = await syncClient.downloadAvatar(
+                baseUrl: _syncServerUrl,
+                token: _syncToken,
+                userId: id,
+              );
+              if (bytes != null) await usersRepo.saveAvatar(avatar, bytes);
+            } catch (_) {
+              // 头像下载失败不阻断同步：本地无缓存时显示首字占位，下次 pull 重试。
+            }
+          }
+        }
+        await _refreshCurrentUserFromRepo();
+
         for (final change in pull.changes) {
           final map = change.payload is Map
               ? (change.payload as Map).cast<String, dynamic>()
@@ -556,6 +875,31 @@ class AppState extends ChangeNotifier {
     } finally {
       _syncBusy = false;
       notifyListeners();
+    }
+  }
+
+  /// pull users 后刷新当前登录用户的昵称/头像（主库为准）。
+  /// 桌面端把当前账号停用时（active=0）强制登出，不留"幽灵会话"。
+  Future<void> _refreshCurrentUserFromRepo() async {
+    if (!_loggedIn || _userId.isEmpty) return;
+    final fresh = await usersRepo.byId(_userId);
+    if (fresh == null || !fresh.active) {
+      _loggedIn = false;
+      _userId = '';
+      _userAccount = '';
+      _userName = '';
+      _userRole = '';
+      _userAvatarPath = '';
+      _syncStatus = '当前账号已在桌面端停用，请用其他账号登录。';
+      notifyListeners();
+      // 账号被停用：自动登录标记一并作废，下次启动回登录页。
+      await _clearSession();
+      return;
+    }
+    if (fresh.name != _userName) _userName = fresh.name;
+    final localPath = await usersRepo.localAvatarPath(fresh.avatar);
+    if (localPath != _userAvatarPath) {
+      _userAvatarPath = localPath ?? '';
     }
   }
 

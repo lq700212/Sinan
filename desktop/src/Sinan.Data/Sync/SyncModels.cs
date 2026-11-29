@@ -105,6 +105,29 @@ public sealed class PairRequest
     public string EmployeeNo { get; set; } = "";
 }
 
+/// <summary>手机端注册请求（POST /api/auth/register，契约第 5 节）。</summary>
+public sealed class RegisterRequest
+{
+    public string EmployeeNo { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Password { get; set; } = "";
+}
+
+/// <summary>手机端改密请求（POST /api/auth/change-password，契约第 6 节）。</summary>
+public sealed class ChangePasswordApiRequest
+{
+    public string EmployeeNo { get; set; } = "";
+    public string OldPassword { get; set; } = "";
+    public string NewPassword { get; set; } = "";
+}
+
+/// <summary>手机端改昵称请求（POST /api/auth/update-name，契约第 6.1 节）。</summary>
+public sealed class UpdateNameRequest
+{
+    public string EmployeeNo { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
 /// <summary>上行请求（POST /api/sync/push）。</summary>
 public sealed class PushRequest
 {

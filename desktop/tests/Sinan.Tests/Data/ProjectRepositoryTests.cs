@@ -114,7 +114,7 @@ public class ProjectRepositoryTests
     public void GetDashboard_风险清单只含倒挂或逾期且不超过8条()
     {
         using var db = new TempDb();
-        var data = db.Projects.GetDashboard(db.Engineer);
+        var data = db.Projects.GetDashboard(db.DevUser);
 
         Assert.Equal(36, data.TotalIssues);
         Assert.Equal(31, data.TotalMachines);
@@ -136,7 +136,7 @@ public class ProjectRepositoryTests
     public void GetDashboard_我的待办按登录人姓名匹配责任人()
     {
         using var db = new TempDb();
-        var engineer = db.Engineer;
+        var engineer = db.DevUser;
         var all = db.Issues.All();
 
         var expected = all.Count(i => !i.IsClosed && i.Stages.Any(s =>
@@ -203,7 +203,7 @@ public class ProjectRepositoryTests
                 DueRaw = RawDateParser.FormatRaw(today.AddDays(-10)),
                 State = StageState.InProgress
             }
-        }, db.Engineer);
+        }, db.DevUser);
 
         Assert.True(db.Issues.Get(created.Id)!.OverdueDays > 0);
 
@@ -233,8 +233,8 @@ public class ProjectRepositoryTests
         using var db = new TempDb();
 
         // "总项目能连续新增多个"：连建两个，项目号不冲突，各自都有 01/02/03。
-        var first = db.Projects.CreateProject("P7392", "P7392 安装调试问题闭环", "演示客户", db.Engineer);
-        var second = db.Projects.CreateProject("P7393", "P7393 安装调试问题闭环", "", db.Engineer);
+        var first = db.Projects.CreateProject("P7392", "P7392 安装调试问题闭环", "演示客户", db.DevUser);
+        var second = db.Projects.CreateProject("P7393", "P7393 安装调试问题闭环", "", db.DevUser);
 
         Assert.NotEqual(first.Id, second.Id);
         Assert.Equal(
@@ -251,9 +251,9 @@ public class ProjectRepositoryTests
 
         // 重复项目号必须拦在写库前；格式不合法的（少一位）同样拦截。
         Assert.Throws<InvalidOperationException>(() =>
-            db.Projects.CreateProject("P7392", "重复项目", "", db.Engineer));
+            db.Projects.CreateProject("P7392", "重复项目", "", db.DevUser));
         Assert.Throws<InvalidOperationException>(() =>
-            db.Projects.CreateProject("P739", "格式错误", "", db.Engineer));
+            db.Projects.CreateProject("P739", "格式错误", "", db.DevUser));
 
         // 新建弹窗的建议号按最大值 +1，连建后自动变成 P7394。
         Assert.Equal("P7394", ProjectCreateDialogViewModel.NextCode(

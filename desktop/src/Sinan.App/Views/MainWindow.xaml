@@ -154,8 +154,9 @@
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
                         <!-- 手机扫码配对：直接弹二维码，省去"设置 → 找配对卡片 → 生成"三步。
-                             图标用 Segoe MDL2 Assets 的 Mobile（E8EA），比 emoji 稳（不受彩色字体影响）。 -->
-                        <Button Style="{StaticResource Btn.Icon}" Margin="4,0,0,0"
+                             图标用 Segoe MDL2 Assets 的 Mobile（E8EA），比 emoji 稳（不受彩色字体影响）。
+                             x:Name 供"每日首启 · 手机联机"提醒气泡定位（HintBubble 挂在按钮下方）。 -->
+                        <Button x:Name="PairPhoneButton" Style="{StaticResource Btn.Icon}" Margin="4,0,0,0"
                                 ToolTip="手机扫码配对"
                                 AutomationProperties.Name="手机扫码配对"
                                 AutomationProperties.AutomationId="PairPhoneButton"
@@ -175,26 +176,71 @@
                                 Command="{Binding ToggleThemeCommand}"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                        <!-- 用户胶囊：头像 22 + 姓名 11.5（圆角走库内 KxCapsuleBorder，端头永远正圆） -->
-                        <ui:KxCapsuleBorder Margin="6,0,2,0" Padding="2,2,8,2"
-                                Background="{DynamicResource Brush.CardWell}"
-                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
-                                VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="22" Height="22" CornerRadius="11"
-                                        Background="{DynamicResource Brush.PrimaryDim}">
-                                    <TextBlock Text="{Binding UserInitial}" FontSize="10.5" FontWeight="Bold"
-                                               Foreground="{DynamicResource Brush.Primary}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Text="{Binding UserName}" FontSize="11.5" FontWeight="SemiBold"
-                                           Margin="6,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </ui:KxCapsuleBorder>
-
-                        <Button Content="退出" Style="{StaticResource Btn.Ghost}" Height="26" Padding="6,0"
-                                FontSize="11" Command="{Binding SignOutCommand}"
-                                shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        <!-- 用户胶囊：点击弹出账号菜单（修改密码 / 退出登录），替代原独立"退出"按钮。
+                             胶囊本体交给 Btn.Account（无边框、悬停上亮）；左键弹出菜单在 code-behind 完成
+                             （ContextMenu 默认右键才弹，与"点击账号即可管理"的交互不符）。 -->
+                        <Button x:Name="AccountButton" Style="{StaticResource Btn.Account}"
+                                Margin="6,0,2,0" Click="OnAccountClick"
+                                ToolTip="账号：修改密码 / 退出登录"
+                                AutomationProperties.AutomationId="AccountButton"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                            <ui:KxCapsuleBorder Padding="2,2,8,2"
+                                    Background="{DynamicResource Brush.CardWell}"
+                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="22" Height="22" CornerRadius="11"
+                                            Background="{DynamicResource Brush.PrimaryDim}">
+                                        <TextBlock Text="{Binding UserInitial}" FontSize="10.5" FontWeight="Bold"
+                                                   Foreground="{DynamicResource Brush.Primary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding UserName}" FontSize="11.5" FontWeight="SemiBold"
+                                               Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </ui:KxCapsuleBorder>
+                            <Button.ContextMenu>
+                                <ContextMenu Style="{StaticResource Menu.Glass}">
+                                    <!-- 头部：头像（无头像=首字占位圆）+ 昵称 + 角色徽章，禁用项仅展示 -->
+                                    <MenuItem Style="{StaticResource MenuItem.Glass}" IsEnabled="False" Focusable="False">
+                                        <MenuItem.Header>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Grid Width="26" Height="26" Margin="0,0,8,0">
+                                                    <Border Width="26" Height="26" CornerRadius="13"
+                                                            Background="{DynamicResource Brush.PrimaryDim}">
+                                                        <TextBlock Text="{Binding UserInitial}" FontSize="11" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource Brush.Primary}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <Ellipse Width="26" Height="26">
+                                                        <Ellipse.Fill>
+                                                            <ImageBrush ImageSource="{Binding UserAvatarImage}" Stretch="UniformToFill"/>
+                                                        </Ellipse.Fill>
+                                                    </Ellipse>
+                                                </Grid>
+                                                <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" FontSize="12.5"
+                                                           Foreground="{DynamicResource Brush.Fg}"
+                                                           VerticalAlignment="Center"/>
+                                                <Border Margin="8,0,0,0" Padding="7,1.5" CornerRadius="8"
+                                                        Background="{DynamicResource Brush.PrimaryDim}"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding RoleDisplay}" FontSize="10.5"
+                                                               Foreground="{DynamicResource Brush.Primary}"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </MenuItem.Header>
+                                    </MenuItem>
+                                    <Border Height="1" Margin="6,4" Background="{DynamicResource Brush.SepLine}"/>
+                                    <MenuItem Style="{StaticResource MenuItem.Glass}" Header="编辑资料"
+                                              Command="{Binding EditProfileCommand}"/>
+                                    <MenuItem Style="{StaticResource MenuItem.Glass}" Header="修改密码"
+                                              Command="{Binding ChangePasswordCommand}"/>
+                                    <!-- 退出登录 = 切换账号入口：回登录窗可换任意工号重新登录 -->
+                                    <MenuItem Style="{StaticResource MenuItem.Glass}" Header="退出登录"
+                                              Command="{Binding SignOutCommand}"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
 
                         <Border Width="1" Height="18" Background="{DynamicResource Brush.SepLine}"
                                 Margin="6,0,4,0"/>

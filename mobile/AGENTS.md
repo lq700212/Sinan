@@ -21,8 +21,10 @@
   2. 机台码：选机台页顶部取景框进入 `MachineScanScreen`，从条码/二维码原文用
      `Rules.extractMachineCode` 提取 `{项目号}+3 位序号`，带回新建页。
      没有标签时仍可手输或选最近机台；非本项目的码只提示、不误填。
-- 登录态**不持久化**：每次冷启动都要输工号密码（共享现场设备的默认口径）；密码框不预填，
-  debug 包同样如此。
+- 登录态**持久化（自动登录）**：登录一次长期保持，冷启动直接进主壳（首屏是品牌过渡页，
+  恢复完再切换，不闪登录页）；只有主动退出、改密（哈希指纹变化）、账号被停用才回登录页。
+  本地只存 `session_user_id` + `sha256(userId:passwordHash)` 指纹，**不存密码**；
+  工号另行记在 `last_employee_no`，登录页默认回填（密码永远不预填）。
 
 ## 2. 技术栈与目录
 
@@ -31,7 +33,7 @@
 | 框架 | **Flutter 3.50 + Dart 3.14** | 只构建 Android；业务代码全部 Dart |
 | 架构 | **MVVM**：View / `AppState`（ChangeNotifier）/ Repository / LocalDb | 不引状态管理库；`provider` 都不用 |
 | 状态 | `lib/state/app_state.dart` | 只做编排；业务规则在 `models/rules.dart` |
-| 本地库 | **sqflite**（schema v4） | 建表口径对照 `shared/db/schema.sql`，只保留现场需要的字段 |
+| 本地库 | **sqflite**（schema v6） | 建表口径对照 `shared/db/schema.sql`，只保留现场需要的字段 |
 | 配置 | shared_preferences | 主题等轻量偏好 |
 | 拍照/选图 | image_picker | 长边 1600px、质量 82 |
 | 主题 | `SinanPalette` 明/暗两套 Token | 只允许引用 Token，禁止在页面里写死色值 |
@@ -57,7 +59,7 @@ mobile/
 ## 3. 版本与平台兼容（改清单前必读）
 
 **版本号（与桌面端各自独立）**：`pubspec.yaml` 的 `version` 是唯一来源，界面只读
-`lib/app_info.dart`。当前 `0.0.8+8`（`+8` 是 build number，Android `versionCode` /
+`lib/app_info.dart`。当前 `0.0.13+14`（`+13` 是 build number，Android `versionCode` /
 iOS `CFBundleVersion`）。
 
 - **默认只升 patch**：`0.0.1 → 0.0.2 → 0.0.3`，永远只动第三位；`0.0.9` 之后是
@@ -106,8 +108,8 @@ iOS `CFBundleVersion`）。
 - **View 只留 glue**：页面负责布局与手势；业务判断、筛选、统计一律在 `AppState`/`Rules`。
 - **数据访问只在 `data/`**：页面不直接 `openDatabase`，也不拼 SQL；走 `IssueRepository`。
 - **状态变更走 `AppState`**：`notifyListeners()` 后刷新，不在页面里各存一份副本。
-- **IO 不阻塞首帧**：建库/种子/查询在异步初始化里做；首帧直接显示登录页，数据读完自动刷新。
-  `main.dart` 只在读库失败时切 error 兜底页（可重试），**不设全屏启动/加载页**。
+- **IO 不阻塞首帧**：建库/种子/查询在异步初始化里做；首帧显示品牌过渡页（磁勺 + 名称），
+  恢复登录态与数据后自动切主壳/登录页。`main.dart` 只在读库失败时切 error 兜底页（可重试）。
 - **规则纯函数优先**：日期解析、状态推导、倒挂/逾期、归组、我的待办都放
   `models/rules.dart`，并在 `test/rules_test.dart` 覆盖；页面里不许再写一套。
 - **错误就地展开**：表单校验、保存失败在字段/按钮附近提示，不弹二级窗、不吞异常。
@@ -132,11 +134,15 @@ iOS `CFBundleVersion`）。
 
 ## 6. 数据与口径（移动侧）
 
-- `LocalDb` 当前 schema **v4**（附件表、outbox.base_version、sync_meta、conflicts、
-  `projects`/`subprojects` 与 `issues.project_id`）；
+- `LocalDb` 当前 schema **v6**（附件表、outbox.base_version、sync_meta、conflicts、
+  `projects`/`subprojects`、`issues.project_id` 与 `issues.source_batch_id`）；
   改表必须同步改 `onCreate`、`onUpgrade` 和桌面端 `shared/db/schema.sql`，并升版本号。
 - 种子：`assets/seed/issues.seed.json` 与 `shared/db/seed/issues.seed.json` 必须是同一份
   （36 条 / 31 台，虚构数据），改完两端同步拷贝。
+- 演示数据热更：设置页「注入 / 关闭演示数据」分别走 `LocalDb.seedDemoData()` /
+  `clearDemoData()`，写完立即 `AppState.refresh()`，列表/统计/环形图当场更新，**不重启**。
+  注入只在空库允许；关闭按 `source_batch_id='seed'` 精确物理删除，连同阶段、评论、
+  附件记录、待传操作与冲突行，不碰真实台账。
 - 新建问题：`seq_no` 先用 `L001` 占位，同步后由桌面主库重编号；责任阶段初始
   `in_progress`（选了阶段就代表正在做，即使责任人/日期未填）。
 - 每次写操作同时落 `outbox`（`synced_at IS NULL` 即待传）；同步页只展示真实队列，
@@ -203,7 +209,7 @@ python tools/mobile_e2e/run.py --module smoke        # 登录 + 四页可达
 python tools/mobile_e2e/run.py --module projects     # 多总项目、切换、空项目
 python tools/mobile_e2e/run.py --module ledger       # 搜索 / 倒挂筛选 / 详情
 python tools/mobile_e2e/run.py                        # 全部只读用例（约 3.5 分钟）
-python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动必须停在登录页
+python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动：有会话进主壳 / 无会话停登录页
 ```
 
 - 设备上要装当前 `app-debug.apk`；没装可加 `--install mobile/build/app/outputs/flutter-apk/app-debug.apk`。
@@ -232,7 +238,7 @@ python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动必须停在登
 
 | 文件 | 作用 |
 |---|---|
-| `mobile/lib/main.dart` | 应用根：主题、语言、登录态（error / 登录 / 主壳），无全屏启动页 |
+| `mobile/lib/main.dart` | 应用根：主题、语言、登录态（error / 恢复中 / 登录 / 主壳） |
 | `mobile/lib/app_info.dart` | 版本号唯一来源（与 `pubspec.yaml` 一致） |
 | `mobile/lib/theme/tokens.dart` | `SinanPalette` 明/暗 Token（唯一色值来源） |
 | `mobile/lib/widgets/surface.dart` | 统一圆角容器 `SinanSurface` + 阴影四档 `SinanShadow`（唯一圆角/阴影入口） |

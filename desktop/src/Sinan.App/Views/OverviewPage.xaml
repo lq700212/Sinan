@@ -258,20 +258,26 @@
 
                         <StackPanel Grid.Row="1" VerticalAlignment="Center">
                             <Grid Width="170" Height="170" HorizontalAlignment="Center">
-                                <ctl:DonutChart Segments="{Binding Distribution}" Thickness="21"/>
+                                <ctl:DonutChart x:Name="DistributionChart" Segments="{Binding Distribution}"
+                                                Thickness="21" HoverChanged="OnDistributionHoverChanged"/>
+                                <!-- 中心数字：默认总数；悬停扇区时由 code-behind 切成该分项目的数值与名称 -->
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding IssueCount}" FontFamily="{DynamicResource Font.Mono}"
+                                    <TextBlock x:Name="DistributionCenterValue" Text="{Binding IssueCount}"
+                                               FontFamily="{DynamicResource Font.Mono}"
                                                FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"
                                                Foreground="{DynamicResource Brush.Fg}"/>
-                                    <TextBlock Text="条问题" Style="{StaticResource T.Tiny}" FontSize="10.5"
-                                               HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="DistributionCenterLabel" Text="条问题" Style="{StaticResource T.Tiny}"
+                                               FontSize="10.5" HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </Grid>
 
                             <ItemsControl ItemsSource="{Binding Distribution}" Margin="4,14,4,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="0,3.5">
+                                        <!-- 图例行与扇区双向联动：MouseEnter 浮起对应扇区，MouseLeave 还原 -->
+                                        <Grid Margin="0,3.5" Background="Transparent"
+                                              MouseEnter="OnLegendRowEnter" MouseLeave="OnLegendRowLeave"
+                                              Tag="{Binding}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="14"/>
                                                 <ColumnDefinition Width="92"/>
@@ -293,6 +299,13 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+
+                            <!-- 空库引导：mock 数据收拢为手动注入后，空库是正常状态，如实告知入口 -->
+                            <TextBlock Text="{Binding EmptyDistributionHint}"
+                                       Visibility="{Binding HasNoDistribution, Converter={StaticResource TrueToVisibility}}"
+                                       Style="{StaticResource T.Tiny}" FontSize="10.5"
+                                       HorizontalAlignment="Center" Margin="4,12,4,0"
+                                       TextWrapping="Wrap" TextAlignment="Center"/>
                         </StackPanel>
 
                         <Border Grid.Row="2" Style="{StaticResource Hairline}" Margin="0,9,0,9"/>

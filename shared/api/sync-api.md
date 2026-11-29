@@ -9,7 +9,7 @@
 |---|---|
 | 协议 | HTTP/1.1，JSON UTF-8（附件上传为原始字节） |
 | 地址 | `http://<桌面端局域网 IP>:5180`，仅监听局域网，无 TLS |
-| 鉴权 | `Authorization: Bearer <token>`；`/api/ping` 与 `/api/pair` 除外 |
+| 鉴权 | `Authorization: Bearer <token>`；`/api/ping`、`/api/pair`、`/api/auth/register` 除外 |
 | token | 配对时一次性下发，手机端存本机；桌面端只存 `SHA-256(token)` |
 | 错误 | 统一 `{"ok":false,"error":"<code>","message":"<中文可读>"}` + 4xx/5xx |
 | 幂等 | 上行操作带 `clientOpId`，桌面端 `sync_receipts` 去重，重发返回上次结果 |
@@ -23,8 +23,13 @@
 |---|---|---|---|
 | GET | `/api/ping` | 否 | 探测地址、读取服务名与协议版本 |
 | POST | `/api/pair` | 否 | 用 6 位配对码换 deviceId + token |
+| POST | `/api/auth/register` | 否 | 手机端注册新账号，写入桌面主库 `users` |
+| POST | `/api/auth/change-password` | 是 | 修改账号密码（校验旧密码，桌面主库重哈希） |
+| POST | `/api/auth/update-name` | 是 | 修改账号昵称（桌面主库为准，随 pull users 下发） |
+| GET | `/api/avatars/{userId}` | 是 | 下载头像文件字节（`users.avatar` 指向的文件） |
+| POST | `/api/avatars/{employeeNo}` | 是 | 上传头像（≤2 MB，桌面落盘 `avatars/` 并更新 `users.avatar`） |
 | POST | `/api/sync/push` | 是 | 上行一批业务操作（新建/阶段/状态/评论） |
-| GET | `/api/sync/pull?cursor=N&limit=200` | 是 | 按 `change_log.seq` 拉增量 |
+| GET | `/api/sync/pull?cursor=N&limit=200` | 是 | 按 `change_log.seq` 拉增量（响应含全量 `users`） |
 | POST | `/api/attachments/{issueId}/{attachmentId}` | 是 | 上传一张照片的原始字节 |
 | GET | `/api/attachments/{attachmentId}` | 是 | 下载附件字节（当前手机端不下行照片） |
 
@@ -36,14 +41,14 @@
 {
   "ok": true,
   "app": "sinan",
-  "protocol": 1,
+  "protocol": 2,
   "serverName": "司南 · 桌面端",
-  "desktopVersion": "0.0.7",
+  "desktopVersion": "0.0.11",
   "time": "2026-11-26T09:41:00.000Z"
 }
 ```
 
-手机端用 `app == "sinan"` 与 `protocol == 1` 判断地址是否为本系统服务，
+手机端用 `app == "sinan"` 与 `protocol == 2` 判断地址是否为本系统服务，
 不把任意 HTTP 200 当成"已连接"。
 
 ## 4. POST /api/pair
@@ -55,13 +60,13 @@
   "code": "824716",
   "deviceName": "Pixel 7",
   "platform": "android",
-  "employeeNo": "engineer"
+  "employeeNo": "dev"
 }
 ```
 
 - `code`：桌面端设置页生成的 6 位数字，10 分钟有效、一次性。
 - `deviceName`：手机型号或用户可改的设备名，用于桌面端设备列表。
-- `employeeNo`：手机端登录账号（`engineer` / `admin`），写入设备记录供审计。
+- `employeeNo`：手机端当前登录账号（任意有效账号，如 `admin` / `dev` / 自注册工号），写入设备记录供审计；匹配不到用户时留空，不影响配对。
 - `platform`：`android` / `ios`。
 
 成功 200：
@@ -72,7 +77,7 @@
   "deviceId": "DEV-9f2c...",
   "token": "v1_...",
   "serverName": "司南 · 桌面端",
-  "protocol": 1,
+  "protocol": 2,
   "pairedAt": "2026-11-26T09:41:00.000Z"
 }
 ```
@@ -101,10 +106,116 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
 
 - 二维码只承载**地址与一次性码**，**不含 token**；token 仍只在 `/api/pair` 成功响应里下发。
 - 配对码语义、有效期、设备上限与第 4 节完全一致，二维码不是第二套配对机制。
-- 手机端扫码后仍先 `GET /api/ping` 校验 `app=sinan` / `protocol=1`，再调用 `/api/pair`。
+- 手机端扫码后仍先 `GET /api/ping` 校验 `app=sinan` / `protocol=2`，再调用 `/api/pair`。
 - 手输地址 + 配对码作为兜底保留，扫码失败时仍可手动完成配对。
 
-## 5. POST /api/sync/push
+## 5. POST /api/auth/register
+
+手机端登录页的注册入口调用；桌面端登录窗注册不走网络（直写本地主库）。
+**无鉴权**：局域网内部工具，可注册性即产品语义；服务只监听局域网，不暴露公网。
+
+请求：
+
+```json
+{
+  "employeeNo": "wangl",
+  "name": "王工",
+  "password": "sinan123"
+}
+```
+
+校验（桌面端执行，失败返回对应 4xx）：
+
+| 校验 | 失败码 | 说明 |
+|---|---|---|
+| 工号格式 | `employee_invalid` | 3–32 位，仅字母/数字/下划线 |
+| 工号查重 | `employee_exists` | `COLLATE NOCASE` 不区分大小写，`DEV` 也算占用 `dev` |
+| 保留名单 | `employee_reserved` | `dev` / `admin`（含大小写变体）为内置账号，禁止注册 |
+| 姓名非空 | `name_invalid` | 去空白后非空 |
+| 密码强度 | `password_weak` | ≥ 6 位 |
+
+成功 200：新账号 role 固定 `engineer`（工程师）、`active=1`，返回：
+
+```json
+{
+  "ok": true,
+  "user": {
+    "id": "USR-a1b2...",
+    "employeeNo": "wangl",
+    "name": "王工",
+    "role": "engineer",
+    "active": 1
+  }
+}
+```
+
+手机端收到成功后把该用户 upsert 进本地 users 表并自动登录；同时该账号会随
+下一次 pull 的 `users` 下发到所有设备。
+
+## 6. POST /api/auth/change-password
+
+需设备 token 鉴权（已配对设备才能调用）。账号唯一真源在桌面主库：改密直接改主库，
+手机端本地副本随 pull 的 `users` 全量对齐。
+
+请求：
+
+```json
+{
+  "employeeNo": "wangl",
+  "oldPassword": "sinan123",
+  "newPassword": "sinan456"
+}
+```
+
+校验：旧密码 PBKDF2 验证失败 → 401 `password_wrong`；新密码 < 6 位 → 400
+`password_weak`；工号不存在 → 404 `user_not_found`。
+
+成功 200：
+
+```json
+{
+  "ok": true,
+  "passwordHash": "pbkdf2$120000$<salt_b64>$<hash_b64>"
+}
+```
+
+- 返回 `passwordHash` 让发起设备立即更新本地副本（不必等下一次 pull）。
+- 其他已配对设备在下一次 pull `users` 后拿到新哈希，旧密码随即失效。
+
+## 6.1 POST /api/auth/update-name
+
+修改账号昵称（`users.name`，即界面各处显示的名字）。需设备 token 鉴权。
+昵称规则：去空白后非空、≤32 字符；违规返回 400 `name_invalid`。
+
+请求：
+
+```json
+{ "employeeNo": "wangl", "name": "王工" }
+```
+
+成功 200：
+
+```json
+{ "ok": true }
+```
+
+## 6.2 头像（GET / POST /api/avatars）
+
+头像文件统一存桌面端 `avatars/` 目录，`users.avatar` 存文件名（如
+`USR-dev.png`，相对 `avatars/`）；`avatar` 为空表示未设置头像（两端显示首字
+占位圆）。昵称与头像可随时修改，随 pull `users` 全量对齐。
+
+- `POST /api/avatars/{employeeNo}`：Body 原始字节（PNG/JPEG，≤2 MB），token 鉴权；
+  桌面端写 `avatars/{userId}{ext}`（按 Content-Type 定扩展名）、更新 `users.avatar`，
+  返回 `{ "ok": true, "avatar": "USR-xxx.png" }`。错误：`avatar_too_large` /
+  `user_not_found`。
+- `GET /api/avatars/{userId}`：返回文件字节（token 鉴权）；未设置返回 404 `not_found`。
+- 手机端 pull `users` 后，对比本地缓存的 avatar 文件名：变化了才下载（幂等，避免
+  每次 pull 都拉头像）。
+
+pull `users` 的行字段增加 `avatar`（文件名，空串 = 未设置）。
+
+## 7. POST /api/sync/push
 
 请求：
 
@@ -186,7 +297,7 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
 - 保留手机：用 `serverVersion` 作为新的 `baseVersion` 重发；
 - 保留桌面：用 `serverPayload` 覆盖本地，操作标记已结算。
 
-## 6. GET /api/sync/pull
+## 8. GET /api/sync/pull
 
 请求：`GET /api/sync/pull?cursor=0&limit=200`（`cursor` 是上次响应里的 `cursor`）。
 
@@ -197,6 +308,20 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
   "ok": true,
   "cursor": 128,
   "hasMore": false,
+  "users": [
+    {
+      "id": "USR-admin",
+      "employeeNo": "admin",
+      "name": "管理员",
+      "passwordHash": "pbkdf2$120000$<salt_b64>$<hash_b64>",
+      "role": "admin",
+      "avatar": "",
+      "dept": "信息部",
+      "phone": "",
+      "active": 1,
+      "updatedAt": "2026-11-26T09:41:00.000Z"
+    }
+  ],
   "changes": [
     {
       "seq": 127,
@@ -220,13 +345,17 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
 
 - `payload` 是桌面端 `Issue` 的 camelCase JSON（含 `stages`、`attachments` 元数据）。
 - `op = delete` 时 `payload` 只含 `id` 与 `deletedAt`。
+- `users` 是**每次 pull 全量下发**的账号快照（不参与 cursor 增量），手机端按 `id` 幂等
+  upsert 本地副本，用于离线登录校验。含 `passwordHash`（PBKDF2 串）：手机端拿它做
+  本地密码验证；前提是服务只监听局域网、无 TLS（见第 1 节），哈希泄露风险与整个
+  局域网明文 HTTP 模型一致。`developer` 角色的后门账号同样下发（手机端可用 dev 登录）。
 - 服务端排除本设备自己推送产生的变更，避免回声。
 - 手机端按 `cursor` 持久化；断网重来不丢增量。
 - 手机端本地存在同一实体的未同步操作时，不直接覆盖，写本地 `conflicts` 表等人工选择。
 
-## 7. 附件
+## 9. 附件
 
-### 7.1 上传
+### 9.1 上传
 
 `POST /api/attachments/{issueId}/{attachmentId}?fileName=IMG_2841.jpg&sha256=<hex>`
 
@@ -243,19 +372,20 @@ sinan://pair?v=1&url=http%3A%2F%2F192.168.0.89%3A5180&code=824716
 
 失败：`attachment_too_large` / `issue_not_found` / `sha256_mismatch`。
 
-### 7.2 下载（预留）
+### 9.2 下载（预留）
 
 `GET /api/attachments/{attachmentId}` 返回文件字节。当前手机端不主动下行照片：
 桌面端是主库，现场照片以手机上传为主；后续做"换机恢复"时再接。
 
-## 8. 桌面端监听与防火墙
+## 10. 桌面端监听与防火墙
 
 - 默认端口 `5180`，可在设置页看到实际监听地址；端口被占用时服务不启动并如实提示。
 - Windows 首次监听会弹防火墙授权；拒绝后手机连不上，设置页会显示"服务未运行"，
   不伪造在线状态。
 - 服务只绑定局域网 IPv4，不监听公网；外网访问不属于 MVP。
 
-## 9. 版本演进
+## 11. 版本演进
 
-`protocol` 目前为 `1`。破坏性变更（字段语义、鉴权方式）必须升 `protocol`，
+`protocol` 目前为 `2`（v2 新增：`/api/auth/register`、`/api/auth/change-password`、
+pull 响应顶层 `users` 快照）。破坏性变更（字段语义、鉴权方式）必须升 `protocol`，
 手机端在配对与 ping 时校验，不匹配就明确提示"桌面端版本过旧/过新"，不尝试兼容。

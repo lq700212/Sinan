@@ -1,0 +1,83 @@
+<ui:ChromeDialogWindow x:Class="Sinan.App.Views.CropAvatarDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
+        Title="裁剪头像"
+        Subtitle="拖动调整位置，滚轮或滑条调整大小，圆内即为最终头像"
+        TitleIconChar="◈"
+        Width="470" Height="530"
+        Resizeable="False"
+        CaptionHeight="40"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="{DynamicResource Font.Ui}"
+        FontSize="{DynamicResource Text.Size.Body}"
+        Foreground="{DynamicResource Brush.Fg}">
+
+    <!--
+      ============================================================================
+      头像裁剪（QQ/微信式，注册卡与编辑资料选图后共用）
+        - 交互全部在此对话框内完成：拖动平移、滚轮 / 滑条缩放、圆形遮罩外压暗；
+        - 确认后按显示坐标反算原图圆内接正方形，裁出并缩放为 256×256 PNG；
+        - 调用方只拿 byte[]（CropAvatarDialog.Result），不再自己过缩放管线。
+      ============================================================================
+    -->
+
+    <Grid Margin="24,14,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 裁剪区：Canvas 摆图，遮罩叠最上层。图片必须始终盖住圆（不允许露底）。 -->
+        <Grid Grid.Row="0" x:Name="CropHost" Width="340" Height="340"
+              Background="{DynamicResource Brush.CardWell}" ClipToBounds="True"
+              MouseLeftButtonDown="OnCropMouseDown" MouseMove="OnCropMouseMove"
+              MouseLeftButtonUp="OnCropMouseUp" MouseWheel="OnCropMouseWheel">
+            <Canvas x:Name="CropCanvas" ClipToBounds="True">
+                <Image x:Name="CropImage" RenderOptions.BitmapScalingMode="Linear"/>
+            </Canvas>
+            <!-- 圆形遮罩：PathGeometry（外矩形 + 内圆，EvenOdd）由代码构建；
+                 圈线用白色细线——遮罩层与主题无关，白色在明暗两套下都最清晰。 -->
+            <Path x:Name="Mask" Fill="#A6000000" Stroke="#F2FFFFFF" StrokeThickness="1.2"
+                  IsHitTestVisible="False"/>
+        </Grid>
+
+        <!-- 缩放滑条：触控板/无滚轮鼠标也能缩放，与滚轮共用同一映射 -->
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="缩小" FontSize="10.5"
+                       Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center"/>
+            <Slider Grid.Column="1" x:Name="ZoomSlider" Minimum="0" Maximum="100" Value="0"
+                    Margin="8,0" VerticalAlignment="Center"
+                    ValueChanged="OnZoomSliderChanged"/>
+            <TextBlock Grid.Column="2" Text="放大" FontSize="10.5"
+                       Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- 提示区（弹性占位）：文字压底，不挤裁剪区 -->
+        <TextBlock Grid.Row="2" Text="头像将裁为正方形 256×256（PNG），原文件不改动。"
+                   Style="{StaticResource T.Tiny}" FontSize="10.5"
+                   VerticalAlignment="Bottom" Margin="2,8,0,0"/>
+
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <TextBlock Text="PNG · 256 × 256 · 2MB 内" Style="{StaticResource T.Tiny}"
+                       FontSize="10.5" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Style="{StaticResource Btn.Ghost}" Height="34" Width="82"
+                        Click="OnCancelClick"/>
+                <Button Content="确认裁剪" Style="{StaticResource Btn.Primary}" Height="34"
+                        Padding="14,0" Margin="10,0,0,0"
+                        Click="OnConfirmClick"
+                        AutomationProperties.AutomationId="CropConfirmButton"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ui:ChromeDialogWindow>

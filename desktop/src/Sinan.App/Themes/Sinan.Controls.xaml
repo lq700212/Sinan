@@ -235,6 +235,44 @@
         </Style.Triggers>
     </Style>
 
+    <!-- 文字链接按钮：登录/注册切换、"手机端配对"等内联链接（设计稿 p1 就是
+         主色 600 字重裸文字，不带胶囊底框）。之前误用 Btn.Ghost（透明底 + 1px 边框）
+         挤在说明文字旁边，看起来像"文字被塞进一个盒子"，且与相邻文本无间距感。
+         链接的正确形态：无背景无边框 + 主色文字，悬停下划线。 -->
+    <Style x:Key="Btn.Link" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="Padding" Value="2,0"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- 无胶囊边框：ContentPresenter 直接承载文字，链接不该有底框 -->
+                    <ContentPresenter x:Name="Cp" Margin="{TemplateBinding Padding}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      RecognizesAccessKey="True"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Cp" Property="TextBlock.TextDecorations" Value="Underline"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Opacity" Value="0.72"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.42"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ==================== 输入控件 ==================== -->
     <Style x:Key="Input.Text" TargetType="TextBox">
         <Setter Property="FontFamily" Value="{DynamicResource Font.Ui}"/>
@@ -767,6 +805,70 @@
                             <ItemsPresenter/>
                         </ScrollViewer>
                     </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ==================== 账号菜单（顶栏账号胶囊点击弹出，替代独立"退出"按钮） ==================== -->
+
+    <!-- 承载账号胶囊的无边框按钮：悬停轻微上亮提示可点，点击在 code-behind 里弹出 ContextMenu -->
+    <Style x:Key="Btn.Account" TargetType="Button" BasedOn="{StaticResource Btn.Base}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Fg}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 玻璃态弹层：圆角面板 + 细边框 + 柔投影（配色全走主题令牌，明暗自适应）。
+         Border Margin 留 10px 给投影扩散，ContextMenu 弹层本身允许透明。 -->
+    <Style x:Key="Menu.Glass" TargetType="ContextMenu">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Fg}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Ui}"/>
+        <Setter Property="FontSize" Value="{DynamicResource Text.Size.Body}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Margin="10" Padding="5" CornerRadius="12"
+                            Background="{DynamicResource Brush.Panel}"
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.26"/>
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 菜单项：整行圆角高亮，无图标区（头部禁用项也走同一模板，颜色自定不被置灰） -->
+    <Style x:Key="MenuItem.Glass" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Fg}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Root" CornerRadius="8" Padding="10,7" Background="Transparent">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                          VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Root" Property="Background"
+                                    Value="{DynamicResource Brush.PrimaryDim}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

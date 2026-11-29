@@ -38,7 +38,7 @@ public class SyncServerTests
     {
         using var db = new TempDb();
         var port = FreePort();
-        using var server = new SyncServer(db.Sync, db.Attachments, port);
+        using var server = new SyncServer(db.Sync, db.Attachments, db.Users, port);
         server.Start();
         Assert.True(server.IsRunning, server.LastError);
 
@@ -50,7 +50,7 @@ public class SyncServerTests
             var root = ping.RootElement;
             Assert.True(root.GetProperty("ok").GetBoolean());
             Assert.Equal("sinan", root.GetProperty("app").GetString());
-            Assert.Equal(1, root.GetProperty("protocol").GetInt32());
+            Assert.Equal(2, root.GetProperty("protocol").GetInt32());
         }
 
         // 2. 未带令牌一律 401，不能泄露主库数据。
@@ -214,7 +214,7 @@ public class SyncServerTests
     {
         using var db = new TempDb();
         var port = FreePort();
-        using var server = new SyncServer(db.Sync, db.Attachments, port);
+        using var server = new SyncServer(db.Sync, db.Attachments, db.Users, port);
         server.Start();
         Assert.True(server.IsRunning, server.LastError);
 
@@ -273,7 +273,7 @@ public class SyncServerTests
     {
         using var db = new TempDb();
         var port = FreePort();
-        using var server = new SyncServer(db.Sync, db.Attachments, port);
+        using var server = new SyncServer(db.Sync, db.Attachments, db.Users, port);
         server.Start();
 
         using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}") };

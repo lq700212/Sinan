@@ -78,6 +78,11 @@ class UiNode:
         return self.attrs.get('password') == 'true'
 
     @property
+    def focused(self) -> bool:
+        """输入焦点是否在本节点（tap 后焦点切换是异步的，输入前必须确认）。"""
+        return self.attrs.get('focused') == 'true'
+
+    @property
     def enabled(self) -> bool:
         return self.attrs.get('enabled') != 'false'
 

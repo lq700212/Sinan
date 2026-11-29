@@ -65,8 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--no-artifacts', action='store_true', help='失败时不保存截图/UI 树')
     parser.add_argument('--json', metavar='PATH', help='把结果写成 JSON')
     parser.add_argument('--verbose', '-v', action='store_true', help='打印每一步动作与堆栈')
-    parser.add_argument('--username', default='engineer', help='登录账号（默认演示工程师）')
-    parser.add_argument('--password', default='123456', help='登录密码（默认演示密码）')
+    parser.add_argument('--username', default='dev', help='登录账号（默认开发者后门账号）')
+    parser.add_argument('--password', default='dev123', help='登录密码（默认开发者账号初始密码）')
     return parser
 
 

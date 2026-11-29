@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows.Media;
 using Sinan.App.Mvvm;
 using Sinan.App.Services;
 using Sinan.Core.Utils;
@@ -41,10 +42,7 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
         _app = app;
 
         var user = app.Session.User;
-        UserName = user?.Name ?? "未登录";
-        UserInitial = user?.Initial ?? "?";
-        RoleDisplay = user?.RoleDisplay ?? "";
-        IsAdmin = user?.IsAdmin == true;
+        RefreshUser();
 
         var currentProjectId = app.ProjectsContext.CurrentId;
         var issues = app.Issues.All(currentProjectId);
@@ -73,6 +71,8 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
         RefreshCommand = new RelayCommand(RefreshCurrentPage);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
         SignOutCommand = new RelayCommand(() => SignOutRequested?.Invoke(this, EventArgs.Empty));
+        ChangePasswordCommand = new RelayCommand(() => ChangePasswordRequested?.Invoke(this, EventArgs.Empty));
+        EditProfileCommand = new RelayCommand(() => EditProfileRequested?.Invoke(this, EventArgs.Empty));
         NewIssueCommand = new RelayCommand(() => NewIssueRequested?.Invoke(this, EventArgs.Empty));
         OpenProjectSwitchCommand = new RelayCommand(OpenProjectSwitch);
         BackCommand = new RelayCommand(Back);
@@ -92,13 +92,37 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     }
 
     public event EventHandler? SignOutRequested;
+    public event EventHandler? ChangePasswordRequested;
+    public event EventHandler? EditProfileRequested;
     public event EventHandler? NewIssueRequested;
 
     public ObservableCollection<NavItem> NavItems { get; }
-    public string UserName { get; }
-    public string UserInitial { get; }
-    public string RoleDisplay { get; }
-    public bool IsAdmin { get; }
+    public string UserName { get; private set; } = "";
+    public string UserInitial { get; private set; } = "?";
+    public string RoleDisplay { get; private set; } = "";
+    public bool IsAdmin { get; private set; }
+
+    /// <summary>当前用户头像（ImageSource）；null = 未设置头像（顶栏显示首字占位圆）。</summary>
+    public ImageSource? UserAvatarImage { get; private set; }
+    public bool HasAvatarImage => UserAvatarImage != null;
+
+    /// <summary>
+    /// 重读会话用户刷新顶栏（昵称/头像可随时在"编辑资料"里改）。
+    /// 构造时调一次；编辑资料保存成功后由 code-behind 再调。
+    /// </summary>
+    public void RefreshUser()
+    {
+        var user = _app.Session.User;
+        UserName = user?.Name ?? "未登录";
+        UserInitial = user?.Initial ?? "?";
+        RoleDisplay = user?.RoleDisplay ?? "";
+        IsAdmin = user?.IsAdmin == true;
+        UserAvatarImage = user == null
+            ? null
+            : Services.UserAvatar.Load(user.Avatar, _app.Database.Paths.AvatarsDir);
+        OnPropertiesChanged(nameof(UserName), nameof(UserInitial), nameof(RoleDisplay),
+            nameof(IsAdmin), nameof(UserAvatarImage), nameof(HasAvatarImage));
+    }
 
     /// <summary>当前总项目号；切换项目后会变，所有页面标题/顶栏都绑它。</summary>
     public string ProjectCode
@@ -165,6 +189,8 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     public RelayCommand RefreshCommand { get; }
     public RelayCommand ToggleThemeCommand { get; }
     public RelayCommand SignOutCommand { get; }
+    public RelayCommand ChangePasswordCommand { get; }
+    public RelayCommand EditProfileCommand { get; }
     public RelayCommand NewIssueCommand { get; }
     public RelayCommand OpenProjectSwitchCommand { get; }
     public RelayCommand BackCommand { get; }
@@ -309,9 +335,14 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     /// <summary>
     /// 顶栏手机图标：先确认同步服务真的在跑，再打开扫码配对弹窗。
     /// 服务没起来时二维码一定是扫不通的，这里直接说清原因，不让用户对着一张废码反复试。
+    /// 用户主动点了手机图标 → 记为当天已提醒（"每日首启"气泡今天不再弹）。
     /// </summary>
     private void ShowPairQr()
     {
+        var prefs = UiPrefsStore.Current;
+        prefs.PairReminderDate = DateTime.Today.ToString("yyyy-MM-dd");
+        UiPrefsStore.Save();
+
         var server = _app.SyncServer;
         if (server is not { IsRunning: true })
         {

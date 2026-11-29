@@ -1281,11 +1281,35 @@ label.chk.on::before{content:"✓";background:var(--primary);border-color:var(--
    ========================================================================== */
 .viz-grid{display:grid;grid-template-columns:326px minmax(0,1fr);gap:var(--gap);flex:1;min-height:0}
 .donut-wrap{position:relative;width:150px;height:150px;flex:0 0 auto;margin:2px auto}
-.donut{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--primary) 0 41.7%,var(--primary2) 41.7% 63.9%,var(--chart3,#F59E0B) 63.9% 97.2%,var(--muted) 97.2% 100%)}
-.donut::after{content:"";position:absolute;inset:24px;border-radius:50%;background:var(--panel)}
-.donut-c{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+/* SVG 分段环形图（conic-gradient 无法分段 hover）：12 点起顺时针 4 段，
+   悬停段沿中角浮起 + 提亮 + 柔投影，其余段压暗聚焦；与桌面端 DonutChart 行为一致。 */
+.donut-svg{position:absolute;inset:0;overflow:visible}
+.dseg{fill:none;stroke-width:21;cursor:pointer;transition:transform .16s ease,stroke-width .16s ease,opacity .16s ease,filter .16s ease}
+.dseg:hover{stroke-width:24;filter:brightness(1.12) drop-shadow(0 3px 5px rgb(0 0 0 / .28))}
+.dseg.d1:hover{transform:translate(4.8px,1.3px)}
+.dseg.d2:hover{transform:translate(-0.9px,-4.9px)}
+.dseg.d3:hover{transform:translate(-4.7px,1.7px)}
+.dseg.d4:hover{transform:translate(-0.4px,5px)}
+.donut-svg:hover .dseg:not(:hover){opacity:.45}
+/* 「悬停演示」状态：静态复现 P7391-01 段的悬停形态，供截图与走查。 */
+html[data-state="hover"] .dseg.d1{transform:translate(4.8px,1.3px);stroke-width:24;filter:brightness(1.12) drop-shadow(0 3px 5px rgb(0 0 0 / .28))}
+html[data-state="hover"] .dseg:not(.d1){opacity:.45}
+/* 悬停气泡：玻璃态圆角卡（色点 + 项目名 + 台数/条数 + 占比大字）。 */
+.donut-tip{position:absolute;top:2px;right:-116px;z-index:5;display:none;min-width:118px;padding:9px 11px 10px;border-radius:11px;background:var(--panel);border:1px solid var(--border);box-shadow:0 6px 16px rgb(0 0 0 / .22)}
+html[data-state="hover"] .donut-tip{display:block}
+.donut-tip .dt-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--fg)}
+.donut-tip .dt-head i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.donut-tip .dt-detail{font-size:9.5px;color:var(--muted);margin-top:5px}
+.donut-tip .dt-pct{display:block;font-family:Consolas,monospace;font-size:16px;color:var(--primary);margin-top:4px}
+.donut-c{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:none}
 .donut-c b{font-family:Consolas,monospace;font-size:27px;line-height:1}
 .donut-c span{font-size:9px;color:var(--muted);margin-top:3px}
+
+/* 登录/注册可选项头像圈（桌面注册卡 56px、弹窗 84px、手机 52px） */
+.avatar-pick{--ap:56px;width:var(--ap);height:var(--ap);border-radius:50%;background:var(--primarydim);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;position:relative}
+.avatar-pick span{color:var(--primary);font-weight:700;font-size:16px;line-height:1}
+.avatar-pick i{font-style:normal;font-size:8px;color:var(--primary);white-space:nowrap}
+.avatar-pick.sm{--ap:52px}
 .viz-legend{display:flex;flex-direction:column;gap:7px;width:100%}
 .vl-row{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}
 .vl-row .vl-dot{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
@@ -1578,7 +1602,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
       <!-- ==================== 01A 总项目总览 ==================== -->
       <section class="page" data-page="projects" data-title="总项目总览" data-group="项目"
-               data-w="1440" data-h="900" data-states="default"
+               data-w="1440" data-h="900" data-states="default,hover"
                data-galaxy="Cards,Data-tables,Badges,Progress,Steps"
                data-desc="先看总项目 P7391 的整体盘面，再点分项目号进入设备与问题点预览。"
                data-points="总项目号放最显眼的位置，分项目号用等宽字体逐个列出|分项目卡片直接带设备/问题/倒挂/照片四个数，点卡片进预览|照片数单独标注“演示值”，不把历史 Excel 数据说成有照片">
@@ -1685,14 +1709,27 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 </article>
               </div>
 
-              <!-- 图表区：问题分布 + 阶段填写率 -->
+              <!-- 图表区：问题分布（SVG 分段，悬停浮起 + 气泡） + 阶段填写率 -->
               <div class="viz-grid" style="flex:1;min-height:0">
                 <div class="card col" style="min-height:0">
                   <div class="card-h"><span class="ci">◔</span><b>问题分布</b><span class="sp"></span><span class="tag">36 条</span></div>
                   <div class="card-b" style="gap:13px;justify-content:center">
                     <div class="donut-wrap">
-                      <div class="donut"></div>
+                      <!-- SVG 分段（原 conic-gradient 无法分段 hover）：12 点起顺时针，
+                           悬停段沿中角浮起 + 提亮 + 投影，其余段压暗；气泡跟随鼠标。
+                           「悬停演示」状态复现 P7391-01 段的悬停形态，供截图与走查。 -->
+                      <svg class="donut-svg" viewBox="0 0 170 170">
+                        <path class="dseg d1" d="M 85 21 A 64 64 0 0 1 116.9 140.5" stroke="var(--primary)"/>
+                        <path class="dseg d2" d="M 116.9 140.5 A 64 64 0 0 1 35.9 126.1" stroke="var(--primary2)"/>
+                        <path class="dseg d3" d="M 35.9 126.1 A 64 64 0 0 1 73.8 22.0" stroke="var(--warn)"/>
+                        <path class="dseg d4" d="M 73.8 22.0 A 64 64 0 0 1 85 21" stroke="var(--muted)"/>
+                      </svg>
                       <div class="donut-c"><b>36</b><span>条问题</span></div>
+                      <div class="donut-tip">
+                        <div class="dt-head"><i style="background:var(--primary)"></i>P7391-01</div>
+                        <div class="dt-detail">10 台 · 15 条</div>
+                        <b class="dt-pct">41.7%</b>
+                      </div>
                     </div>
                     <div class="viz-legend">
                       <div class="vl-row"><i class="vl-dot" style="background:var(--primary)"></i><span class="vl-n">P7391-01</span><span>10 台 · 15 条</span><b>41.7%</b></div>
@@ -1888,10 +1925,10 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
       <!-- ==================== 01 登录 ==================== -->
       <section class="page" data-page="login" data-title="登录" data-group="入口"
-               data-w="1440" data-h="900" data-states="default"
+               data-w="1440" data-h="900" data-states="default,register"
                data-galaxy="Forms,Buttons,Notifications,Tooltips"
-               data-desc="工号登录本机数据库，离线可用；服务器地址仅用于移动端同步。"
-               data-points="左侧讲清“离线也能用”，右侧只留三个输入|登录失败原因就地展开，不弹二级窗|左下角常驻数据库路径与版本，便于现场排障">
+               data-desc="工号登录本机数据库，离线可用；没有账号在卡片内切换注册，支持昵称与可选头像。"
+               data-points="左侧讲清“离线也能用”，右侧只留三个输入|登录/注册单卡双模式，底部链接切换，注册成功自动登录|登录失败原因就地展开，不弹二级窗">
         <div class="app">
           <div class="login-wrap">
             <div class="login-brand">
@@ -1916,28 +1953,55 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               </div>
             </div>
             <div class="login-panel">
+              <!-- 默认态：登录 -->
+              <div class="state-block" data-for="default" data-display="contents">
               <div class="login-card">
                 <div class="login-h">
                   <div class="login-t">登录工作台</div>
                   <div class="login-s">使用调试组工号，数据保存在本机</div>
                 </div>
-                <div class="formrow"><label>工号</label><div class="tin">engineer</div></div>
+                <div class="formrow"><label>工号</label><div class="tin"></div></div>
                 <div class="formrow"><label>密码</label><div class="tin">••••••••</div></div>
                 <div class="formrow"><label>数据文件</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\data\sinan.db</div></div>
                 <div class="formrow" style="margin-bottom:12px"><label></label>
                   <label class="chk"><i>✓</i>记住工号</label>
                   <span class="sp"></span>
-                  <span class="tiny muted">上次登录 11-22 17:40</span>
+                  <span class="tiny muted">首次登录后请修改默认密码</span>
                 </div>
                 <button class="btn primary" style="width:100%;height:38px" data-go="projects">进入项目总览</button>
-                <div class="login-err"><span class="ic">!</span>演示稿：直接点击即可进入，无需真实口令</div>
+                <div class="login-links" style="justify-content:center;margin-top:10px">
+                  <span data-state-goto="register" style="cursor:pointer;color:var(--primary);font-weight:600">没有账号？注册新账号</span>
+                </div>
                 <div class="login-links">
                   <span>数据目录</span><span class="mono">D:\Sinan\data\</span>
                   <span class="sp"></span>
                   <span data-open="dlg-bind" style="cursor:pointer;color:var(--primary);font-weight:600">手机端配对</span>
                 </div>
               </div>
-              <div class="login-note">首次使用请先在“数据交换”导入 Excel，建立台账。</div>
+              <div class="login-note">首次使用请先在“数据交换”导入 Excel，建立台账；空库时可在“系统设置 → 数据与备份”注入演示数据。</div>
+              </div>
+
+              <!-- 注册态：单卡切换，昵称 + 可选头像 -->
+              <div class="state-block" data-for="register" data-display="contents">
+              <div class="login-card">
+                <div class="login-h">
+                  <div class="login-t">注册新账号</div>
+                  <div class="login-s">注册后即可登录本机工作台，账号保存于桌面数据库</div>
+                </div>
+                <div style="display:flex;justify-content:center;margin:2px 0 12px">
+                  <div class="avatar-pick"><span>＋</span><i>头像（可选）</i></div>
+                </div>
+                <div class="formrow"><label>工号</label><div class="tin mono" style="font-size:10.5px;color:var(--muted)">3–32 位字母 / 数字 / 下划线</div></div>
+                <div class="formrow"><label>昵称</label><div class="tin">王工</div></div>
+                <div class="formrow"><label>密码</label><div class="tin" style="color:var(--muted);font-size:10.5px">至少 6 位</div></div>
+                <div class="formrow" style="margin-bottom:12px"><label>确认密码</label><div class="tin"></div></div>
+                <button class="btn primary" style="width:100%;height:38px" data-go="projects">注册并进入</button>
+                <div class="login-err"><span class="ic">!</span>该工号已存在，返回登录直接使用即可</div>
+                <div class="login-links" style="justify-content:center;margin-top:10px">
+                  <span data-state-goto="default" style="cursor:pointer;color:var(--primary);font-weight:600">已有账号？返回登录</span>
+                </div>
+              </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2992,10 +3056,10 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
       <!-- ==================== A1 手机端登录 ==================== -->
       <section class="page" data-page="m-login" data-title="手机端 · 登录" data-group="Android 现场端"
-               data-w="390" data-h="844" data-states="default"
+               data-w="390" data-h="844" data-states="default,register"
                data-galaxy="Mobile,Forms,Buttons"
-               data-desc="现场人员用同一工号登录手机端；首次登录扫码配对，之后可完全离线。"
-               data-points="品牌区占 40%，表单占 60%，拇指可达|服务器地址折叠在“高级”里，默认自动发现|说明离线边界，避免现场误以为必须联网">
+               data-desc="工号登录查本地账号副本，离线可用；没有账号单卡切换注册（直达桌面主库）。"
+               data-points="品牌区占 40%，表单占 60%，拇指可达|注册需已配对桌面端，昵称与可选头像可随时在设置页改|说明离线边界，避免现场误以为必须联网">
         <div class="ph">
           <div class="ph-status"><span>9:41</span><span class="sp"></span><span>5G</span><span>▮▮▮</span><span>86%</span></div>
           <div class="ph-body" style="justify-content:center;gap:16px">
@@ -3004,16 +3068,39 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="ph-login-title" style="margin-top:16px">司南</div>
               <div class="ph-login-sub">P7391 · 现场问题闭环</div>
             </div>
+            <!-- 默认态：登录 -->
+            <div class="state-block" data-for="default" data-display="contents">
             <div class="ph-card" style="display:flex;flex-direction:column;gap:9px">
               <div class="ph-sec">工号登录</div>
-              <div class="ph-input"><span>◉</span>engineer</div>
+              <div class="ph-input"><span>◉</span>工号</div>
               <div class="ph-input"><span>⌘</span>••••••••</div>
               <div class="ph-row" style="justify-content:space-between">
                 <span class="ph-sub">已配对 · 192.168.1.26</span>
                 <span class="ph-badge ok">局域网</span>
               </div>
               <a class="ph-btn" data-go="m-home">进入现场端</a>
+              <div class="ph-sub" style="text-align:center"><span data-state-goto="register" style="color:var(--primary);font-weight:700">没有账号？注册新账号</span></div>
               <div class="ph-sub" style="text-align:center">无网络也能记录，回到车间自动补传</div>
+            </div>
+            </div>
+            <!-- 注册态：昵称 + 可选头像，直达桌面主库 -->
+            <div class="state-block" data-for="register" data-display="contents">
+            <div class="ph-card" style="display:flex;flex-direction:column;gap:9px">
+              <div class="ph-sec">注册新账号</div>
+              <div style="display:flex;justify-content:center">
+                <div class="avatar-pick sm"><span>＋</span></div>
+              </div>
+              <div class="ph-input"><span>◉</span>工号（3–32 位字母数字）</div>
+              <div class="ph-input"><span>◉</span>昵称</div>
+              <div class="ph-input"><span>⌘</span>密码（至少 6 位）</div>
+              <div class="ph-input"><span>⌘</span>确认密码</div>
+              <div class="ph-row" style="justify-content:space-between">
+                <span class="ph-sub">注册写入桌面主库</span>
+                <span class="ph-badge ok">已配对</span>
+              </div>
+              <a class="ph-btn" data-go="m-home">注册并进入</a>
+              <div class="ph-sub" style="text-align:center"><span data-state-goto="default" style="color:var(--primary);font-weight:700">已有账号？返回登录</span></div>
+            </div>
             </div>
             <div class="ph-card flat">
               <div class="ph-sec" style="margin:0 0 4px">离线可用范围</div>
@@ -3822,6 +3909,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- ======================== 弹窗层 ======================== -->
     <!-- ======================== 弹窗层 ======================== -->
     <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
   <div class="modal-layer" id="modalLayer">
 
     <!-- 新建问题 -->
@@ -3934,6 +4022,45 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           <span class="footnote">不会修改数据库</span><span class="sp"></span>
           <button class="btn ghost" data-close>取消</button>
           <button class="btn primary" data-close>导出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 修改密码（顶栏账号菜单） -->
+    <div class="dlg-modal" data-dialog="dlg-password" data-title="修改密码" data-w="470" data-h="430" data-parent="settings" style="display:none">
+      <div class="dlg" style="--dw:470px">
+        <div class="dlg-title"><span class="ic">◈</span>修改密码<span class="sub">修改后手机端随同步拿到新哈希</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-body">
+          <div class="formrow"><label>当前账号</label><div class="tin mono" style="font-size:11px">admin（管理员）</div></div>
+          <div class="formrow"><label>旧密码</label><div class="tin">••••••••</div></div>
+          <div class="formrow"><label>新密码</label><div class="tin" style="color:var(--muted);font-size:10.5px">至少 6 位</div></div>
+          <div class="formrow"><label>确认新密码</label><div class="tin">••••••••</div></div>
+          <div class="dlg-check" style="margin-top:10px"><span class="tiny muted">密码区分大小写；旧密码校验失败就地提示，不关弹窗。</span></div>
+        </div>
+        <div class="dlg-foot">
+          <span class="footnote">随 pull users 下发到已配对手机</span><span class="sp"></span>
+          <button class="btn ghost" data-close>取消</button>
+          <button class="btn primary" data-close>确认修改</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑资料（昵称 / 头像，顶栏账号菜单） -->
+    <div class="dlg-modal" data-dialog="dlg-profile" data-title="编辑资料" data-w="470" data-h="470" data-parent="settings" style="display:none">
+      <div class="dlg" style="--dw:470px">
+        <div class="dlg-title"><span class="ic">◈</span>编辑资料<span class="sub">昵称与头像可随时修改</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-body">
+          <div style="display:flex;justify-content:center;margin-bottom:12px">
+            <div class="avatar-pick" style="--ap:84px"><span style="width:34px;height:34px;font-size:20px">王</span><i>更换头像</i></div>
+          </div>
+          <div class="formrow"><label>工号</label><div class="tin mono" style="font-size:11px;color:var(--muted)">admin</div></div>
+          <div class="formrow"><label>昵称</label><div class="tin">管理员</div><span class="tiny muted" style="align-self:center">≤32 字</span></div>
+          <div class="dlg-check" style="margin-top:8px"><span class="tiny muted">PNG · 长边 256px · 2MB 内；未设置头像显示首字占位圆。手机端随 pull users 更新。</span></div>
+        </div>
+        <div class="dlg-foot">
+          <span class="footnote">界面各处显示的名字</span><span class="sp"></span>
+          <button class="btn ghost" data-close>取消</button>
+          <button class="btn primary" data-close>保存</button>
         </div>
       </div>
     </div>
@@ -4790,6 +4917,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     var t = e.target;
     var go = t.closest && t.closest('[data-go]');
     if (go) { e.preventDefault(); closeDialog(); switchPage(go.dataset.go); return; }
+    // 页内状态切换（登录 ⇄ 注册单卡双模式）：切到当前激活页 data-states 里声明的状态
+    var sg = t.closest && t.closest('[data-state-goto]');
+    if (sg) { e.preventDefault(); setState(sg.dataset.stateGoto || 'default'); return; }
     var op = t.closest && t.closest('[data-open]');
     if (op) { e.preventDefault(); openDialog(op.dataset.open); return; }
     var cl = t.closest && t.closest('[data-close]');

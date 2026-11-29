@@ -1,12 +1,14 @@
 namespace Sinan.Core.Models;
 
-/// <summary>登录会话中的用户。密码哈希不进入 ViewModel。</summary>
+/// <summary>登录会话中的用户。密码哈希不进入 ViewModel；Avatar 是 avatars/ 目录下的文件名（空 = 未设置）。</summary>
 public sealed class User
 {
     public string Id { get; set; } = "";
     public string EmployeeNo { get; set; } = "";
     public string Name { get; set; } = "";
     public UserRole Role { get; set; } = UserRole.Engineer;
+    /// <summary>头像文件名（相对桌面端 avatars/ 目录）；空 = 未设置，显示首字占位圆。</summary>
+    public string Avatar { get; set; } = "";
     public string Dept { get; set; } = "";
     public string Phone { get; set; } = "";
     public bool Active { get; set; } = true;
@@ -14,7 +16,8 @@ public sealed class User
     public string UpdatedAt { get; set; } = "";
 
     public string RoleDisplay => RoleNames.Display(Role);
-    public bool IsAdmin => Role == UserRole.Admin;
+    /// <summary>管理员及以上的最高权限判定；Developer（开发者后门）包含管理员全部能力。</summary>
+    public bool IsAdmin => Role is UserRole.Admin or UserRole.Developer;
     public bool CanEdit => Role != UserRole.Viewer;
     public string Initial => string.IsNullOrWhiteSpace(Name) ? "?" : Name.Trim()[..1];
     public string Badge => $"{Initial} {Name}";

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Sinan.Core.Models;
 using Sinan.Data.Repositories;
 using Sinan.Data.Sync;
 
@@ -28,10 +29,14 @@ namespace Sinan.App.Services;
 public sealed class SyncServer : IDisposable
 {
     public const int Port = 5180;
-    public const int Protocol = 1;
+    public const int Protocol = 2;
+
+    /// <summary>头像上限 2 MB（与手机端拍照压缩口径一致）；留 1KB 余量给请求头。</summary>
+    public const int MaxAvatarBytes = 2 * 1024 * 1024;
 
     private readonly SyncRepository _sync;
     private readonly AttachmentRepository _attachments;
+    private readonly UserRepository _users;
     private readonly int _port;
     private WebApplication? _app;
     private bool _disposed;
@@ -40,10 +45,12 @@ public sealed class SyncServer : IDisposable
     /// <paramref name="port"/> 默认 5180（现场固定端口）；测试可注入空闲端口，
     /// 避免与正在运行的司南实例抢端口。
     /// </summary>
-    public SyncServer(SyncRepository sync, AttachmentRepository attachments, int port = Port)
+    public SyncServer(SyncRepository sync, AttachmentRepository attachments,
+        UserRepository users, int port = Port)
     {
         _sync = sync;
         _attachments = attachments;
+        _users = users;
         _port = port;
     }
 
@@ -158,6 +165,132 @@ public sealed class SyncServer : IDisposable
             });
         });
 
+        app.MapPost("/api/auth/register", async (HttpRequest request) =>
+        {
+            var body = await ReadJsonAsync<RegisterRequest>(request);
+            if (body == null)
+                return Error(400, "bad_request", "注册请求格式不正确。");
+
+            var result = _users.Register(body.EmployeeNo, body.Name, body.Password);
+            if (result.Error != null)
+            {
+                var status = result.Error is "employee_exists" or "employee_reserved" ? 409 : 400;
+                return Error(status, result.Error, AuthErrorMessage(result.Error));
+            }
+
+            return Results.Json(new
+            {
+                ok = true,
+                user = new
+                {
+                    id = result.User!.Id,
+                    employeeNo = result.User.EmployeeNo,
+                    name = result.User.Name,
+                    role = RoleNames.ToDb(result.User.Role),
+                    active = 1
+                }
+            });
+        });
+
+        app.MapPost("/api/auth/change-password", async (HttpRequest request) =>
+        {
+            var device = Authenticate(request);
+            if (device == null) return Unauthorized();
+
+            var body = await ReadJsonAsync<ChangePasswordApiRequest>(request);
+            if (body == null)
+                return Error(400, "bad_request", "请求格式不正确。");
+
+            var user = _users.GetByEmployeeNo(body.EmployeeNo);
+            if (user == null)
+                return Error(404, "user_not_found", "账号不存在。");
+
+            var error = _users.ChangePassword(user.Id, body.OldPassword, body.NewPassword);
+            if (error != null)
+            {
+                var status = error switch
+                {
+                    "password_wrong" => 401,
+                    "user_not_found" => 404,
+                    _ => 400
+                };
+                return Error(status, error, AuthErrorMessage(error));
+            }
+
+            // 返回新哈希：发起设备立即更新本地副本，不必等下一次 pull。
+            var updated = _users.GetByEmployeeNo(body.EmployeeNo);
+            return Results.Json(new
+            {
+                ok = true,
+                passwordHash = updated != null ? _users.GetPasswordHash(updated.Id) : ""
+            });
+        });
+
+        app.MapPost("/api/auth/update-name", async (HttpRequest request) =>
+        {
+            var device = Authenticate(request);
+            if (device == null) return Unauthorized();
+
+            var body = await ReadJsonAsync<UpdateNameRequest>(request);
+            if (body == null)
+                return Error(400, "bad_request", "请求格式不正确。");
+
+            var user = _users.GetByEmployeeNo(body.EmployeeNo);
+            if (user == null)
+                return Error(404, "user_not_found", "账号不存在。");
+
+            var error = _users.UpdateName(user.Id, body.Name);
+            if (error != null)
+                return Error(400, error, AuthErrorMessage(error));
+
+            return Results.Json(new { ok = true });
+        });
+
+        app.MapPost("/api/avatars/{employeeNo}", async (HttpRequest request, string employeeNo) =>
+        {
+            var device = Authenticate(request);
+            if (device == null) return Unauthorized();
+
+            var user = _users.GetByEmployeeNo(employeeNo);
+            if (user == null)
+                return Error(404, "user_not_found", "账号不存在。");
+
+            using var buffer = new MemoryStream();
+            await request.Body.CopyToAsync(buffer);
+            var bytes = buffer.ToArray();
+            if (bytes.Length == 0 || bytes.Length > MaxAvatarBytes)
+                return Error(413, "avatar_too_large", $"头像不能超过 {MaxAvatarBytes / 1024 / 1024} MB。");
+
+            // 扩展名按 Content-Type 定；只收 PNG/JPEG，防任意文件落盘。
+            var contentType = request.ContentType ?? "";
+            var ext = contentType.Contains("png", StringComparison.OrdinalIgnoreCase) ? ".png"
+                : contentType.Contains("jpeg", StringComparison.OrdinalIgnoreCase) ? ".jpg"
+                : contentType.Contains("jpg", StringComparison.OrdinalIgnoreCase) ? ".jpg"
+                : null;
+            if (ext == null)
+                return Error(400, "bad_request", "头像仅支持 PNG / JPEG。");
+
+            var avatar = _users.SaveAvatar(user.Id, bytes, ext);
+            return Results.Json(new { ok = true, avatar });
+        });
+
+        app.MapGet("/api/avatars/{userId}", (HttpRequest request, string userId) =>
+        {
+            if (Authenticate(request) == null) return Unauthorized();
+
+            var user = _users.GetById(userId);
+            if (user == null)
+                return Error(404, "not_found", "账号不存在。");
+
+            var path = _users.GetAvatarAbsolutePath(user.Avatar);
+            if (path == null)
+                return Error(404, "not_found", "该账号未设置头像。");
+
+            return Results.File(path, user.Avatar.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                ? "image/png"
+                : "image/jpeg");
+        });
+
         app.MapPost("/api/sync/push", async (HttpRequest request) =>
         {
             var device = Authenticate(request);
@@ -181,11 +314,14 @@ public sealed class SyncServer : IDisposable
             var cursor = ParseLong(request.Query["cursor"], 0);
             var limit = (int)ParseLong(request.Query["limit"], 200);
             var result = _sync.Pull(device.Id, cursor, limit);
+            // users 每次全量下发（不参与 cursor 增量）：手机端按 id 幂等 upsert，
+            // 用于离线登录校验（契约第 8 节）。账号量级小（几十条），全量代价可忽略。
             return Results.Json(new
             {
                 ok = true,
                 cursor = result.Cursor,
                 hasMore = result.HasMore,
+                users = _users.ListAllForSync(),
                 changes = result.Changes
             });
         });
@@ -258,6 +394,19 @@ public sealed class SyncServer : IDisposable
 
     private static IResult Error(int status, string error, string message) =>
         Results.Json(new { ok = false, error, message }, statusCode: status);
+
+    /// <summary>注册/改密错误码 → 中文可读提示（与手机端展示文案对应，契约第 5/6 节）。</summary>
+    private static string AuthErrorMessage(string error) => error switch
+    {
+        "employee_invalid" => "工号需为 3–32 位字母、数字或下划线。",
+        "employee_reserved" => "该工号是系统内置账号，不能用于注册。",
+        "employee_exists" => "该工号已存在，直接登录即可。",
+        "name_invalid" => "请填写姓名。",
+        "password_weak" => "密码至少 6 位。",
+        "password_wrong" => "旧密码不正确，请重新输入。",
+        "user_not_found" => "账号不存在。",
+        _ => $"操作失败：{error}"
+    };
 
     private static long ParseLong(string? text, long fallback) =>
         long.TryParse(text, out var value) ? value : fallback;

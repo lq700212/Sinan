@@ -33,8 +33,8 @@ desktop/
 
 ### 1.1 版本号（桌面端）
 
-- 唯一来源：`desktop/src/Directory.Build.props` 的 `<Version>0.0.9</Version>`。
-  改版本只改这一处；`Sinan.App` 通过程序集版本读取，界面由 `AppInfo` 显示 `v0.0.9`，
+- 唯一来源：`desktop/src/Directory.Build.props` 的 `<Version>0.0.15</Version>`。
+  改版本只改这一处；`Sinan.App` 通过程序集版本读取，界面由 `AppInfo` 显示 `v0.0.15`，
   不要在 XAML/代码里另写版本字符串。
 - 升级节奏遵循根总纲：**默认只升 patch**（`0.0.1 → 0.0.2 → 0.0.3 → 0.0.4`），
   `0.0.9` 之后是 `0.0.10`，不自动进位；只有用户明确要求才动 minor/major。
@@ -268,9 +268,18 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
   --no-pages --write-test --data-dir "$env:TEMP\sinan-e2e"
 ```
 
-- 成功标准：`Sinan.App.exe` 生成、0 error、主窗能显示、数据库自动建表并种入 36 条样例。
+- 成功标准：`Sinan.App.exe` 生成、0 error、主窗能显示、数据库自动建表并种内置账号（演示数据由设置页手动注入）。
 - **改完必须构建**；WPF 改动还要启动实机截图目检。SDK 工程新增文件漏编时删 `obj`/`bin` 整编。
-- 首次启动种子账号见根 `../AGENTS.md`（`engineer / 123456`、`admin / 123456`）。
+- 首次启动内置账号见根 `../AGENTS.md`（`admin / 123456`、开发者后门 `dev / dev123`；`engineer` 已停用，老库升级时保留记录并置 `active=0`）。
+- 登录体验：工号默认回填上次登录值（`UiPrefs.LastEmployeeNo`，不再有"记住工号"开关）；
+  「记住密码」用 Windows DPAPI（`Services/PasswordVault`，CurrentUser 范围）加密存
+  `ui.json`，不落明文，换机器/换 Windows 账户解不开就静默回落手动输入。
+  以下三条路径必须清掉已存密文：用户取消勾选、登录报密码错误（手机端改密同步回来）、
+  桌面端改密成功。
+- 演示数据（`source_batch_id='seed'`）注入/关闭都走设置页按钮并即时刷新（热更）：
+  注入只允许空台账；关闭复用 `IssueRepository.Delete` 软删除（写 change_log，
+  已配对手机下次同步收到删除）；`SeedBootstrapper` 已幂等（UPSERT 恢复软删除行），
+  可反复开关。
 - 数据库 schema 变更：改 `shared/db/schema.sql` + 升 `schema_version` + 写迁移；
   同步改桌面仓储与手机 `sqflite`（见根第 8 节）。
 - 同步服务默认端口 `5180`，仅监听局域网；Windows 防火墙首次放行需用户确认。

@@ -247,7 +247,7 @@ public class SyncRepositoryTests
         using var db = new TempDb();
         var device = PairDevice(db);
         var project = db.Projects.CreateProject(
-            "P7392", "P7392 安装调试问题闭环", "", db.Engineer);
+            "P7392", "P7392 安装调试问题闭环", "", db.DevUser);
 
         static SyncOperation Op(long clientOpId, string entityId, string projectId,
             string machineCode) => new()
@@ -336,7 +336,7 @@ public class SyncRepositoryTests
         // 桌面详情页添加评论：TouchIssue 会递增 version，必须同步写 change_log——
         // 否则手机端拉不到这次变更，版本号永远落后一条，
         // 之后它对这个问题的每次修改都带着旧 baseVersion 上行，全部误报冲突。
-        db.Issues.AddComment(issue.Id, "办公室补充：优先排备料", db.Engineer);
+        db.Issues.AddComment(issue.Id, "办公室补充：优先排备料", db.DevUser);
 
         var after = db.Issues.Get(issue.Id)!;
         Assert.Equal(before + 1, after.Version);
@@ -364,7 +364,7 @@ public class SyncRepositoryTests
             DueRaw = stage.DueRaw,
             State = stage.State,
             Version = stage.Version
-        }, db.Engineer);
+        }, db.DevUser);
 
         var commentOp = new SyncOperation
         {

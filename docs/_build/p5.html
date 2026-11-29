@@ -1,9 +1,9 @@
       <!-- ==================== A1 手机端登录 ==================== -->
       <section class="page" data-page="m-login" data-title="手机端 · 登录" data-group="Android 现场端"
-               data-w="390" data-h="844" data-states="default"
+               data-w="390" data-h="844" data-states="default,register"
                data-galaxy="Mobile,Forms,Buttons"
-               data-desc="现场人员用同一工号登录手机端；首次登录扫码配对，之后可完全离线。"
-               data-points="品牌区占 40%，表单占 60%，拇指可达|服务器地址折叠在“高级”里，默认自动发现|说明离线边界，避免现场误以为必须联网">
+               data-desc="工号登录查本地账号副本，离线可用；没有账号单卡切换注册（直达桌面主库）。"
+               data-points="品牌区占 40%，表单占 60%，拇指可达|注册需已配对桌面端，昵称与可选头像可随时在设置页改|说明离线边界，避免现场误以为必须联网">
         <div class="ph">
           <div class="ph-status"><span>9:41</span><span class="sp"></span><span>5G</span><span>▮▮▮</span><span>86%</span></div>
           <div class="ph-body" style="justify-content:center;gap:16px">
@@ -12,16 +12,39 @@
               <div class="ph-login-title" style="margin-top:16px">司南</div>
               <div class="ph-login-sub">P7391 · 现场问题闭环</div>
             </div>
+            <!-- 默认态：登录 -->
+            <div class="state-block" data-for="default" data-display="contents">
             <div class="ph-card" style="display:flex;flex-direction:column;gap:9px">
               <div class="ph-sec">工号登录</div>
-              <div class="ph-input"><span>◉</span>engineer</div>
+              <div class="ph-input"><span>◉</span>工号</div>
               <div class="ph-input"><span>⌘</span>••••••••</div>
               <div class="ph-row" style="justify-content:space-between">
                 <span class="ph-sub">已配对 · 192.168.1.26</span>
                 <span class="ph-badge ok">局域网</span>
               </div>
               <a class="ph-btn" data-go="m-home">进入现场端</a>
+              <div class="ph-sub" style="text-align:center"><span data-state-goto="register" style="color:var(--primary);font-weight:700">没有账号？注册新账号</span></div>
               <div class="ph-sub" style="text-align:center">无网络也能记录，回到车间自动补传</div>
+            </div>
+            </div>
+            <!-- 注册态：昵称 + 可选头像，直达桌面主库 -->
+            <div class="state-block" data-for="register" data-display="contents">
+            <div class="ph-card" style="display:flex;flex-direction:column;gap:9px">
+              <div class="ph-sec">注册新账号</div>
+              <div style="display:flex;justify-content:center">
+                <div class="avatar-pick sm"><span>＋</span></div>
+              </div>
+              <div class="ph-input"><span>◉</span>工号（3–32 位字母数字）</div>
+              <div class="ph-input"><span>◉</span>昵称</div>
+              <div class="ph-input"><span>⌘</span>密码（至少 6 位）</div>
+              <div class="ph-input"><span>⌘</span>确认密码</div>
+              <div class="ph-row" style="justify-content:space-between">
+                <span class="ph-sub">注册写入桌面主库</span>
+                <span class="ph-badge ok">已配对</span>
+              </div>
+              <a class="ph-btn" data-go="m-home">注册并进入</a>
+              <div class="ph-sub" style="text-align:center"><span data-state-goto="default" style="color:var(--primary);font-weight:700">已有账号？返回登录</span></div>
+            </div>
             </div>
             <div class="ph-card flat">
               <div class="ph-sec" style="margin:0 0 4px">离线可用范围</div>

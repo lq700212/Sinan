@@ -16,14 +16,37 @@ public sealed class UiPrefs
     [JsonPropertyName("theme")]
     public string Theme { get; set; } = "light";
 
-    [JsonPropertyName("rememberEmployeeNo")]
-    public bool RememberEmployeeNo { get; set; }
-
+    /// <summary>
+    /// 上一次登录成功的工号，登录页默认回填（不再提供"记住工号"开关：
+    /// 现场机器就那几个人轮流用，账号回显是默认体验，不需要用户勾）。
+    /// </summary>
     [JsonPropertyName("lastEmployeeNo")]
     public string LastEmployeeNo { get; set; } = "";
 
+    /// <summary>
+    /// 记住密码开关。只影响登录页是否自动填充；密码本身不落明文，
+    /// 见 <see cref="ProtectedPassword"/> 与 <see cref="PasswordVault"/>。
+    /// </summary>
+    [JsonPropertyName("rememberPassword")]
+    public bool RememberPassword { get; set; }
+
+    /// <summary>
+    /// DPAPI 加密后的登录密码（`dpapi1:base64`），只用当前 Windows 用户可解。
+    /// 这里永远是密文；解密失败就当作没记住。
+    /// </summary>
+    [JsonPropertyName("protectedPassword")]
+    public string ProtectedPassword { get; set; } = "";
+
     [JsonPropertyName("lastSyncPort")]
     public int LastSyncPort { get; set; } = 5180;
+
+    /// <summary>
+    /// 上次弹出"手机联机"提醒气泡的日期（yyyy-MM-dd，本机时区）。
+    /// 每天首次打开主界面才弹一次：点了气泡里的"扫码联机"、点顶栏手机图标或关掉气泡，
+    /// 都记为当天已提醒，同一工作日内不再打扰（联机不是每日必做，提醒要克制）。
+    /// </summary>
+    [JsonPropertyName("pairReminderDate")]
+    public string PairReminderDate { get; set; } = "";
 }
 
 public static class UiPrefsStore

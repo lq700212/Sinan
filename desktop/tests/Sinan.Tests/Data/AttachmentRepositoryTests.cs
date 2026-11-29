@@ -28,7 +28,7 @@ public class AttachmentRepositoryTests
         var source = TempJpg();
         try
         {
-            var attachment = db.Attachments.Add("P7391-001", source, db.Engineer.Id);
+            var attachment = db.Attachments.Add("P7391-001", source, db.DevUser.Id);
 
             Assert.Equal("P7391-001", attachment.IssueId);
             Assert.Equal("现场照片.jpg", attachment.FileName);

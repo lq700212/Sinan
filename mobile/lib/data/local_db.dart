@@ -8,6 +8,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/issue.dart';
 import '../models/rules.dart';
+import 'password_hasher.dart';
 
 /// 移动端本地 SQLite（离线副本）。
 ///
@@ -22,6 +23,26 @@ class LocalDb {
   /// 这样手机端先离线产生的问题，同步到桌面后仍落在同一个总项目里。
   static const demoProjectId = 'PRJ-P7391';
   static const demoProjectCode = 'P7391';
+
+  /// 内置账号（与桌面端 SeedBootstrapper.SeedAccounts 同源）：
+  /// admin 是内置管理员；dev 是开发者后门（最高权限，不对用户宣传）。
+  /// 昵称未改时默认分别是"管理员"/"开发者"，头像为空（显示首字占位圆）。
+  static const _builtInUsers = [
+    (
+      id: 'USR-admin',
+      no: 'admin',
+      name: '管理员',
+      role: 'admin',
+      password: '123456',
+    ),
+    (
+      id: 'USR-dev',
+      no: 'dev',
+      name: '开发者',
+      role: 'developer',
+      password: 'dev123',
+    ),
+  ];
 
   /// 纯 Dart 测试注入点（sqflite_common_ffi 环境）：非空时 `database` 在该
   /// 目录开库、跳过 assets 种子灌入（测试环境没有 path_provider/rootBundle，
@@ -41,14 +62,75 @@ class LocalDb {
             'sinan_mobile.db');
     final db = await openDatabase(
       path,
-      version: 4,
+      version: 6,
       onConfigure: (d) => d.execute('PRAGMA foreign_keys = ON'),
       onCreate: _create,
       onUpgrade: _upgrade,
     );
-    if (testDir == null) await _seedIfEmpty(db);
+    await _seedUsersIfEmpty(db);
+    // 演示业务数据不再随启动灌入（mock 收拢为手动操作）：新库只有内置账号，
+    // 台账/项目为空是正常状态；需要演示数据在设置页手动注入。
     _db = db;
     return db;
+  }
+
+  /// 手动注入演示数据（设置页「注入演示数据」按钮）：空库才种（36 条种子问题
+  /// + 演示项目），已有数据绝不覆盖。返回注入条数，0 表示已有数据未注入。
+  Future<int> seedDemoData() async {
+    final db = await database;
+    final count = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM issues'),
+        ) ??
+        0;
+    if (count > 0) return 0;
+    await _seedIfEmpty(db);
+    return Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM issues'),
+        ) ??
+        0;
+  }
+
+  /// 本机是否有演示批次数据（设置页按钮状态与"关闭"入口）。
+  Future<bool> hasDemoData() async {
+    final db = await database;
+    final rows = await db.rawQuery(
+        "SELECT 1 FROM issues WHERE source_batch_id = 'seed' LIMIT 1");
+    return rows.isNotEmpty;
+  }
+
+  /// 关闭演示数据（设置页「关闭演示数据」按钮）：物理删除本机种子批次的问题，
+  /// 连同阶段、评论、附件记录、待传操作与冲突行；演示数据没有保留价值，
+  /// 清完立即回到空台账（本机离线副本，不需要软删除）。
+  /// 已配对时若桌面端也关闭了 mock，会通过同步下发 deletedAt，这条路径
+  /// 只保证本机点完立刻生效、不用重启。返回删除的问题条数（0 = 本机没有演示数据）。
+  Future<int> clearDemoData() async {
+    final db = await database;
+    final rows = await db
+        .query('issues', columns: ['id'], where: "source_batch_id = 'seed'");
+    if (rows.isEmpty) return 0;
+
+    final ids = rows.map((r) => r['id'] as String).toList();
+    final placeholders = List.filled(ids.length, '?').join(',');
+    await db.transaction((txn) async {
+      // comments / attachments 在手机端没有外键级联，必须显式删。
+      await txn.delete('issue_stages',
+          where: 'issue_id IN ($placeholders)', whereArgs: ids);
+      await txn.delete('comments',
+          where: 'issue_id IN ($placeholders)', whereArgs: ids);
+      await txn.delete('attachments',
+          where: 'issue_id IN ($placeholders)', whereArgs: ids);
+      // 待传队列：问题本身 entity_id = issueId，阶段是 "issueId:stage_code"。
+      for (final id in ids) {
+        await txn.delete('outbox',
+            where: 'entity_id = ? OR entity_id LIKE ?',
+            whereArgs: [id, '$id:%']);
+        await txn.delete('conflicts',
+            where: 'entity_id = ? OR entity_id LIKE ?',
+            whereArgs: [id, '$id:%']);
+      }
+      await txn.delete('issues', where: 'id IN ($placeholders)', whereArgs: ids);
+    });
+    return ids.length;
   }
 
   /// 测试里每个用例换独立目录重建库：关旧连接、清缓存，下一个 `database`
@@ -79,6 +161,7 @@ class LocalDb {
         status TEXT NOT NULL,
         completion_text TEXT NOT NULL DEFAULT '',
         source_row INTEGER,
+        source_batch_id TEXT,
         photo_count INTEGER NOT NULL DEFAULT 0,
         version INTEGER NOT NULL DEFAULT 1,
         updated_at TEXT NOT NULL
@@ -127,6 +210,7 @@ class LocalDb {
         'CREATE INDEX IF NOT EXISTS idx_issues_project ON issues(project_id)');
     await _createAttachments(db);
     await _createSyncTables(db);
+    await _createUsers(db);
   }
 
   /// v4 新增：总项目 / 分项目字典。手机端只读（桌面端主库下发），
@@ -182,6 +266,61 @@ class LocalDb {
           [demoProjectId, '']);
       await db.execute(
           'CREATE INDEX IF NOT EXISTS idx_issues_project ON issues(project_id)');
+    }
+    if (oldVersion < 5) {
+      // v5：账号体系。users 表本地副本（含 password_hash/头像文件名），
+      // 登录改查库校验；内置账号在 _seedUsersIfEmpty 补齐。
+      await _createUsers(db);
+    }
+    if (oldVersion < 6) {
+      // v6：问题补来源批次。演示数据统一标 source_batch_id='seed'，
+      // 设置页「关闭演示数据」据此精确物理删除，不误伤现场真实台账。
+      await db.execute('ALTER TABLE issues ADD COLUMN source_batch_id TEXT');
+    }
+  }
+
+  /// v5 新增：users 本地副本（字段对齐共享 schema，去掉桌面端 dept/phone）。
+  /// 登录校验、注册落库、pull users 下发都走这张表。
+  Future<void> _createUsers(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS users(
+        id TEXT PRIMARY KEY,
+        employee_no TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'engineer',
+        avatar TEXT NOT NULL DEFAULT '',
+        active INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  /// 内置账号种子（幂等）：admin / 123456、dev / dev123（开发者后门）。
+  /// 哈希运行时用 PBKDF2 现算——与桌面端同格式，同密码互验。
+  Future<void> _seedUsersIfEmpty(Database db) async {
+    final count = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM users'),
+        ) ??
+        0;
+    if (count > 0) return;
+
+    final now = DateTime.now().toIso8601String();
+    for (final user in _builtInUsers) {
+      await db.insert(
+        'users',
+        {
+          'id': user.id,
+          'employee_no': user.no,
+          'name': user.name,
+          'password_hash': PasswordHasher.hash(user.password),
+          'role': user.role,
+          'avatar': '',
+          'active': 1,
+          'updated_at': now,
+        },
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
   }
 
@@ -315,6 +454,8 @@ class LocalDb {
         'status': item['status'] ?? IssueStatuses.unassigned,
         'completion_text': item['completion'] ?? '',
         'source_row': item['source_row'],
+        // 批次标记：设置页「关闭演示数据」按它精确删除，不碰现场真实台账。
+        'source_batch_id': 'seed',
         // 与桌面端演示口径一致：12 张占位照片 / 6 条问题，界面标注"演示值"。
         'photo_count': entry.key < 6 ? 2 : 0,
         'version': 1,

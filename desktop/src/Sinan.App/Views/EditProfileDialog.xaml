@@ -1,0 +1,93 @@
+<ui:ChromeDialogWindow x:Class="Sinan.App.Views.EditProfileDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
+        Title="编辑资料"
+        Subtitle="昵称与头像可随时修改，手机端随同步更新"
+        TitleIconChar="◈"
+        Width="470" Height="470"
+        Resizeable="False"
+        CaptionHeight="40"
+        WindowStartupLocation="CenterOwner"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="{DynamicResource Font.Ui}"
+        FontSize="{DynamicResource Text.Size.Body}"
+        Foreground="{DynamicResource Brush.Fg}">
+
+    <!--
+      ============================================================================
+      编辑资料（顶栏账号菜单 → 编辑资料）
+        - 昵称：users.name，直接落库，随 pull users 下发到手机端；
+        - 头像：点击头像圈选图 → 压成 PNG 长边 256px → avatars/{userId}.png，
+          users.avatar 存文件名；未设置时两端显示首字占位圆。
+      ============================================================================
+    -->
+
+    <Grid Margin="24,14,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 头像圈：点击选图并进入裁剪。显式 Height=84 覆盖 Btn.Base 的 30，
+             胶囊边框按自身高度裁内容，不覆盖 84px 头像只露中间 30px（与注册卡同根因）。 -->
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center">
+            <Button Style="{StaticResource Btn.Account}" Command="{Binding PickAvatarCommand}"
+                    Height="84" FocusVisualStyle="{x:Null}"
+                    HorizontalAlignment="Center" Cursor="Hand"
+                    AutomationProperties.AutomationId="AvatarPickButton">
+                <Grid Width="84" Height="84">
+                    <Ellipse Fill="{DynamicResource Brush.PrimaryDim}"/>
+                    <Ellipse Stroke="{DynamicResource Brush.Border}" StrokeThickness="1"/>
+                    <Grid ClipToBounds="True" Margin="2">
+                        <Ellipse Width="80" Height="80">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding PreviewImage}" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <TextBlock Text="{Binding PickHint}" FontSize="9.5"
+                                   Foreground="{DynamicResource Brush.Primary}" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                   Margin="0,0,0,5"/>
+                    </Grid>
+                </Grid>
+            </Button>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,16,0,0">
+            <TextBlock Text="昵称" Style="{StaticResource T.Label}" Margin="2,0,0,5"/>
+            <TextBox Style="{StaticResource Input.Text}" Height="32"
+                     MaxLength="32"
+                     AutomationProperties.AutomationId="ProfileNickNameBox"
+                     Text="{Binding NickName, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="界面各处显示的名字；手机端评论/待办也按它显示" Style="{StaticResource T.Tiny}"
+                       FontSize="10.5" Margin="2,4,0,0"/>
+        </StackPanel>
+
+        <!-- 错误就地常驻 -->
+        <Border Grid.Row="3" Margin="0,14,0,0" Padding="11,8" VerticalAlignment="Top"
+                Background="{DynamicResource Brush.NgSoft}"
+                BorderBrush="{DynamicResource Brush.NgLine}" BorderThickness="1"
+                CornerRadius="10"
+                Visibility="{Binding HasError, Converter={StaticResource TrueToVisibility}}">
+            <TextBlock Text="{Binding ErrorMessage}" FontSize="11"
+                       Foreground="{DynamicResource Brush.Ng}" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid Grid.Row="4" Margin="0,16,0,0">
+            <TextBlock Text="PNG · 256 × 256 · 2MB 内" Style="{StaticResource T.Tiny}"
+                       FontSize="10.5" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Style="{StaticResource Btn.Ghost}" Height="34" Width="82"
+                        Command="{Binding CancelCommand}"/>
+                <Button Content="保存" Style="{StaticResource Btn.Primary}" Height="34"
+                        Padding="14,0" Margin="10,0,0,0"
+                        Command="{Binding SubmitCommand}"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ui:ChromeDialogWindow>

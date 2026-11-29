@@ -72,7 +72,7 @@ public class UiRenderTests
             Inject(app, nameof(SinanApp.Import), db.Import);
             Inject(app, nameof(SinanApp.Export), db.Export);
 
-            app.Session.SignIn(db.Engineer);
+            app.Session.SignIn(db.DevUser);
             ThemeManager.Initialize(db.Paths.Root);
 
             var window = new MainWindow();

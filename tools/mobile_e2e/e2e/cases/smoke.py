@@ -6,14 +6,23 @@
 
 from __future__ import annotations
 
-from ..runner import TAB_SUBTITLES, Context, case
+from ..runner import TAB_SUBTITLES, Context, UiError, case
 
 
 @case('smoke.login', module='smoke', desc='登录进入待办（配合 --cold 验证冷启动）', order=10)
 def smoke_login(ctx: Context) -> None:
     if ctx.options.cold:
-        # 冷启动由 run.py 统一执行；这里要求确实停在登录页，防止"假冷启动"。
-        ctx.expect_text('工号登录')
+        # 冷启动有两种合法状态，都必须实测得到：
+        # ① 本机有登录会话 → 自动登录直接进主壳（不闪登录页）；
+        # ② 无会话 / 会话失效 → 停在登录页等输入。
+        # 白屏或读库错误页才算失败，防止"假冷启动"。
+        tree = ctx.ui.dump()
+        if not (
+            tree.has('工号登录')
+            or tree.has('进入现场端')
+            or tree.has('我的阶段任务')
+        ):
+            raise UiError('冷启动既不在登录页也不在主壳：\n%s' % tree.preview())
     ctx.relogin_if_needed()
     ctx.goto_tab('待办')
     ctx.expect_text('我的阶段任务')

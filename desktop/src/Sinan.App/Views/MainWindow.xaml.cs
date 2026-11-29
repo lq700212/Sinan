@@ -1,5 +1,7 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Kaleidoscope.UI.Views;
 using Sinan.App.Mvvm;
@@ -33,9 +35,12 @@ public partial class MainWindow : ChromeBorderlessWindow
         DataContext = _shell;
 
         _shell.SignOutRequested += OnSignOutRequested;
+        _shell.ChangePasswordRequested += OnChangePasswordRequested;
+        _shell.EditProfileRequested += OnEditProfileRequested;
         _shell.NewIssueRequested += OnNewIssueRequested;
         AsyncRelayCommand.UnhandledError += OnAsyncCommandError;
         Closed += OnClosed;
+        Loaded += OnLoadedForPairReminder;
 
 #if DEBUG
         // 圆角自检（库 Kaleidoscope.UI.Views.KxRadiusAudit，V2.3.8 起）：
@@ -55,6 +60,53 @@ public partial class MainWindow : ChromeBorderlessWindow
     private void OnMinimizeClick(object sender, RoutedEventArgs e) =>
         WindowState = WindowState.Minimized;
 
+    // ------------------------------------------------------------------
+    // 每日首启 · 手机联机提醒
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// 主窗加载后延迟弹一次"手机联机"提醒气泡（挂在顶栏手机图标下方）：
+    /// 每天只弹一次（UiPrefs.PairReminderDate 记录当天日期）；点气泡里的"扫码联机"、
+    /// 主动点手机图标、或点关闭，都算当天已提醒，同一工作日内不再打扰。
+    /// 延迟 2.5s：等用户进入主界面安顿下来再提醒，避免首帧弹窗抢视线。
+    /// 冒烟/演示模式（--seed-demo）不弹——ui_smoke 截图与现场演示都不需要它。
+    /// </summary>
+    private void OnLoadedForPairReminder(object sender, RoutedEventArgs e)
+    {
+        if (App.Instance.Args.Contains("--seed-demo")) return;
+
+        var timer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromSeconds(2.5)
+        };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            ShowPairReminderBubbleOnce();
+        };
+        timer.Start();
+    }
+
+    /// <summary>按"当天未提醒过"弹气泡；记录日期后才弹，保证任何退出路径下当天不会重复弹。</summary>
+    private void ShowPairReminderBubbleOnce()
+    {
+        if (PairPhoneButton is not { IsLoaded: true }) return;
+
+        var today = DateTime.Today.ToString("yyyy-MM-dd");
+        var prefs = UiPrefsStore.Current;
+        if (prefs.PairReminderDate == today) return;
+        prefs.PairReminderDate = today;
+        UiPrefsStore.Save();
+
+        var server = App.Instance.SyncServer;
+        var running = server is { IsRunning: true };
+        var message = running
+            ? "同步服务已就绪：手机端「同步」页扫码即可配对，现场问题与照片实时回传。"
+            : $"同步服务未运行（{server?.LastError ?? "端口被占用或未装配"}），扫码前请先排查。";
+        Controls.HintBubble.Show(PairPhoneButton, "手机联机", message,
+            "扫码联机", () => _shell.ShowPairQrCommand.Execute(null), running);
+    }
+
     private void OnMaximizeClick(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized
             ? WindowState.Normal
@@ -73,11 +125,23 @@ public partial class MainWindow : ChromeBorderlessWindow
         }
     }
 
+    /// <summary>
+    /// 账号胶囊左键弹出账号菜单（修改密码 / 退出登录）。
+    /// ContextMenu 默认只有右键才弹，这里手动 Placement 到胶囊下方。
+    /// </summary>
+    private void OnAccountClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.ContextMenu == null) return;
+        button.ContextMenu.PlacementTarget = button;
+        button.ContextMenu.Placement = PlacementMode.Bottom;
+        button.ContextMenu.PlacementRectangle = new Rect(0, button.ActualHeight, 0, 0);
+        button.ContextMenu.IsOpen = true;
+    }
+
     private void OnSignOutRequested(object? sender, EventArgs e)
     {
-        if (!App.Instance.Dialogs.Confirm("退出登录", "确定退出当前账号？\n\n本机数据不会被删除，重新登录即可继续。"))
-            return;
-
+        // 不再做二次确认：账号菜单里的"退出登录"本身就是明确操作，且退出无破坏性
+        //（数据只落本机库，重新登录即恢复）——退出后登录窗可换任意工号，即切换账号。
         AppLog.Info($"退出登录：{App.Instance.Session.DisplayName}");
         _switchingWindow = true;
         App.Instance.Session.SignOut();
@@ -86,6 +150,36 @@ public partial class MainWindow : ChromeBorderlessWindow
         Application.Current.MainWindow = login;
         login.Show();
         Close();
+    }
+
+    private void OnChangePasswordRequested(object? sender, EventArgs e)
+    {
+        var user = App.Instance.Session.User;
+        if (user == null) return;
+        App.Instance.Dialogs.ChangePassword(new ChangePasswordRequest
+        {
+            EmployeeNo = user.EmployeeNo,
+            DisplayName = user.Name
+        });
+    }
+
+    private void OnEditProfileRequested(object? sender, EventArgs e)
+    {
+        var user = App.Instance.Session.User;
+        if (user == null) return;
+        var saved = App.Instance.Dialogs.EditProfile(new EditProfileRequest
+        {
+            EmployeeNo = user.EmployeeNo,
+            DisplayName = user.Name,
+            Avatar = user.Avatar
+        });
+        // 顶栏昵称/头像随保存立即刷新；Session.User 是快照，重读库再回填。
+        if (saved && App.Instance.Session.User != null)
+        {
+            var refreshed = App.Instance.Users.GetById(App.Instance.Session.User.Id);
+            if (refreshed != null) App.Instance.Session.SignIn(refreshed);
+            _shell.RefreshUser();
+        }
     }
 
     private void OnAsyncCommandError(object? sender, Exception ex)

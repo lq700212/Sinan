@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -13,7 +14,7 @@ class SyncClient {
   SyncClient({http.Client? client}) : _client = client ?? http.Client();
 
   static const int defaultPort = 5180;
-  static const int protocol = 1;
+  static const int protocol = 2;
   static const Duration timeout = Duration(seconds: 8);
 
   final http.Client _client;
@@ -86,6 +87,133 @@ class SyncClient {
     );
   }
 
+  /// 手机端注册（契约第 5 节）：写桌面主库 users，成功返回新账号公开字段。
+  /// 错误码 employee_invalid / employee_reserved / employee_exists / name_invalid /
+  /// password_weak，由调用方翻译成界面文案。
+  Future<RegisterAccountResult> register({
+    required String baseUrl,
+    required String employeeNo,
+    required String name,
+    required String password,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('${_base(baseUrl)}/api/auth/register'),
+          headers: const {'Content-Type': 'application/json; charset=utf-8'},
+          body: jsonEncode({
+            'employeeNo': employeeNo.trim(),
+            'name': name.trim(),
+            'password': password,
+          }),
+        )
+        .timeout(timeout);
+    final body = _decode(response);
+    if (response.statusCode != 200 || body['ok'] != true) {
+      throw _error(body, '注册失败');
+    }
+    final user = body['user'];
+    return RegisterAccountResult(
+      id: user is Map ? (user['id'] as String? ?? '') : '',
+      employeeNo: user is Map ? (user['employeeNo'] as String? ?? '') : '',
+      name: user is Map ? (user['name'] as String? ?? '') : '',
+      role: user is Map ? (user['role'] as String? ?? 'engineer') : 'engineer',
+    );
+  }
+
+  /// 修改密码（契约第 6 节）：桌面主库重哈希，返回新哈希供本地副本即时更新。
+  Future<String> changePassword({
+    required String baseUrl,
+    required String token,
+    required String employeeNo,
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('${_base(baseUrl)}/api/auth/change-password'),
+          headers: _headers(token),
+          body: jsonEncode({
+            'employeeNo': employeeNo.trim(),
+            'oldPassword': oldPassword,
+            'newPassword': newPassword,
+          }),
+        )
+        .timeout(timeout);
+    final body = _decode(response);
+    if (response.statusCode != 200 || body['ok'] != true) {
+      throw _error(body, '修改密码失败');
+    }
+    return body['passwordHash'] as String? ?? '';
+  }
+
+  /// 修改昵称（契约第 6.1 节）：桌面主库为准，随 pull users 下发。
+  Future<void> updateName({
+    required String baseUrl,
+    required String token,
+    required String employeeNo,
+    required String name,
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('${_base(baseUrl)}/api/auth/update-name'),
+          headers: _headers(token),
+          body: jsonEncode({
+            'employeeNo': employeeNo.trim(),
+            'name': name.trim(),
+          }),
+        )
+        .timeout(timeout);
+    final body = _decode(response);
+    if (response.statusCode != 200 || body['ok'] != true) {
+      throw _error(body, '修改昵称失败');
+    }
+  }
+
+  /// 上传头像原始字节（契约 6.2）：桌面落盘 avatars/ 并更新 users.avatar。
+  /// mimeType 决定桌面端扩展名（png/jpeg）。
+  Future<String> uploadAvatar({
+    required String baseUrl,
+    required String token,
+    required String employeeNo,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    final request = http.Request(
+      'POST',
+      Uri.parse(
+          '${_base(baseUrl)}/api/avatars/${Uri.encodeComponent(employeeNo.trim())}'),
+    )
+      ..headers.addAll(_headers(token))
+      ..headers['Content-Type'] = mimeType
+      ..bodyBytes = bytes;
+    final streamed = await _client.send(request).timeout(timeout);
+    final response = await http.Response.fromStream(streamed);
+    final body = _decode(response);
+    if (response.statusCode != 200 || body['ok'] != true) {
+      throw _error(body, '头像上传失败');
+    }
+    return body['avatar'] as String? ?? '';
+  }
+
+  /// 下载头像文件字节（契约 6.2）；未设置（404）返回 null。
+  Future<Uint8List?> downloadAvatar({
+    required String baseUrl,
+    required String token,
+    required String userId,
+  }) async {
+    final response = await _client
+        .get(
+          Uri.parse('${_base(baseUrl)}/api/avatars/${Uri.encodeComponent(userId)}'),
+          headers: _headers(token),
+        )
+        .timeout(timeout);
+    if (response.statusCode == 404) return null;
+    if (response.statusCode != 200) {
+      throw SyncException('avatar_download_failed', '头像下载失败');
+    }
+    return response.bodyBytes;
+  }
+
   Future<List<PushResult>> push({
     required String baseUrl,
     required String token,
@@ -146,9 +274,14 @@ class SyncClient {
       throw _error(body, '下行同步失败');
     }
     final changes = (body['changes'] as List?) ?? const [];
+    final users = <Map<String, dynamic>>[
+      for (final raw in (body['users'] as List?) ?? const [])
+        if (raw is Map) raw.cast<String, dynamic>(),
+    ];
     return PullResult(
       cursor: (body['cursor'] as num?)?.toInt() ?? cursor,
       hasMore: body['hasMore'] == true,
+      users: users,
       changes: [
         for (final raw in changes)
           if (raw is Map)
@@ -300,11 +433,15 @@ class PullResult {
   const PullResult({
     required this.cursor,
     required this.hasMore,
+    required this.users,
     required this.changes,
   });
 
   final int cursor;
   final bool hasMore;
+
+  /// 每次全量下发的账号快照（不参与 cursor 增量）；手机端按 id 幂等 upsert。
+  final List<Map<String, dynamic>> users;
   final List<PullChange> changes;
 }
 
@@ -340,4 +477,19 @@ class AttachmentUploadResult {
   final int size;
   final String error;
   final String message;
+}
+
+/// 注册成功返回的新账号公开字段（契约第 5 节）。
+class RegisterAccountResult {
+  const RegisterAccountResult({
+    required this.id,
+    required this.employeeNo,
+    required this.name,
+    required this.role,
+  });
+
+  final String id;
+  final String employeeNo;
+  final String name;
+  final String role;
 }

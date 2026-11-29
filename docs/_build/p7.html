@@ -1,6 +1,6 @@
       <!-- ==================== 01A 总项目总览 ==================== -->
       <section class="page" data-page="projects" data-title="总项目总览" data-group="项目"
-               data-w="1440" data-h="900" data-states="default"
+               data-w="1440" data-h="900" data-states="default,hover"
                data-galaxy="Cards,Data-tables,Badges,Progress,Steps"
                data-desc="先看总项目 P7391 的整体盘面，再点分项目号进入设备与问题点预览。"
                data-points="总项目号放最显眼的位置，分项目号用等宽字体逐个列出|分项目卡片直接带设备/问题/倒挂/照片四个数，点卡片进预览|照片数单独标注“演示值”，不把历史 Excel 数据说成有照片">
@@ -107,14 +107,27 @@
                 </article>
               </div>
 
-              <!-- 图表区：问题分布 + 阶段填写率 -->
+              <!-- 图表区：问题分布（SVG 分段，悬停浮起 + 气泡） + 阶段填写率 -->
               <div class="viz-grid" style="flex:1;min-height:0">
                 <div class="card col" style="min-height:0">
                   <div class="card-h"><span class="ci">◔</span><b>问题分布</b><span class="sp"></span><span class="tag">36 条</span></div>
                   <div class="card-b" style="gap:13px;justify-content:center">
                     <div class="donut-wrap">
-                      <div class="donut"></div>
+                      <!-- SVG 分段（原 conic-gradient 无法分段 hover）：12 点起顺时针，
+                           悬停段沿中角浮起 + 提亮 + 投影，其余段压暗；气泡跟随鼠标。
+                           「悬停演示」状态复现 P7391-01 段的悬停形态，供截图与走查。 -->
+                      <svg class="donut-svg" viewBox="0 0 170 170">
+                        <path class="dseg d1" d="M 85 21 A 64 64 0 0 1 116.9 140.5" stroke="var(--primary)"/>
+                        <path class="dseg d2" d="M 116.9 140.5 A 64 64 0 0 1 35.9 126.1" stroke="var(--primary2)"/>
+                        <path class="dseg d3" d="M 35.9 126.1 A 64 64 0 0 1 73.8 22.0" stroke="var(--warn)"/>
+                        <path class="dseg d4" d="M 73.8 22.0 A 64 64 0 0 1 85 21" stroke="var(--muted)"/>
+                      </svg>
                       <div class="donut-c"><b>36</b><span>条问题</span></div>
+                      <div class="donut-tip">
+                        <div class="dt-head"><i style="background:var(--primary)"></i>P7391-01</div>
+                        <div class="dt-detail">10 台 · 15 条</div>
+                        <b class="dt-pct">41.7%</b>
+                      </div>
                     </div>
                     <div class="viz-legend">
                       <div class="vl-row"><i class="vl-dot" style="background:var(--primary)"></i><span class="vl-n">P7391-01</span><span>10 台 · 15 条</span><b>41.7%</b></div>

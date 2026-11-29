@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_info.dart';
@@ -5,7 +8,11 @@ import '../state/app_state.dart';
 import '../theme/tokens.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/common.dart';
+import 'avatar_crop_screen.dart';
 
+/// 登录 / 注册单页双模式：
+/// - 登录查本地 users 副本（PBKDF2，与桌面同格式），离线可用；
+/// - 注册直达桌面主库（需已配对），支持昵称与可选头像，成功后自动登录。
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.state});
 
@@ -16,17 +23,31 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _account = TextEditingController(text: 'engineer');
-
-  /// 密码不预填：debug 包也要真登录，任何人拿到安装包点一下就进系统是不允许的。
+  bool _registerMode = false;
+  // 账号默认回填上一次登录成功的工号（不预填演示账号）；密码永远不预填，
+  // 常规场景由自动登录直接进主壳，登录页只在退出/会话失效时出现。
+  final _account = TextEditingController();
   final _password = TextEditingController();
+  final _nickname = TextEditingController();
+  final _confirm = TextEditingController();
   String? _error;
   bool _busy = false;
+
+  /// 裁剪后的头像（256×256 PNG）；null = 未设置。与桌面端同一口径。
+  Uint8List? _avatarBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _account.text = widget.state.lastAccount;
+  }
 
   @override
   void dispose() {
     _account.dispose();
     _password.dispose();
+    _nickname.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -35,12 +56,74 @@ class _LoginScreenState extends State<LoginScreen> {
       _busy = true;
       _error = null;
     });
-    await Future<void>.delayed(const Duration(milliseconds: 180));
-    final ok = widget.state.login(_account.text, _password.text);
+
+    String? registerError;
+    var ok = false;
+    if (_registerMode) {
+      if (_password.text.length < 6) {
+        registerError = '密码至少 6 位。';
+      } else if (_password.text != _confirm.text) {
+        registerError = '两次输入的密码不一致。';
+      } else if (_nickname.text.trim().isEmpty) {
+        registerError = '请填写昵称。';
+      } else {
+        registerError = await widget.state.register(
+          employeeNo: _account.text,
+          name: _nickname.text,
+          password: _password.text,
+        );
+        ok = registerError == null;
+        if (ok && _avatarBytes != null) {
+          // 注册头像（可选）：裁剪弹窗已输出 256×256 PNG，直接上传。
+          try {
+            await widget.state.updateProfile(
+              avatarBytes: _avatarBytes,
+              avatarMime: 'image/png',
+            );
+          } catch (_) {
+            // 头像失败不阻断登录，账号已建好。
+          }
+        }
+      }
+    } else {
+      // 登录错误三分开：账号不存在 / 密码错误 / 已停用（AppState.login 给出文案）。
+      registerError = await widget.state.login(_account.text, _password.text);
+      ok = registerError == null;
+    }
+
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (!ok) _error = '账号或密码不正确。演示账号见下方提示。';
+      if (registerError != null) _error = registerError;
+    });
+  }
+
+  /// 选图 → 裁剪页（QQ/微信式）：源图给 1024px 余量，裁剪页输出 256 方形 PNG。
+  Future<void> _pickAvatar() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        imageQuality: 90,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      final cropped = await Navigator.of(context).push<Uint8List>(
+        MaterialPageRoute(builder: (_) => AvatarCropScreen(sourceBytes: bytes)),
+      );
+      if (cropped != null) setState(() => _avatarBytes = cropped);
+    } catch (_) {
+      // 相册不可用（权限拒绝等）静默返回：头像本就是可选项。
+    }
+  }
+
+  void _switchMode() {
+    setState(() {
+      _registerMode = !_registerMode;
+      _error = null;
+      _password.clear();
+      _confirm.clear();
     });
   }
 
@@ -80,15 +163,43 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('工号登录',
+                          Text(_registerMode ? '注册新账号' : '工号登录',
                               style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: p.fg)),
                           const SizedBox(height: 4),
-                          Text('离线优先，数据先存本机，联网后再同步。',
+                          Text(
+                              _registerMode
+                                  ? '注册写入桌面端主库；工号重复、内置账号占用会就地提示。'
+                                  : '离线优先，数据先存本机，联网后再同步。',
                               style: TextStyle(fontSize: 11.5, color: p.faint)),
                           const SizedBox(height: 18),
+                          if (_registerMode) ...[
+                            Center(
+                              child: GestureDetector(
+                                onTap: _pickAvatar,
+                                child: CircleAvatar(
+                                  radius: 28,
+                                  backgroundImage: _avatarBytes != null
+                                      ? MemoryImage(_avatarBytes!)
+                                      : null,
+                                  backgroundColor: p.well,
+                                  child: _avatarBytes == null
+                                      ? Icon(Icons.add_a_photo_outlined,
+                                          size: 20, color: p.muted)
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Center(
+                              child: Text('头像（可选，选图后可裁剪）',
+                                  style: TextStyle(
+                                      fontSize: 10, color: p.faint)),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                           // 账号框与密码框统一用浮动标签：空框时"账号"显示在框内，
                           // 聚焦或有值后上浮到边框缺口；读屏语义由 labelText 提供，
                           // 不再额外包 Semantics，避免重复朗读。
@@ -96,24 +207,47 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _account,
                             textInputAction: TextInputAction.next,
                             decoration: const InputDecoration(
-                              labelText: '账号',
+                              labelText: '工号',
                               prefixIcon: Icon(Icons.person_outline, size: 18),
                             ),
                           ),
+                          if (_registerMode) ...[
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _nickname,
+                              maxLength: 32,
+                              textInputAction: TextInputAction.next,
+                              decoration: const InputDecoration(
+                                labelText: '昵称',
+                                prefixIcon: Icon(Icons.badge_outlined, size: 18),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           TextField(
                             controller: _password,
                             obscureText: true,
                             onSubmitted: (_) => _submit(),
-                            decoration: const InputDecoration(
-                              labelText: '密码',
-                              prefixIcon: Icon(Icons.lock_outline, size: 18),
+                            decoration: InputDecoration(
+                              labelText: _registerMode ? '密码（至少 6 位）' : '密码',
+                              prefixIcon: const Icon(Icons.lock_outline, size: 18),
                             ),
                           ),
+                          if (_registerMode) ...[
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _confirm,
+                              obscureText: true,
+                              onSubmitted: (_) => _submit(),
+                              decoration: const InputDecoration(
+                                labelText: '确认密码',
+                                prefixIcon: Icon(Icons.lock_reset_outlined, size: 18),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 10),
-                          // 设计稿这里是"已配对 · 192.168.1.26 / 局域网"；
-                          // 这里读真实的配对配置：已配对显示桌面端地址，未配对如实显示"离线"。
-                          // 配对状态只代表"有令牌"，不代表此刻连得上——真正结果以同步中心为准。
+                          // 配对状态行：注册需要与桌面端同局域网（主库在桌面），
+                          // 未配对时注册提交会给出明确指引。
                           Row(
                             children: [
                               Icon(
@@ -127,7 +261,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: Text(
                                     widget.state.syncConfigured
                                         ? '已配对 · ${widget.state.syncServerUrl.replaceFirst(RegExp(r'^https?://'), '')}'
-                                        : '未配对 · 数据先存本机',
+                                        : _registerMode
+                                            ? '注册需先在「同步」页配对桌面端'
+                                            : '未配对 · 数据先存本机',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style:
@@ -158,28 +294,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                     height: 18,
                                     child: CircularProgressIndicator(strokeWidth: 2),
                                   )
-                                : const Text('进入现场端'),
+                                : Text(_registerMode ? '注册并进入' : '进入现场端'),
                           ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: p.well,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(Icons.info_outline, size: 15, color: p.faint),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    '演示账号：engineer / 123456（工程师）、admin / 123456（管理员）',
-                                    style: TextStyle(
-                                        fontSize: 10.5, height: 1.5, color: p.faint),
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: _busy ? null : _switchMode,
+                            child: Text(
+                              _registerMode ? '已有账号？返回登录' : '没有账号？注册新账号',
+                              style: TextStyle(fontSize: 11.5, color: p.primary),
                             ),
                           ),
                         ],

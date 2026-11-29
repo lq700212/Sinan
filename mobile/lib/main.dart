@@ -8,6 +8,7 @@ import 'screens/login_screen.dart';
 import 'screens/shell_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
+import 'widgets/brand_mark.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,15 +61,61 @@ class SinanApp extends StatelessWidget {
               child: child ?? const SizedBox.shrink(),
             );
           },
-          // 没有全屏启动页：加载中直接显示登录页，数据读完自己刷新；
-          // 只有读库失败才占满屏幕给原因与“重试”。
+          // 首屏先显示品牌过渡页：init() 会恢复上次登录态（自动登录），
+          // 恢复完成前不闪登录页；读库失败才占满屏幕给原因与“重试”。
           home: state.loadError != null
               ? _LoadErrorScreen(state: state)
-              : state.loggedIn
-                  ? ShellScreen(state: state)
-                  : LoginScreen(state: state),
+              : state.restoring
+                  ? const _BootScreen()
+                  : state.loggedIn
+                      ? ShellScreen(state: state)
+                      : LoginScreen(state: state),
         );
       },
+    );
+  }
+}
+
+/// 冷启动恢复登录态期间的品牌过渡页。
+///
+/// 只显示应用自己的磁勺标记，不做假进度条：本地库通常几百毫秒就绪，
+/// 恢复完成后立即切到主壳（已自动登录）或登录页（未登录/会话失效）。
+class _BootScreen extends StatelessWidget {
+  const _BootScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BrandMark(size: 64),
+            const SizedBox(height: 16),
+            Text(
+              '司南',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2,
+                color: p.onSurface,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '安装调试问题闭环',
+              style: TextStyle(fontSize: 12, color: p.onSurfaceVariant),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2, color: p.primary),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

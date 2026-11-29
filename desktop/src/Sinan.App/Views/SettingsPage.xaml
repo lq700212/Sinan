@@ -296,6 +296,64 @@
                     </StackPanel>
                 </Border>
 
+                <!-- ========== 演示数据（mock 收拢为手动操作：不点按钮，台账保持空库） ========== -->
+                <Border x:Name="SectionDemo" Style="{StaticResource Card}" Padding="0" Margin="0,12,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource Set.CardHead}">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource Set.Icon}">
+                                        <TextBlock Text="◈" FontSize="12"
+                                                   Foreground="{DynamicResource Brush.Primary}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="演示数据" Style="{StaticResource Set.Title}"/>
+                                </StackPanel>
+                                <ContentControl HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                MinHeight="17" Padding="7,0">
+                                    <ContentControl.Style>
+                                        <Style TargetType="ContentControl" BasedOn="{StaticResource Chip}">
+                                            <Setter Property="Tag" Value="plain"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasDemoData}" Value="True">
+                                                    <Setter Property="Tag" Value="ok"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentControl.Style>
+                                    <TextBlock Text="{Binding DemoDataStateText}" FontSize="10"/>
+                                </ContentControl>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="14,10,14,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="演示数据" Style="{StaticResource Set.Label}"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource T.Tiny}" FontSize="10.5"
+                                       TextWrapping="Wrap" LineHeight="16"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"
+                                       Text="{Binding DemoDataHint}"/>
+                            <!-- 注入 / 关闭都即时刷新全部页面（热更），不要求重启软件。 -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="注入演示数据" Style="{StaticResource Btn.Ghost}"
+                                        Height="24" FontSize="11" Padding="9,0"
+                                        Command="{Binding InjectDemoDataCommand}"
+                                        Visibility="{Binding HasDemoData, Converter={StaticResource InverseBoolToVisibility}}"
+                                        AutomationProperties.AutomationId="InjectDemoDataButton"/>
+                                <Button Content="关闭演示数据" Style="{StaticResource Btn.Ghost}"
+                                        Height="24" FontSize="11" Padding="9,0" Margin="8,0,0,0"
+                                        Command="{Binding ClearDemoDataCommand}"
+                                        Visibility="{Binding HasDemoData, Converter={StaticResource TrueToVisibility}}"
+                                        AutomationProperties.AutomationId="ClearDemoDataButton"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <!-- ========== 导入规则 ========== -->
                 <Border x:Name="SectionImport" Style="{StaticResource Card}" Padding="0" Margin="0,12,0,0">
                     <StackPanel>

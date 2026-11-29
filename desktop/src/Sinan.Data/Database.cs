@@ -15,6 +15,8 @@ public sealed class DataPaths
     public string DataDir { get; }
     public string DbPath { get; }
     public string AttachmentsDir { get; }
+    /// <summary>账号头像目录：users.avatar 存此目录下的文件名（手机端经 /api/avatars 读写）。</summary>
+    public string AvatarsDir { get; }
     public string LogsDir { get; }
     public string ArchiveDir { get; }
 
@@ -24,6 +26,7 @@ public sealed class DataPaths
         DataDir = Path.Combine(Root, "data");
         DbPath = Path.Combine(DataDir, "sinan.db");
         AttachmentsDir = Path.Combine(Root, "attachments");
+        AvatarsDir = Path.Combine(Root, "avatars");
         LogsDir = Path.Combine(Root, "logs");
         ArchiveDir = Path.Combine(Root, "archive");
     }
@@ -41,6 +44,7 @@ public sealed class DataPaths
     {
         Directory.CreateDirectory(DataDir);
         Directory.CreateDirectory(AttachmentsDir);
+        Directory.CreateDirectory(AvatarsDir);
         Directory.CreateDirectory(LogsDir);
         Directory.CreateDirectory(ArchiveDir);
     }
@@ -54,9 +58,10 @@ public sealed class Database
 {
     /// <summary>
     /// 2：devices 增加 platform/user_id，新增 sync_receipts（上行幂等回执）。
+    /// 3：users 增加 avatar（头像文件名），comments 增加 author_name（作者昵称原文）。
     /// 修改 shared/db/schema.sql 时必须同步升这里并补迁移。
     /// </summary>
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 3;
 
     private readonly string _connectionString;
 
@@ -90,7 +95,9 @@ public sealed class Database
     }
 
     /// <summary>
-    /// 首次启动：建表 + 写元数据 + 种入 57 条样例。已初始化则只校验版本。
+    /// 首次启动：建表 + 写元数据 + 种入账号（admin / 开发者后门 dev）。
+    /// 演示业务数据不再随启动种入——新库保持全空，由用户在「系统设置 → 数据与备份」
+    /// 手动注入（SeedDemoData）。已初始化则只校验版本。
     /// 版本不匹配时抛异常而不是静默改库，避免现场数据被错误结构破坏。
     /// </summary>
     public void Initialize()
@@ -117,7 +124,7 @@ public sealed class Database
             WriteMeta(connection, "schema_version", SchemaVersion.ToString());
         }
 
-        SeedBootstrapper.Seed(connection);
+        SeedBootstrapper.SeedAccounts(connection);
     }
 
     /// <summary>
@@ -130,6 +137,13 @@ public sealed class Database
         {
             EnsureColumn(connection, "devices", "platform", "TEXT NOT NULL DEFAULT 'android'");
             EnsureColumn(connection, "devices", "user_id", "TEXT NOT NULL DEFAULT ''");
+        }
+        if (from < 3)
+        {
+            // 昵称/头像（users.avatar）与评论作者原文（comments.author_name）。
+            // 均带默认值：老库整列补齐，不影响已有行。
+            EnsureColumn(connection, "users", "avatar", "TEXT NOT NULL DEFAULT ''");
+            EnsureColumn(connection, "comments", "author_name", "TEXT NOT NULL DEFAULT ''");
         }
     }
 

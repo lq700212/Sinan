@@ -23,11 +23,13 @@ namespace Sinan.App.ViewModels;
 public sealed class SettingsViewModel : ObservableObject
 {
     private readonly App _app;
+    private readonly INavigationService _nav;
     private readonly DispatcherTimer _syncTimer;
 
     public SettingsViewModel(App app, INavigationService nav)
     {
         _app = app;
+        _nav = nav;
 
         var paths = app.Database.Paths;
         DataRoot = paths.Root;
@@ -38,27 +40,8 @@ public sealed class SettingsViewModel : ObservableObject
         SchemaVersion = $"schema {Database.SchemaVersion} · 程序 {AppInfo.VersionLabel}";
 
         // 设置页统计跟随当前总项目，避免"总览显示 P7392，设置页还是全库"的串项目。
-        var issues = app.Issues.All(app.ProjectsContext.CurrentId);
-        IssueCount = issues.Count;
-        MachineCount = issues.Select(i => i.MachineId).Distinct().Count();
-        OverdueCount = issues.Count(i => i.OverdueDays > 0);
-        InvertedCount = issues.Count(i => i.IsInverted);
-        Users = app.Users.ListActive();
-        UserCount = Users.Count;
-
-        // "当前项目"一行：项目号 + 三个分项目代码 + 未归组机台数，全部实时查库。
-        var project = app.ProjectsContext.Current;
-        var subCodes = project == null
-            ? ""
-            : string.Join(" / ", app.Projects.ListSubprojects(project.Id).Select(s => s.Code));
-        var unassignedMachines = issues
-            .Where(i => i.SubprojectId == null)
-            .Select(i => i.MachineId)
-            .Distinct()
-            .Count();
-        CurrentProjectLine = project == null
-            ? "—"
-            : $"{project.Code} · {subCodes} · 待确认 {unassignedMachines} 台";
+        // 注入演示数据后要刷新这些数字，所以抽成可重跑的 RefreshStats。
+        RefreshStats();
 
         OpenFolderCommand = new RelayCommand(OpenFolder);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
@@ -66,6 +49,8 @@ public sealed class SettingsViewModel : ObservableObject
         GeneratePairCodeCommand = new RelayCommand(GeneratePairCode);
         RemoveDeviceCommand = new RelayCommand(RemoveDevice);
         RefreshSyncCommand = new RelayCommand(RefreshSyncState);
+        InjectDemoDataCommand = new AsyncRelayCommand(InjectDemoDataAsync);
+        ClearDemoDataCommand = new AsyncRelayCommand(ClearDemoDataAsync);
 
         RefreshSyncState();
 
@@ -97,7 +82,22 @@ public sealed class SettingsViewModel : ObservableObject
     public IReadOnlyList<SettingNavItem> Sections { get; }
 
     /// <summary>设置页"当前项目"一行：项目号 + 分项目 + 待确认台数（来自实时查询）。</summary>
-    public string CurrentProjectLine { get; }
+    public string CurrentProjectLine { get; private set; } = "—";
+
+    /// <summary>
+    /// 演示数据是否已开启：按"当前项目里有没有未删除的种子批次（source_batch_id='seed'）问题"判定。
+    /// 关闭演示数据走软删除，判定自然回到 false，按钮切回「注入演示数据」。
+    /// </summary>
+    public bool HasDemoData => IssueCount > 0 &&
+        _app.Issues.All(_app.ProjectsContext.CurrentId).Any(i => i.SourceBatchId == "seed");
+
+    public string DemoDataStateText => HasDemoData ? "已开启" : "未开启";
+
+    public string DemoDataHint => HasDemoData
+        ? "演示数据已开启：点「关闭演示数据」立即回到空台账，可随时再次注入，均无需重启。"
+        : IssueCount == 0
+            ? "当前是空库：注入后可获得种子问题、机台与演示照片占位，便于查看界面效果。"
+            : "当前台账已有数据：为避免演示数据混入真实台账，注入已禁用。";
 
     private SettingNavItem? _sectionItem;
 
@@ -127,12 +127,41 @@ public sealed class SettingsViewModel : ObservableObject
     public string LogsDir { get; }
     public string ArchiveDir { get; }
     public string SchemaVersion { get; }
-    public int IssueCount { get; }
-    public int MachineCount { get; }
-    public int UserCount { get; }
-    public int OverdueCount { get; }
-    public int InvertedCount { get; }
-    public List<User> Users { get; }
+    public int IssueCount { get; private set; }
+    public int MachineCount { get; private set; }
+    public int UserCount { get; private set; }
+    public int OverdueCount { get; private set; }
+    public int InvertedCount { get; private set; }
+    public List<User> Users { get; private set; } = new();
+
+    /// <summary>
+    /// 重读统计与人员名单。注入演示数据后调用，让本页数字立即对上。
+    /// 开发者后门账号（dev）不进入人员列表：它不开放给用户，仅在登录与同步链路存在。
+    /// </summary>
+    private void RefreshStats()
+    {
+        var issues = _app.Issues.All(_app.ProjectsContext.CurrentId);
+        IssueCount = issues.Count;
+        MachineCount = issues.Select(i => i.MachineId).Distinct().Count();
+        OverdueCount = issues.Count(i => i.OverdueDays > 0);
+        InvertedCount = issues.Count(i => i.IsInverted);
+        Users = _app.Users.ListActive().Where(u => u.Role != UserRole.Developer).ToList();
+        UserCount = Users.Count;
+
+        // "当前项目"一行：项目号 + 三个分项目代码 + 未归组机台数，全部实时查库。
+        var project = _app.ProjectsContext.Current;
+        var subCodes = project == null
+            ? ""
+            : string.Join(" / ", _app.Projects.ListSubprojects(project.Id).Select(s => s.Code));
+        var unassignedMachines = issues
+            .Where(i => i.SubprojectId == null)
+            .Select(i => i.MachineId)
+            .Distinct()
+            .Count();
+        CurrentProjectLine = project == null
+            ? "—"
+            : $"{project.Code} · {subCodes} · 待确认 {unassignedMachines} 台";
+    }
 
     /// <summary>
     /// 配对服务实况：运行中给监听地址；未运行给原因（端口占用/防火墙/无网卡），
@@ -194,6 +223,105 @@ public sealed class SettingsViewModel : ObservableObject
     public RelayCommand GeneratePairCodeCommand { get; }
     public RelayCommand RemoveDeviceCommand { get; }
     public RelayCommand RefreshSyncCommand { get; }
+    public AsyncRelayCommand InjectDemoDataCommand { get; }
+    public AsyncRelayCommand ClearDemoDataCommand { get; }
+
+    /// <summary>
+    /// 注入演示数据（mock 收拢为手动操作，不点按钮就是空库）：
+    /// 种子业务数据（SeedDemoData）+ 演示附件占位（EnsureDemoAttachments），均幂等。
+    /// 已有任何问题时拒绝注入，避免演示数据混进现场导入的真实台账。
+    /// </summary>
+    private async System.Threading.Tasks.Task InjectDemoDataAsync()
+    {
+        if (HasDemoData)
+        {
+            _app.Dialogs.Alert("演示数据已存在", "当前库中已有演示数据，无需重复注入。");
+            return;
+        }
+
+        var existing = _app.Issues.All(_app.ProjectsContext.CurrentId);
+        if (existing.Count > 0)
+        {
+            _app.Dialogs.Alert("无法注入",
+                "当前台账里已有数据（可能是导入的真实数据）。\n\n"
+                + "为避免演示数据混入真实台账，注入被拒绝。\n"
+                + "如确需要演示库，请先备份并清空数据后再注入。");
+            return;
+        }
+
+        try
+        {
+            var injected = await System.Threading.Tasks.Task.Run(() =>
+            {
+                using var connection = _app.Database.Open();
+                return SeedBootstrapper.SeedDemoData(connection);
+            });
+            if (injected == 0)
+            {
+                _app.Dialogs.Alert("未注入", "库中已有问题数据，演示数据未注入。");
+                return;
+            }
+
+            var demoPhotos = await System.Threading.Tasks.Task.Run(() =>
+                _app.Attachments.EnsureDemoAttachments());
+            AppLog.Info($"手动注入演示数据：{injected} 条问题、演示附件 {demoPhotos} 个");
+
+            RefreshStats();
+            OnPropertiesChanged(nameof(HasDemoData), nameof(DemoDataStateText),
+                nameof(DemoDataHint), nameof(UserCount));
+            _nav.NotifyDataChanged();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("注入演示数据失败", ex);
+            _app.Dialogs.Alert("注入失败", ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 关闭演示数据（热更）：只软删除来源批次为 seed 的问题，保留项目/分项目/机台
+    /// 与附件记录，便于再次注入时原地恢复。软删除会写 change_log，已配对手机下次
+    /// 同步即收到删除指令；桌面端本页数字与全部页面立即刷新，不用重启软件。
+    /// </summary>
+    private async System.Threading.Tasks.Task ClearDemoDataAsync()
+    {
+        var user = _app.Session.User;
+        if (user == null) return;
+
+        var seedIssues = _app.Issues.All(_app.ProjectsContext.CurrentId)
+            .Where(i => i.SourceBatchId == "seed")
+            .ToList();
+        if (seedIssues.Count == 0)
+        {
+            _app.Dialogs.Alert("没有演示数据", "当前项目里没有演示批次的问题。");
+            return;
+        }
+
+        if (!_app.Dialogs.Confirm("关闭演示数据",
+                $"将移除 {seedIssues.Count} 条演示问题，回到空台账（项目、机台与附件记录保留，可再次注入）。\n\n"
+                + "只删除来源批次为 seed 的演示数据，不会碰 Excel 导入或现场新建的真实问题。"))
+            return;
+
+        try
+        {
+            await System.Threading.Tasks.Task.Run(() =>
+            {
+                foreach (var issue in seedIssues)
+                    _app.Issues.Delete(issue.Id, user);
+            });
+            AppLog.Info($"关闭演示数据：软删除 {seedIssues.Count} 条种子问题");
+
+            RefreshStats();
+            OnPropertiesChanged(nameof(HasDemoData), nameof(DemoDataStateText),
+                nameof(DemoDataHint), nameof(UserCount));
+            _nav.NotifyDataChanged();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("关闭演示数据失败", ex);
+            _app.Dialogs.Alert("关闭失败", ex.Message);
+        }
+    }
 
     public string CurrentUserName => _app.Session.User?.Name ?? "—";
     public string CurrentUserRole => _app.Session.User?.RoleDisplay ?? "—";

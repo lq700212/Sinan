@@ -59,12 +59,12 @@ public class IssueRepositoryTests
         var machine = db.Projects.ListMachines(project.Id, null, unassigned: false)
             .FirstOrDefault() ?? db.Projects.ListMachines(project.Id, null, true).First();
 
-        var created = db.Issues.Create(NewDraft(db, machine.Id), db.Engineer);
+        var created = db.Issues.Create(NewDraft(db, machine.Id), db.DevUser);
 
         Assert.Equal(36 + 1, db.Issues.All().Count);
         Assert.Equal(4, created.Stages.Count);
         Assert.Equal(1, created.Version);
-        Assert.Equal(db.Engineer.Id, created.CreatedBy);
+        Assert.Equal(db.DevUser.Id, created.CreatedBy);
         Assert.Contains(created.Activity, a => a.Field == "新建问题");
         Assert.Equal(machine.Id, created.MachineId);
     }
@@ -80,7 +80,7 @@ public class IssueRepositoryTests
         var draft = NewDraft(db, machine.Id);
         draft.Title = title;
 
-        Assert.Throws<InvalidOperationException>(() => db.Issues.Create(draft, db.Engineer));
+        Assert.Throws<InvalidOperationException>(() => db.Issues.Create(draft, db.DevUser));
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class IssueRepositoryTests
     {
         using var db = new TempDb();
         var draft = NewDraft(db, "");
-        Assert.Throws<InvalidOperationException>(() => db.Issues.Create(draft, db.Engineer));
+        Assert.Throws<InvalidOperationException>(() => db.Issues.Create(draft, db.DevUser));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class IssueRepositoryTests
         using var db = new TempDb();
         var project = db.Projects.GetMain()!;
         var machine = db.Projects.ListMachines(project.Id, null, true).First();
-        var created = db.Issues.Create(NewDraft(db, machine.Id), db.Engineer);
+        var created = db.Issues.Create(NewDraft(db, machine.Id), db.DevUser);
         Assert.Equal(IssueStatuses.Unassigned, created.Status);
 
         var plan = created.PlanStage!;
@@ -108,7 +108,7 @@ public class IssueRepositoryTests
             DueRaw = "11.5",
             State = StageState.InProgress,
             Version = plan.Version
-        }, db.Engineer);
+        }, db.DevUser);
 
         Assert.Equal(IssueStatuses.Planning, updated.Status);
         Assert.Equal("张工", updated.PlanStage!.OwnerText);
@@ -124,7 +124,7 @@ public class IssueRepositoryTests
         using var db = new TempDb();
         var project = db.Projects.GetMain()!;
         var machine = db.Projects.ListMachines(project.Id, null, true).First();
-        var created = db.Issues.Create(NewDraft(db, machine.Id), db.Engineer);
+        var created = db.Issues.Create(NewDraft(db, machine.Id), db.DevUser);
 
         var updated = db.Issues.SaveStage(created.Id, new StageDraft
         {
@@ -133,7 +133,7 @@ public class IssueRepositoryTests
             DueRaw = "11.5",
             State = StageState.Done,
             Version = created.PlanStage!.Version
-        }, db.Engineer);
+        }, db.DevUser);
 
         Assert.Equal(IssueStatuses.Designing, updated.Status);
     }
@@ -144,7 +144,7 @@ public class IssueRepositoryTests
         using var db = new TempDb();
         var project = db.Projects.GetMain()!;
         var machine = db.Projects.ListMachines(project.Id, null, true).First();
-        var created = db.Issues.Create(NewDraft(db, machine.Id), db.Engineer);
+        var created = db.Issues.Create(NewDraft(db, machine.Id), db.DevUser);
 
         var updated = db.Issues.SaveStage(created.Id, new StageDraft
         {
@@ -153,7 +153,7 @@ public class IssueRepositoryTests
             DueRaw = "已下图",
             State = StageState.Done,
             Version = created.DesignStage!.Version
-        }, db.Engineer);
+        }, db.DevUser);
 
         Assert.Equal("已下图", updated.DesignStage!.DueRaw);
         Assert.Null(updated.DesignStage.DueDate);
@@ -165,7 +165,7 @@ public class IssueRepositoryTests
         using var db = new TempDb();
         var project = db.Projects.GetMain()!;
         var machine = db.Projects.ListMachines(project.Id, null, true).First();
-        var created = db.Issues.Create(NewDraft(db, machine.Id), db.Engineer);
+        var created = db.Issues.Create(NewDraft(db, machine.Id), db.DevUser);
         var stale = created.PlanStage!; // version = 1
 
         db.Issues.SaveStage(created.Id, new StageDraft
@@ -175,7 +175,7 @@ public class IssueRepositoryTests
             DueRaw = "11.5",
             State = StageState.InProgress,
             Version = stale.Version
-        }, db.Engineer);
+        }, db.DevUser);
 
         // 第二个窗口仍拿旧 version 提交 → 必须报冲突，不能静默覆盖
         var ex = Assert.Throws<InvalidOperationException>(() => db.Issues.SaveStage(created.Id,
@@ -186,7 +186,7 @@ public class IssueRepositoryTests
                 DueRaw = "12.1",
                 State = StageState.InProgress,
                 Version = stale.Version
-            }, db.Engineer));
+            }, db.DevUser));
         Assert.Contains("刷新", ex.Message);
     }
 
@@ -196,9 +196,9 @@ public class IssueRepositoryTests
         using var db = new TempDb();
         var project = db.Projects.GetMain()!;
         var machine = db.Projects.ListMachines(project.Id, null, true).First();
-        var created = db.Issues.Create(NewDraft(db, machine.Id), db.Engineer);
+        var created = db.Issues.Create(NewDraft(db, machine.Id), db.DevUser);
 
-        var closed = db.Issues.SetStatus(created.Id, IssueStatuses.Closed, db.Engineer);
+        var closed = db.Issues.SetStatus(created.Id, IssueStatuses.Closed, db.DevUser);
         Assert.Equal(IssueStatuses.Closed, closed.Status);
         Assert.False(string.IsNullOrWhiteSpace(closed.ClosedAt));
         Assert.Contains(closed.Activity, a => a.Field == "状态" && a.NewValue == IssueStatuses.Closed);
@@ -211,7 +211,7 @@ public class IssueRepositoryTests
             DueRaw = "11.20",
             State = StageState.InProgress,
             Version = closed.DesignStage!.Version
-        }, db.Engineer);
+        }, db.DevUser);
         Assert.Equal(IssueStatuses.Closed, after.Status);
     }
 
@@ -222,7 +222,7 @@ public class IssueRepositoryTests
         var issue = db.Issues.Get("P7391-001")!; // 待分派种子
 
         var updated = db.Issues.UpdateDetails(issue.Id, issue.Title, issue.Solution,
-            "现场已确认处理完成", "高", "机械", db.Engineer);
+            "现场已确认处理完成", "高", "机械", db.DevUser);
 
         Assert.Equal("现场已确认处理完成", updated.CompletionText);
         Assert.Equal(IssueStatuses.Verifying, updated.Status);
@@ -234,7 +234,7 @@ public class IssueRepositoryTests
     public void AddComment_落库并写审计()
     {
         using var db = new TempDb();
-        var comment = db.Issues.AddComment("P7391-015", "  已联系供应商  ", db.Engineer);
+        var comment = db.Issues.AddComment("P7391-015", "  已联系供应商  ", db.DevUser);
 
         Assert.Equal("已联系供应商", comment.Content);
         var issue = db.Issues.Get("P7391-015")!;
@@ -247,20 +247,20 @@ public class IssueRepositoryTests
     {
         using var db = new TempDb();
         Assert.Throws<InvalidOperationException>(() =>
-            db.Issues.AddComment("P7391-015", "   ", db.Engineer));
+            db.Issues.AddComment("P7391-015", "   ", db.DevUser));
     }
 
     [Fact]
     public void Delete_软删除_列表与详情都不再返回()
     {
         using var db = new TempDb();
-        db.Issues.Delete("P7391-001", db.Engineer);
+        db.Issues.Delete("P7391-001", db.DevUser);
 
         Assert.Equal(35, db.Issues.All().Count);
         Assert.Null(db.Issues.Get("P7391-001"));
 
         // 重复删除应报错，而不是静默成功
-        Assert.Throws<InvalidOperationException>(() => db.Issues.Delete("P7391-001", db.Engineer));
+        Assert.Throws<InvalidOperationException>(() => db.Issues.Delete("P7391-001", db.DevUser));
     }
 
     [Fact]
@@ -271,11 +271,11 @@ public class IssueRepositoryTests
         File.WriteAllBytes(source, new byte[] { 0xFF, 0xD8, 0xFF, 0xD9 });
         try
         {
-            var attachment = db.Attachments.Add("P7391-001", source, db.Engineer.Id);
+            var attachment = db.Attachments.Add("P7391-001", source, db.DevUser.Id);
             var abs = db.Attachments.AbsolutePath(attachment.StoredPath);
             Assert.True(File.Exists(abs));
 
-            db.Issues.Delete("P7391-001", db.Engineer);
+            db.Issues.Delete("P7391-001", db.DevUser);
 
             Assert.True(File.Exists(abs)); // 问题删除不删附件
         }
@@ -392,7 +392,7 @@ public class IssueRepositoryTests
             }
         };
 
-        var updated = db.Issues.ApplyImported(draft, db.Engineer);
+        var updated = db.Issues.ApplyImported(draft, db.DevUser);
 
         Assert.Equal("导入覆盖后的措施", updated.Solution);
         Assert.Equal(beforeState, updated.PlanStage!.State);
@@ -423,7 +423,7 @@ public class IssueRepositoryTests
             },
             Material = Copy(issue.MaterialStage!),
             Assembly = Copy(issue.AssemblyStage!)
-        }, db.Engineer);
+        }, db.DevUser);
 
         Assert.Equal("12.1", updated.DesignStage!.DueRaw);
         Assert.Equal(StageState.InProgress, updated.DesignStage.State);

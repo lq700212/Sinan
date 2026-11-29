@@ -190,14 +190,16 @@ class Context:
             self.ui.clear_text()
             self.ui.input_text(username)
 
-        password_node = next((n for n in edits if n.password), edits[-1])
-        self.ui.tap(node=password_node)
+        # 切密码框不靠 tap：tap 后 Flutter 视觉焦点已切，但 IME 输入连接可能仍挂在
+        # 工号框（实测密码整串打进了工号框）。工号框的 TextInputAction 是 next，
+        # enter 让 Flutter 自己把焦点与 IME 连接一起切到密码框，最可靠。
+        self.ui.press_enter()
         self.ui.clear_text()
         self.ui.input_text(password)
         self.ui.press_enter()
 
         # 登录成功后主壳首帧可能还在建库，给足时间；失败时 wait_for 会把错误提示一起打出来
-        self.ui.wait_for('我的阶段任务', timeout=25)
+        self.ui.wait_for('我的阶段任务', timeout=60)
         self.log('登录成功：%s' % username)
 
     def ensure_shell(self) -> UiTree:
