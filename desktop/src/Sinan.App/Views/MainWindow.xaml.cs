@@ -103,8 +103,14 @@ public partial class MainWindow : ChromeBorderlessWindow
         var message = running
             ? "同步服务已就绪：手机端「同步」页扫码即可配对，现场问题与照片实时回传。"
             : $"同步服务未运行（{server?.LastError ?? "端口被占用或未装配"}），扫码前请先排查。";
-        Controls.HintBubble.Show(PairPhoneButton, "手机联机", message,
+        var bubble = Controls.HintBubble.Show(PairPhoneButton, "手机联机", message,
             "扫码联机", () => _shell.ShowPairQrCommand.Execute(null), running);
+
+        // 气泡出现期间让手机按钮按节奏轻晃（KxIconButton.IsNudging）：
+        // 用户往往只看到气泡、不知道它挂在哪个按钮上；晃动把视线直接带过去。
+        // 气泡关闭（点扫码联机 / 点 × / 点外部 / 窗口关闭）即停，不长期打扰。
+        PairPhoneButton.IsNudging = true;
+        bubble.Closed += (_, _) => PairPhoneButton.IsNudging = false;
     }
 
     private void OnMaximizeClick(object sender, RoutedEventArgs e) =>

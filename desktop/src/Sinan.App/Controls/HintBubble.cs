@@ -29,7 +29,18 @@ public sealed class HintBubble
 
     private readonly BubbleAdorner _adorner;
 
-    private HintBubble(BubbleAdorner adorner) => _adorner = adorner;
+    private HintBubble(BubbleAdorner adorner)
+    {
+        _adorner = adorner;
+        adorner.Closed += (_, e) => Closed?.Invoke(this, e);
+    }
+
+    /// <summary>
+    /// 气泡已关闭（点行动按钮 / 点 × / 点外部 / 锚点卸载）。
+    /// 宿主可借此收掉"引导用户看向本按钮"的动效（如 KxIconButton.IsNudging）。
+    /// 每个气泡只触发一次。
+    /// </summary>
+    public event EventHandler? Closed;
 
     /// <summary>弹出气泡；同 anchor 已有气泡时先移除旧的，不叠加。</summary>
     public static HintBubble Show(FrameworkElement anchor, string title, string message,
@@ -42,12 +53,13 @@ public sealed class HintBubble
         return new HintBubble(adorner);
     }
 
-    /// <summary>按 anchor 关闭已弹的气泡（无则忽略）。</summary>
+    /// <summary>按 anchor 关闭已弹的气泡（无则忽略），并通知宿主收掉关联动效。</summary>
     public static void Close(FrameworkElement anchor)
     {
         if (!Live.TryGetValue(anchor, out var adorner)) return;
         AdornerLayer.GetAdornerLayer(anchor)?.Remove(adorner);
         Live.Remove(anchor);
+        adorner.NotifyClosed();
     }
 
     public void Close() => Close((FrameworkElement)_adorner.AdornedElement);
@@ -66,6 +78,20 @@ public sealed class HintBubble
         private readonly Border _shell;
         private Point _position;
         private bool _measured;
+
+        /// <summary>关闭通知是否已发过（多条关闭路径都汇到 static Close，这里做幂等兜底）。</summary>
+        private bool _closedNotified;
+
+        /// <summary>气泡关闭时触发一次，供宿主播放入场引导动效的回收。</summary>
+        public event EventHandler? Closed;
+
+        /// <summary>通知一次关闭（无订阅者时也安全）。</summary>
+        internal void NotifyClosed()
+        {
+            if (_closedNotified) return;
+            _closedNotified = true;
+            Closed?.Invoke(this, EventArgs.Empty);
+        }
 
         public BubbleAdorner(FrameworkElement anchor, string title, string message,
             string actionText, Action onAction, bool actionEnabled) : base(anchor)

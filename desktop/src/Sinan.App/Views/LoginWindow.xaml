@@ -36,7 +36,8 @@
             <!-- ==================== 左：品牌区 ==================== -->
             <Border Grid.Column="0" Background="{DynamicResource Brush.BrandPanel}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0"
-                    CornerRadius="18,0,0,18">
+                    CornerRadius="18,0,0,18"
+                    MouseLeftButtonDown="OnBrandAreaMouseDown">
                 <Grid ClipToBounds="True">
                     <!-- 设计稿 ::after 实线圆 420 / ::before 虚线圆 260，均贴右下角 -->
                     <Ellipse Width="420" Height="420" Stroke="{DynamicResource Brush.Border}"
@@ -47,6 +48,14 @@
                              StrokeThickness="1" StrokeDashArray="4 4" Opacity="0.8"
                              HorizontalAlignment="Right" VerticalAlignment="Bottom"
                              Margin="0,0,-60,-60" IsHitTestVisible="False"/>
+
+                    <!-- 水面层：常驻同心水波 + 鼠标点击激起浪花（库内 KxWaterRippleLayer）。
+                         放在静态装饰圆之上、正文之下，颜色全部由本页主题键注入；
+                         IsHitTestVisible=false，点击由外层 Border 转发（见 code-behind）。 -->
+                    <ui:KxWaterRippleLayer x:Name="BrandRipples"
+                                           RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                           SplashBrush="{DynamicResource Brush.Primary}"
+                                           HighlightBrush="{DynamicResource Brush.OnPrimary}"/>
 
                     <StackPanel Margin="76,0" VerticalAlignment="Center">
                         <!-- 品牌行：印章 56 + 名称 30；印章内是完整版司南磁勺（地盘环 + 磁勺），

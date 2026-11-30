@@ -50,7 +50,10 @@
     <SolidColorBrush x:Key="Brush.Fg" Color="#F6EBDD"/>
     <SolidColorBrush x:Key="Brush.Muted" Color="#B7A18C"/>
     <SolidColorBrush x:Key="Brush.Faint" Color="#8A7561"/>
-    <SolidColorBrush x:Key="Brush.OnPrimary" Color="#1C140D"/>
+    <!-- 主色/徽章上的文字：明暗主题都固定白色（设计稿 oncolor 变量 = #fff）。
+         2026-11-30 修正：暗色曾写成 #1C140D 深棕，导致底部导航选中项、主按钮、
+         项目印章的文字在橙色底上发暗发脏，与设计稿不一致。 -->
+    <SolidColorBrush x:Key="Brush.OnPrimary" Color="#FFFFFF"/>
 
     <!-- ==================== 主色 / 强调 ==================== -->
     <SolidColorBrush x:Key="Brush.Primary" Color="#F59E0B"/>

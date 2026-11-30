@@ -74,6 +74,10 @@ desktop/
     四个颜色口 `HoverBackground`/`HoverForeground`/`ActiveBackground`/`ActiveForeground`；
   - 环形图用 `ui:KxDonutChart`（段数据 `Value`/`Brush`/`PaletteKey`/`Label`/`Detail`/`PercentText`），
     气泡 5 个颜色 DP 由页面注入；中心文字仍由页面叠 TextBlock，`HoverChanged` 联动。
+- **库内 V2.5.1 补充**：气泡/未读提示时给 `ui:KxIconButton` 置 `IsNudging="True"`，按钮会按
+  `ClickMotion` 的节奏循环播放点击动效（点击按钮或清空气泡时置回 false 即停）；
+  登录页/空态页的背景水波用 `ui:KxWaterRippleLayer`（`RingBrush`/`SplashBrush`/`HighlightBrush`
+  由页面注入，控件不吃点击，父级 `MouseLeftButtonDown` 转发 `Splash(e.GetPosition(...))`）。
 - **胶囊圆角用 `ui:KxCapsuleBorder`**（库 V2.4.1，替换 `<Border>` 标签即可，构造即绑半高；
   竖向窄条用 `Axis="Width"`），不要手写 `CornerRadius="99"`、也不要手抄半高 Binding。
   开发期圆角问题由 `KxRadiusAudit` 自动兜住（见 4.1 第 1 条），不靠记性。
@@ -336,7 +340,8 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0；V2.5.1 命中滞回） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxWaterRippleLayer.cs` | 背景水波装饰层（常驻水波 + 点击浪花，三色注入，V2.5.1） |
 | `desktop/src/Sinan.App/Services/SyncServer.cs` | 局域网同步服务（配对/增量/附件） |
 | `desktop/src/Sinan.App/Services/PairingSession.cs` | 配对二维码唯一会话（设置页与顶栏弹窗共用同一未使用码） |
 | `desktop/src/Sinan.App/Views/PairQrDialog.xaml` | 顶栏手机图标弹出的配对二维码（白底，含 6 位码与倒计时） |

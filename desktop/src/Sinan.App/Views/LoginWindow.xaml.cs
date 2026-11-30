@@ -50,6 +50,14 @@ public partial class LoginWindow : Kaleidoscope.UI.Views.ChromeBorderlessWindow
         Closed += OnClosed;
     }
 
+    /// <summary>
+    /// 品牌区任意位置点击 → 在水波层激起浪花。
+    /// 水波层自身 IsHitTestVisible=false，点击由这个有背景的 Border 接住；
+    /// 输入框/按钮会自己处理事件，不会冒泡到这里，所以不会"点哪都出浪"。
+    /// </summary>
+    private void OnBrandAreaMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        => BrandRipples.Splash(e.GetPosition(BrandRipples));
+
     private void OnPasswordChanged(object sender, RoutedEventArgs e)
     {
         if (sender is PasswordBox box) _viewModel.SetPassword(box.Password);
