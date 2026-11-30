@@ -64,6 +64,16 @@ desktop/
   不写死色值。
 - **沉淀回写**：司南沉淀出的通用控件**回写到 Kaleidoscope 子模块**（在其独立仓库提交），
   司南仓库只升级子模块指针。
+- **库内交互控件族（V2.5.0，本轮回写）**：
+  - 顶栏/工具栏圆形图标按钮用 `ui:KxIconButton`（`Icon` 给 Geometry，`ClickMotion` 选
+    None/Spin/Wobble/Flip，`ShowMotionArc` 开光弧），颜色走 `Foreground` 或显式
+    `GlowBrush`/`RingBrush`/`RippleBrush`/`ArcBrush`，**不要再手写 `Btn.IconFx` 模板**；
+  - 一组图标按钮装进 `ui:KxToolGroup`（`KxCapsuleBorder` 外壳 + `Spacing`），
+    Background/BorderBrush 由页面给主题键；UIA 已暴露为 Group，语义点击可落到按钮；
+  - 底部/侧栏导航胶囊用 `ui:KxNavButton`，选中态绑 `IsActive`（**不再用 `Tag="True"`**），
+    四个颜色口 `HoverBackground`/`HoverForeground`/`ActiveBackground`/`ActiveForeground`；
+  - 环形图用 `ui:KxDonutChart`（段数据 `Value`/`Brush`/`PaletteKey`/`Label`/`Detail`/`PercentText`），
+    气泡 5 个颜色 DP 由页面注入；中心文字仍由页面叠 TextBlock，`HoverChanged` 联动。
 - **胶囊圆角用 `ui:KxCapsuleBorder`**（库 V2.4.1，替换 `<Border>` 标签即可，构造即绑半高；
   竖向窄条用 `Axis="Width"`），不要手写 `CornerRadius="99"`、也不要手抄半高 Binding。
   开发期圆角问题由 `KxRadiusAudit` 自动兜住（见 4.1 第 1 条），不靠记性。
@@ -323,6 +333,10 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 | `desktop/src/Sinan.App/Views/ExchangePage.xaml` | 数据交换：导入四步向导 + 导出三选一 |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxCapsuleBorder.cs` | 胶囊圆角控件（一行标签，自动半高） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxRadiusAudit.cs` | 圆角体检器（椭圆化圆角运行时报告） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0） |
 | `desktop/src/Sinan.App/Services/SyncServer.cs` | 局域网同步服务（配对/增量/附件） |
 | `desktop/src/Sinan.App/Services/PairingSession.cs` | 配对二维码唯一会话（设置页与顶栏弹窗共用同一未使用码） |
 | `desktop/src/Sinan.App/Views/PairQrDialog.xaml` | 顶栏手机图标弹出的配对二维码（白底，含 6 位码与倒计时） |

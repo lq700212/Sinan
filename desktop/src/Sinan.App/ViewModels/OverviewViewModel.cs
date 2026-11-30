@@ -72,7 +72,7 @@ public sealed class OverviewViewModel : ObservableObject
     /// 03 深橙 / 待确认 灰），与设计稿 projects 页图例一一对应。
     ///
     /// 注意：这里只在 VM 里给"主题键字符串"，不引用 WPF Brush，
-    /// 具体画刷由 DonutChart 在渲染时从当前主题资源解析，明暗主题自动跟随。
+    /// 具体画刷由 KxDonutChart 在渲染时从当前主题资源解析，明暗主题自动跟随。
     /// </summary>
     public List<DistributionRow> Distribution
     {
@@ -92,7 +92,7 @@ public sealed class OverviewViewModel : ObservableObject
                     Percent = IssueCount == 0 ? 0 : card.IssueCount * 100d / IssueCount,
                     PaletteKey = card.IsUnassigned ? keys[3] : keys[Math.Min(i, 2)],
                     IsUnassigned = card.IsUnassigned,
-                    // 行下标：图例行 ↔ 扇区双向联动的 key（DonutChart.SetHoverAt / HoverChanged）
+                    // 行下标：图例行 ↔ 扇区双向联动的 key（KxDonutChart.SetHoverAt / HoverChanged）
                     SourceIndex = rows.Count
                 });
             }

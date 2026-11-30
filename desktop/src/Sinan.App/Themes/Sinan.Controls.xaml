@@ -242,164 +242,6 @@
                 28px 小钮挂 DropShadow 也会糊边。这里全部用透明度 + 缩放 + 描边完成。
          【为什么不在这里写旋转】旋转是"语义动效"：刷新转圈、配对摇摆、主题翻面各不一样，
                 由各按钮自己的 Content 承担；模板只提供统一手感，避免三个钮无脑同转。 -->
-    <Style x:Key="Btn.IconFx" TargetType="Button" BasedOn="{StaticResource Btn.Base}">
-        <Setter Property="Width" Value="26"/>
-        <Setter Property="Height" Value="26"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
-                        <Grid.RenderTransform>
-                            <ScaleTransform x:Name="PressScale" ScaleX="1" ScaleY="1"/>
-                        </Grid.RenderTransform>
-
-                        <!-- 悬停柔光：主色 12% 填充圆 -->
-                        <Ellipse x:Name="Glow" Fill="{DynamicResource Brush.PrimaryDim}"
-                                 Opacity="0" IsHitTestVisible="False"/>
-
-                        <!-- 悬停描边：从 0.82 倍扩到满圈，像被"点亮" -->
-                        <Ellipse x:Name="Ring" Stroke="{DynamicResource Brush.PrimaryLine}"
-                                 StrokeThickness="1" Opacity="0"
-                                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
-                            <Ellipse.RenderTransform>
-                                <ScaleTransform x:Name="RingScale" ScaleX="0.82" ScaleY="0.82"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-
-                        <!-- 点击涟漪：主色细环向外扩散并淡出（每次点击重播） -->
-                        <Ellipse x:Name="Ripple" Width="20" Height="20"
-                                 Stroke="{DynamicResource Brush.Primary}" StrokeThickness="1.2"
-                                 Opacity="0" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
-                            <Ellipse.RenderTransform>
-                                <ScaleTransform x:Name="RippleScale" ScaleX="0.6" ScaleY="0.6"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-
-                        <Grid x:Name="IconHost" RenderTransformOrigin="0.5,0.5">
-                            <Grid.RenderTransform>
-                                <ScaleTransform x:Name="IconScale" ScaleX="1" ScaleY="1"/>
-                            </Grid.RenderTransform>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"/>
-                        </Grid>
-                    </Grid>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.16"/>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0.85" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleX"
-                                                         To="1" Duration="0:0:0.24">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </DoubleAnimation.EasingFunction>
-                                        </DoubleAnimation>
-                                        <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleY"
-                                                         To="1" Duration="0:0:0.24">
-                                            <DoubleAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </DoubleAnimation.EasingFunction>
-                                        </DoubleAnimation>
-                                        <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX"
-                                                         To="1.1" Duration="0:0:0.16"/>
-                                        <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY"
-                                                         To="1.1" Duration="0:0:0.16"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleX"
-                                                         To="0.82" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleY"
-                                                         To="0.82" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleX"
-                                                         To="1" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="IconScale" Storyboard.TargetProperty="ScaleY"
-                                                         To="1" Duration="0:0:0.18"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-
-                        <!-- 按压回弹：按下快（60ms）、松手慢（280ms）并过冲，手感像实体键 -->
-                        <Trigger Property="IsPressed" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX"
-                                                         To="0.86" Duration="0:0:0.06"/>
-                                        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY"
-                                                         To="0.86" Duration="0:0:0.06"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX"
-                                                         To="1" Duration="0:0:0.28">
-                                            <DoubleAnimation.EasingFunction>
-                                                <BackEase EasingMode="EaseOut" Amplitude="0.45"/>
-                                            </DoubleAnimation.EasingFunction>
-                                        </DoubleAnimation>
-                                        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY"
-                                                         To="1" Duration="0:0:0.28">
-                                            <DoubleAnimation.EasingFunction>
-                                                <BackEase EasingMode="EaseOut" Amplitude="0.45"/>
-                                            </DoubleAnimation.EasingFunction>
-                                        </DoubleAnimation>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-
-                        <!-- 点击涟漪：FillBehavior=Stop 让动画结束回到基值，
-                             下一次点击才能从 0.6 重新扩散（HoldEnd 会停在 1.45，第二次看不出变化） -->
-                        <EventTrigger RoutedEvent="Button.Click">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetName="RippleScale" Storyboard.TargetProperty="ScaleX"
-                                                     From="0.6" To="1.45" Duration="0:0:0.5" FillBehavior="Stop">
-                                        <DoubleAnimation.EasingFunction>
-                                            <CubicEase EasingMode="EaseOut"/>
-                                        </DoubleAnimation.EasingFunction>
-                                    </DoubleAnimation>
-                                    <DoubleAnimation Storyboard.TargetName="RippleScale" Storyboard.TargetProperty="ScaleY"
-                                                     From="0.6" To="1.45" Duration="0:0:0.5" FillBehavior="Stop">
-                                        <DoubleAnimation.EasingFunction>
-                                            <CubicEase EasingMode="EaseOut"/>
-                                        </DoubleAnimation.EasingFunction>
-                                    </DoubleAnimation>
-                                    <DoubleAnimation Storyboard.TargetName="Ripple" Storyboard.TargetProperty="Opacity"
-                                                     From="0.7" To="0" Duration="0:0:0.5" FillBehavior="Stop"/>
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
     <!-- 文字链接按钮：登录/注册切换、"手机端配对"等内联链接（设计稿 p1 就是
          主色 600 字重裸文字，不带胶囊底框）。之前误用 Btn.Ghost（透明底 + 1px 边框）
@@ -868,38 +710,18 @@
     <!-- ==================== 底部悬浮 Dock 导航项 ====================
          设计稿 .page .nav-i：padding 8px 17px / 圆角 99 / 字号 12 / gap 7；
          选中态为琥珀渐变胶囊 + 白字 + 主色柔光（不是左侧条）。
-         导航是命令不是单选组，选中态仍由 Tag 传入。 -->
-    <Style x:Key="Nav.Item" TargetType="Button">
-        <Setter Property="FontFamily" Value="{DynamicResource Font.Ui}"/>
+         控件本体已沉淀到 Kaleidoscope.UI（KxNavButton：胶囊壳 + 悬停/选中状态机），
+         本样式只负责把库控件的四个颜色口接到司南主题键，不再手写 ControlTemplate。 -->
+    <Style x:Key="Nav.Item" TargetType="views:KxNavButton"
+           BasedOn="{StaticResource {x:Type views:KxNavButton}}">
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
-        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Height" Value="32"/>
         <Setter Property="Padding" Value="15,0"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <views:KxCapsuleBorder x:Name="Bd"
-                            Background="{TemplateBinding Background}"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter VerticalAlignment="Center"/>
-                    </views:KxCapsuleBorder>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.PrimaryDim}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.Fg}"/>
-                        </Trigger>
-                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.PrimaryGrad}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.OnPrimary}"/>
-                            <Setter Property="FontWeight" Value="Bold"/>
-                        </DataTrigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
+        <Setter Property="HoverBackground" Value="{DynamicResource Brush.PrimaryDim}"/>
+        <Setter Property="HoverForeground" Value="{DynamicResource Brush.Fg}"/>
+        <Setter Property="ActiveBackground" Value="{DynamicResource Brush.PrimaryGrad}"/>
+        <Setter Property="ActiveForeground" Value="{DynamicResource Brush.OnPrimary}"/>
     </Style>
 
     <!-- ==================== 细进度条 ==================== -->

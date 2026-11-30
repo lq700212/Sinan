@@ -1,3 +1,25 @@
+## v0.1.3（2026-11-30）统计胶囊点击修复 + 四个通用控件沉淀回库（桌面 v0.1.3 / 手机 v0.1.1）
+### 桌面端
+- **修复顶栏三个统计胶囊点击无响应**：三个 `Button` 位于 `CaptionHeight=46` 的 WindowChrome
+  标题栏拖拽区，点击被系统当成拖窗吞掉；补 `shell:WindowChrome.IsHitTestVisibleInChrome="True"`
+  后恢复：「N 个分项目」→ 项目总览、「N 台设备」→ 设备清单、「N 条倒挂」→ 台账只看倒挂。
+- **顶栏工具组与导航胶囊改吃库控件**（Kaleidoscope.UI V2.5.0）：
+  - 三个图标按钮改用 `ui:KxIconButton`（配对 Wobble / 刷新 Spin + 光弧 / 主题 Flip），
+    删除司南 `Btn.IconFx` 样式与手写模板；
+  - 玻璃边框工具组改用 `ui:KxToolGroup`；修掉 UIA 把整组识别成 ListItem、语义点击落空的问题
+    （覆盖 AutomationPeer 为 Group）；
+  - 底部导航项改用 `ui:KxNavButton`，选中态由 `IsActive` 驱动，删除 `Nav.Item` 手写
+    ControlTemplate，样式只保留主题色映射。
+- **首页环形图改用 `ui:KxDonutChart`**：删除 `Sinan.App/Controls/DonutChart.cs`（宿主实现），
+  段色/气泡色由页面主题键注入，交互（浮起/压暗/环绕气泡/入场扫入/图例联动）原样保留。
+- 修复 `KxIconButton` 悬停"黄色一坨"：模板 DataTrigger 兜底把柔光覆盖成实心 Foreground；
+  改为代码绑定 + `OpacityBrushConverter` 降透明度（柔光 14%、描边 45%）。
+### 验证
+- 桌面 `dotnet build` 0 error / 0 warning；`dotnet test` **256 通过**；
+- 实机 1440×900 明/暗主题截图：三个统计胶囊逐一点击跳转、三个图标按钮语义点击生效、
+  底部导航选中态正确、环形图渲染正常；
+- 离屏探针：themed 柔光 `#1FD97706` / fallback 半透明灰；环形图气泡白卡在环外侧、未飞出窗口；
+- 圆角自检 0 WARN。
 ## v0.1.2（2026-11-30）顶栏工具组重做 + 三个统计胶囊可点击下钻（桌面 v0.1.2 / 手机 v0.1.1）
 
 ### 桌面端

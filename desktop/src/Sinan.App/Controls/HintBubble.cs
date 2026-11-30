@@ -15,7 +15,7 @@ namespace Sinan.App.Controls;
 /// 指向性提醒气泡：顶栏按钮下方的轻提醒（如"每日首启 · 手机联机"）。
 ///
 /// 为什么 Adorner 而不是 Popup：Popup 是独立 HWND，宿主窗口移动 / DPI 变化的间隙
-/// 重定位失败会把相对偏移当屏幕绝对坐标用，气泡随机飞到屏幕左上角（DonutChart
+/// 重定位失败会把相对偏移当屏幕绝对坐标用，气泡随机飞到屏幕左上角（KxDonutChart
 /// 气泡已踩过此坑）。Adorner 与宿主同窗口同坐标系，只改一次 Arrange，无此问题。
 ///
 /// 交互约定：
@@ -73,7 +73,7 @@ public sealed class HintBubble
             _anchor = anchor;
 
             // 内容：标题 + 关闭× / 说明 / 行动按钮。颜色逐个 FindResource 解析——
-            // 与 DonutChart 气泡同理，Adorner 在独立视觉树分支，DynamicResource 不沿到页面资源。
+            // 与 KxDonutChart 气泡同理，Adorner 在独立视觉树分支，DynamicResource 不沿到页面资源。
             var titleText = new TextBlock
             {
                 Text = title,

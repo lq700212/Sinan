@@ -2,7 +2,6 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
-        xmlns:ctl="clr-namespace:Sinan.App.Controls"
         FontFamily="{DynamicResource Font.Ui}"
         FontSize="{DynamicResource Text.Size.Body}">
 
@@ -259,8 +258,17 @@
 
                         <StackPanel Grid.Row="1" VerticalAlignment="Center">
                             <Grid Width="170" Height="170" HorizontalAlignment="Center">
-                                <ctl:DonutChart x:Name="DistributionChart" Segments="{Binding Distribution}"
-                                                Thickness="21" HoverChanged="OnDistributionHoverChanged"/>
+                                <!-- 环形图与气泡已沉淀到 Kaleidoscope.UI（KxDonutChart）：
+                                     段色/气泡色全部由本页主题键注入，库内零品牌色。 -->
+                                <ui:KxDonutChart x:Name="DistributionChart" Segments="{Binding Distribution}"
+                                                 Thickness="21" HoverChanged="OnDistributionHoverChanged"
+                                                 FallbackBrush="{DynamicResource Brush.Primary}"
+                                                 EmptyTrackBrush="{DynamicResource Brush.CardWell}"
+                                                 TooltipBackground="{DynamicResource Brush.Panel}"
+                                                 TooltipBorderBrush="{DynamicResource Brush.Border}"
+                                                 TooltipForeground="{DynamicResource Brush.Fg}"
+                                                 TooltipMutedForeground="{DynamicResource Brush.Muted}"
+                                                 TooltipAccentBrush="{DynamicResource Brush.Primary}"/>
                                 <!-- 中心数字：默认总数；悬停扇区时由 code-behind 切成该分项目的数值与名称 -->
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock x:Name="DistributionCenterValue" Text="{Binding IssueCount}"

@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Sinan.App.Controls;
+using Kaleidoscope.UI.Views;
 using Sinan.App.ViewModels;
 
 namespace Sinan.App.Views;

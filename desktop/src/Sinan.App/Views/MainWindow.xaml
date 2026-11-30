@@ -117,6 +117,7 @@
                                 Margin="12,0,0,0">
                         <Button Style="{StaticResource Chip.Button}" Tag="info" Margin="0,0,5,0"
                                 Command="{Binding NavigateCommand}" CommandParameter="overview"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True"
                                 ToolTip="{Binding SubprojectCount, StringFormat=查看 {0} 个分项目}"
                                 AutomationProperties.Name="{Binding SubprojectCount, StringFormat=查看 {0} 个分项目}">
                             <TextBlock FontSize="10">
@@ -125,6 +126,7 @@
                         </Button>
                         <Button Style="{StaticResource Chip.Button}" Tag="ok" Margin="0,0,5,0"
                                 Command="{Binding ShowMachinesCommand}"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True"
                                 ToolTip="{Binding MachineCount, StringFormat=查看 {0} 台设备清单}"
                                 AutomationProperties.Name="{Binding MachineCount, StringFormat=查看 {0} 台设备清单}">
                             <TextBlock FontSize="10">
@@ -133,6 +135,7 @@
                         </Button>
                         <Button Style="{StaticResource Chip.Button}" Tag="ng"
                                 Command="{Binding ShowInvertedCommand}"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True"
                                 ToolTip="{Binding InvertedCount, StringFormat=查看 {0} 条倒挂问题}"
                                 AutomationProperties.Name="{Binding InvertedCount, StringFormat=查看 {0} 条倒挂问题}">
                             <TextBlock FontSize="10">
@@ -168,194 +171,102 @@
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
                         <!-- ==================== 顶栏工具组：配对 / 刷新 / 主题 ====================
-                             三个 26px 圆钮装进一个玻璃胶囊，与右侧窗口控制（— ▢ ✕）用竖线分隔，
-                             视觉上归成"功能"而不是"窗口按钮"。
-                             图标全部改成 24 网格矢量 Path：原来的 ⟳ / ☾ 是字体字符，不同机器
-                             渲染粗细不一，也没法做旋转动效；矢量图在任何 DPI 下都是同一根线条。 -->
-                        <ui:KxCapsuleBorder Margin="4,0,0,0" Padding="2" VerticalAlignment="Center"
-                                Background="{DynamicResource Brush.PanelSoft}"
-                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal">
+                             外观与动效已沉淀到 Kaleidoscope.UI：
+                             · KxToolGroup  = 带边框的玻璃胶囊（背景/边框由本页主题给）；
+                             · KxIconButton = 26px 圆钮（悬停柔光/描边/放大、按压回弹、点击涟漪）
+                               + 语义动效（Wobble 摇摆 / Spin 旋转并扫光弧 / Flip 反向旋转）。
+                             三个按钮只声明图标与动效，不再各写一份 ControlTemplate。 -->
+                        <ui:KxToolGroup Margin="4,0,0,0" Padding="2" Spacing="1"
+                                        Background="{DynamicResource Brush.PanelSoft}"
+                                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                        VerticalAlignment="Center">
+                            <!-- 手机扫码配对：手机图标左右摇摆，像被"唤醒" -->
+                            <ui:KxIconButton x:Name="PairPhoneButton"
+                                             Width="26" Height="26"
+                                             Foreground="{DynamicResource Brush.Muted}"
+                                             HoverForeground="{DynamicResource Brush.Primary}"
+                                             GlowBrush="{DynamicResource Brush.PrimaryDim}"
+                                             RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                             RippleBrush="{DynamicResource Brush.Primary}"
+                                             Icon="M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M10.5,18.5 H13.5"
+                                             ClickMotion="Wobble"
+                                             ToolTip="手机扫码配对"
+                                             AutomationProperties.Name="手机扫码配对"
+                                             AutomationProperties.AutomationId="PairPhoneButton"
+                                             Command="{Binding ShowPairQrCommand}"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                                <!-- 手机扫码配对：点击后手机图标左右摇摆，像被"唤醒" -->
-                                <Button x:Name="PairPhoneButton" Style="{StaticResource Btn.IconFx}"
-                                        ToolTip="手机扫码配对"
-                                        AutomationProperties.Name="手机扫码配对"
-                                        AutomationProperties.AutomationId="PairPhoneButton"
-                                        Command="{Binding ShowPairQrCommand}"
-                                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                                    <Button.Triggers>
-                                        <EventTrigger RoutedEvent="Button.Click">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimationUsingKeyFrames
-                                                            Storyboard.TargetName="PairGlyph"
-                                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                            FillBehavior="Stop">
-                                                        <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
-                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.10" Value="-14">
-                                                            <EasingDoubleKeyFrame.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </EasingDoubleKeyFrame.EasingFunction>
-                                                        </EasingDoubleKeyFrame>
-                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.24" Value="12"/>
-                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.36" Value="-7"/>
-                                                        <EasingDoubleKeyFrame KeyTime="0:0:0.50" Value="0">
-                                                            <EasingDoubleKeyFrame.EasingFunction>
-                                                                <CubicEase EasingMode="EaseOut"/>
-                                                            </EasingDoubleKeyFrame.EasingFunction>
-                                                        </EasingDoubleKeyFrame>
-                                                    </DoubleAnimationUsingKeyFrames>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Button.Triggers>
-                                    <Grid x:Name="PairGlyph" Width="14" Height="14" RenderTransformOrigin="0.5,0.5">
-                                        <Grid.RenderTransform>
-                                            <RotateTransform Angle="0"/>
-                                        </Grid.RenderTransform>
-                                        <Viewbox Stretch="Uniform">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M10.5,18.5 H13.5"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                      StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      StrokeLineJoin="Round"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                    </Grid>
-                                </Button>
+                            <!-- 刷新当前页：图标顺时针转一圈，同时一道主色光弧逆时针扫过并淡出 -->
+                            <ui:KxIconButton Width="26" Height="26"
+                                             Foreground="{DynamicResource Brush.Muted}"
+                                             HoverForeground="{DynamicResource Brush.Primary}"
+                                             GlowBrush="{DynamicResource Brush.PrimaryDim}"
+                                             RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                             RippleBrush="{DynamicResource Brush.Primary}"
+                                             Icon="M23,4 L23,10 L17,10 M20.49,15 A9,9 0 1 1 18.36,5.64 L23,10"
+                                             ClickMotion="Spin" ShowMotionArc="True"
+                                             ToolTip="刷新当前页"
+                                             AutomationProperties.Name="刷新当前页"
+                                             AutomationProperties.AutomationId="RefreshButton"
+                                             Command="{Binding RefreshCommand}"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                                <!-- 刷新当前页：图标顺时针转一圈，同时一道主色光弧逆时针扫过并淡出 -->
-                                <Button Style="{StaticResource Btn.IconFx}" Margin="1,0,0,0"
-                                        ToolTip="刷新当前页"
-                                        AutomationProperties.Name="刷新当前页"
-                                        AutomationProperties.AutomationId="RefreshButton"
-                                        Command="{Binding RefreshCommand}"
-                                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                                    <Button.Triggers>
-                                        <EventTrigger RoutedEvent="Button.Click">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="RefreshGlyph"
-                                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                            From="0" To="360" Duration="0:0:0.6" FillBehavior="Stop">
-                                                        <DoubleAnimation.EasingFunction>
-                                                            <CubicEase EasingMode="EaseOut"/>
-                                                        </DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                    <DoubleAnimation Storyboard.TargetName="RefreshArc"
-                                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                            From="0" To="-360" Duration="0:0:0.7" FillBehavior="Stop">
-                                                        <DoubleAnimation.EasingFunction>
-                                                            <CubicEase EasingMode="EaseOut"/>
-                                                        </DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RefreshArc"
-                                                            Storyboard.TargetProperty="Opacity" FillBehavior="Stop">
-                                                        <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
-                                                        <LinearDoubleKeyFrame KeyTime="0:0:0.10" Value="0.9"/>
-                                                        <LinearDoubleKeyFrame KeyTime="0:0:0.70" Value="0"/>
-                                                    </DoubleAnimationUsingKeyFrames>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Button.Triggers>
-                                    <Grid Width="26" Height="26">
-                                        <!-- 90° 光弧：沿按钮内缘扫一圈，比"整个按钮闪一下"更像在刷新 -->
-                                        <Path x:Name="RefreshArc" Data="M13,1 A12,12 0 0 1 25,13"
-                                              Stroke="{DynamicResource Brush.Primary}" StrokeThickness="1.4"
-                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                              Opacity="0" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
-                                            <Path.RenderTransform>
-                                                <RotateTransform Angle="0"/>
-                                            </Path.RenderTransform>
-                                        </Path>
-                                        <Grid x:Name="RefreshGlyph" Width="14" Height="14" RenderTransformOrigin="0.5,0.5">
-                                            <Grid.RenderTransform>
-                                                <RotateTransform Angle="0"/>
-                                            </Grid.RenderTransform>
-                                            <Viewbox Stretch="Uniform">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Data="M23,4 L23,10 L17,10 M20.49,15 A9,9 0 1 1 18.36,5.64 L23,10"
-                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                          StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                          StrokeLineJoin="Round"/>
-                                                </Canvas>
-                                            </Viewbox>
-                                        </Grid>
-                                    </Grid>
-                                </Button>
+                            <!-- 主题切换：太阳/月亮双图标叠放，按当前主题显隐；点击反向转一圈完成"翻面" -->
+                            <ui:KxIconButton Width="26" Height="26"
+                                             Foreground="{DynamicResource Brush.Muted}"
+                                             HoverForeground="{DynamicResource Brush.Primary}"
+                                             GlowBrush="{DynamicResource Brush.PrimaryDim}"
+                                             RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                             RippleBrush="{DynamicResource Brush.Primary}"
+                                             ClickMotion="Flip"
+                                             ToolTip="{Binding ThemeTip}"
+                                             AutomationProperties.Name="切换主题"
+                                             AutomationProperties.AutomationId="ThemeToggleButton"
+                                             Command="{Binding ToggleThemeCommand}"
+                                             shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                                <Grid Width="14" Height="14">
+                                    <!-- 暗色主题显示太阳（点它回浅色） -->
+                                    <Viewbox>
+                                        <Viewbox.Style>
+                                            <Style TargetType="Viewbox">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Viewbox.Style>
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 Z M12,1 V3 M12,21 V23 M1,12 H3 M21,12 H23 M4.22,4.22 L5.64,5.64 M18.36,18.36 L19.78,19.78 M19.78,4.22 L18.36,5.64 M5.64,18.36 L4.22,19.78"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Viewbox>
 
-                                <!-- 主题切换：太阳/月亮双图标叠放，按当前主题显隐；点击转一圈完成"翻面" -->
-                                <Button Style="{StaticResource Btn.IconFx}" Margin="1,0,0,0"
-                                        ToolTip="{Binding ThemeTip}"
-                                        AutomationProperties.Name="切换主题"
-                                        AutomationProperties.AutomationId="ThemeToggleButton"
-                                        Command="{Binding ToggleThemeCommand}"
-                                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                                    <Button.Triggers>
-                                        <EventTrigger RoutedEvent="Button.Click">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="ThemeGlyph"
-                                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                            From="0" To="360" Duration="0:0:0.55" FillBehavior="Stop">
-                                                        <DoubleAnimation.EasingFunction>
-                                                            <CubicEase EasingMode="EaseOut"/>
-                                                        </DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </Button.Triggers>
-                                    <Grid x:Name="ThemeGlyph" Width="14" Height="14" RenderTransformOrigin="0.5,0.5">
-                                        <Grid.RenderTransform>
-                                            <RotateTransform Angle="0"/>
-                                        </Grid.RenderTransform>
-
-                                        <!-- 暗色主题显示太阳（点它回浅色） -->
-                                        <Viewbox>
-                                            <Viewbox.Style>
-                                                <Style TargetType="Viewbox">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Viewbox.Style>
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 Z M12,1 V3 M12,21 V23 M1,12 H3 M21,12 H23 M4.22,4.22 L5.64,5.64 M18.36,18.36 L19.78,19.78 M19.78,4.22 L18.36,5.64 M5.64,18.36 L4.22,19.78"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                      StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      StrokeLineJoin="Round"/>
-                                            </Canvas>
-                                        </Viewbox>
-
-                                        <!-- 浅色主题显示月亮（点它进暗色） -->
-                                        <Viewbox>
-                                            <Viewbox.Style>
-                                                <Style TargetType="Viewbox">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Viewbox.Style>
-                                            <Canvas Width="24" Height="24">
-                                                <Path Data="M21,12.79 A9,9 0 1 1 11.21,3 A7,7 0 0 0 21,12.79 Z"
-                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                      StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                      StrokeLineJoin="Round"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                    </Grid>
-                                </Button>
-                            </StackPanel>
-                        </ui:KxCapsuleBorder>
+                                    <!-- 浅色主题显示月亮（点它进暗色） -->
+                                    <Viewbox>
+                                        <Viewbox.Style>
+                                            <Style TargetType="Viewbox">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Viewbox.Style>
+                                        <Canvas Width="24" Height="24">
+                                            <Path Data="M21,12.79 A9,9 0 1 1 11.21,3 A7,7 0 0 0 21,12.79 Z"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Grid>
+                            </ui:KxIconButton>
+                        </ui:KxToolGroup>
 
                         <!-- 用户胶囊：点击弹出账号菜单（修改密码 / 退出登录），替代原独立"退出"按钮。
                              胶囊本体交给 Btn.Account（无边框、悬停上亮）；左键弹出菜单在 code-behind 完成
@@ -463,11 +374,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Style="{StaticResource Nav.Item}"
+                                    <!-- 导航胶囊已沉淀到 Kaleidoscope.UI（KxNavButton）：
+                                         选中态用 IsActive 依赖属性，不再靠 Tag="True" 约定。 -->
+                                    <ui:KxNavButton Style="{StaticResource Nav.Item}"
                                             Margin="2,0"
                                             AutomationProperties.Name="{Binding Label}"
                                             AutomationProperties.AutomationId="{Binding Key}"
-                                            Tag="{Binding IsActive}"
+                                            IsActive="{Binding IsActive}"
                                             Command="{Binding DataContext.NavigateCommand,
                                                       RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding Key}">
@@ -484,7 +397,7 @@
                                                            Foreground="{DynamicResource Brush.Muted}"/>
                                             </ui:KxCapsuleBorder>
                                         </StackPanel>
-                                    </Button>
+                                    </ui:KxNavButton>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
