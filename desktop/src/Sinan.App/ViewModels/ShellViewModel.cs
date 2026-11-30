@@ -27,6 +27,8 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     public const string PageExchange = "exchange";
     public const string PageReport = "report";
     public const string PageSettings = "settings";
+    /// <summary>设备清单（二级页，不进侧栏）：顶栏"31 台设备"胶囊进入，按分项目归组看每台设备。</summary>
+    public const string PageMachines = "machines";
 
     private readonly App _app;
     private readonly Dictionary<string, object> _cache = new(StringComparer.Ordinal);
@@ -77,13 +79,15 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
         OpenProjectSwitchCommand = new RelayCommand(OpenProjectSwitch);
         BackCommand = new RelayCommand(Back);
         ShowPairQrCommand = new RelayCommand(ShowPairQr);
+        ShowMachinesCommand = new RelayCommand(NavigateToMachines);
+        ShowInvertedCommand = new RelayCommand(NavigateToInverted);
 
         // 设置页也能切主题：主题变化后顶栏图标同步（静态事件生命周期=应用，无需退订）。
         // 设置页自己的"当前主题/切换到…"文案也在这里一并刷新——该 VM 被 _cache 缓存复用，
         // 只在 ToggleTheme 里刷自己会漏掉"顶栏切主题"这条路径。
         ThemeManager.Changed += (_, _) =>
         {
-            OnPropertiesChanged(nameof(ThemeIcon), nameof(ThemeTip));
+            OnPropertiesChanged(nameof(IsDarkTheme), nameof(ThemeTip));
             if (_cache.TryGetValue(PageSettings, out var cached) && cached is SettingsViewModel settings)
                 settings.RefreshTheme();
         };
@@ -153,7 +157,7 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     public string InvertedBadge => $"{InvertedCount} 条计划倒挂";
     public bool HasInverted => InvertedCount > 0;
 
-    public string ThemeIcon => ThemeManager.Current == ThemeKind.Dark ? "☀" : "☾";
+    public bool IsDarkTheme => ThemeManager.Current == ThemeKind.Dark;
     public string ThemeTip => ThemeManager.Current == ThemeKind.Dark ? "切换到浅色主题" : "切换到深色主题";
 
     public object? CurrentPage
@@ -198,6 +202,12 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     /// <summary>顶栏手机图标：直接弹出扫码配对二维码（服务未运行时如实提示）。</summary>
     public RelayCommand ShowPairQrCommand { get; }
 
+    /// <summary>顶栏"31 台设备"胶囊：打开设备清单（二级页）。</summary>
+    public RelayCommand ShowMachinesCommand { get; }
+
+    /// <summary>顶栏"5 条倒挂"胶囊：进台账并只保留倒挂筛选。</summary>
+    public RelayCommand ShowInvertedCommand { get; }
+
     private readonly Stack<string> _history = new();
 
     public void Navigate(string pageKey)
@@ -240,12 +250,12 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     /// 打开分项目设备问题预览页。不走 _cache：这一页强绑定某个分项目代码，
     /// 缓存会让"P7391-01 → P7391-02"复用旧 VM 显示错误数据。
     /// </summary>
-    public void NavigateToSubproject(string? subprojectCode)
+    public void NavigateToSubproject(string? subprojectCode, string? machineCode = null)
     {
         SubprojectViewModel page;
         try
         {
-            page = new SubprojectViewModel(_app, this, subprojectCode);
+            page = new SubprojectViewModel(_app, this, subprojectCode, machineCode);
         }
         catch (InvalidOperationException)
         {
@@ -263,6 +273,31 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
         // 设计稿 app-title：主标题 P7391-01，副标题"分项目预览 · 10 台设备"。
         Subtitle = $"分项目预览 · {page.MachineCount} 台设备";
         OnPropertiesChanged(nameof(IsOverview), nameof(CanGoBack));
+    }
+
+    /// <summary>
+    /// 顶栏"31 台设备"胶囊：打开设备清单（二级页，不进侧栏）。
+    /// 每次进入都重建 VM：设备数是实时聚合，缓存会显示导入前的旧行。
+    /// 侧栏保持"项目总览"高亮——设备清单是总览的下钻，不是新的主功能页。
+    /// </summary>
+    public void NavigateToMachines()
+    {
+        _cache.Remove(PageMachines);
+        OpenPage(PageMachines, pushHistory: true);
+        SetActive(PageOverview);
+        OnPropertiesChanged(nameof(IsOverview), nameof(CanGoBack));
+    }
+
+    /// <summary>
+    /// 顶栏"5 条倒挂"胶囊：切到问题台账，并清掉其他筛选、只留"只看倒挂"。
+    /// 必须先 Navigate 再设置筛选：页面首次创建时构造里已经 ApplyFilters 过一次，
+    /// 直接改属性会再筛一遍，顺序反过来会先闪一下全量列表。
+    /// </summary>
+    public void NavigateToInverted()
+    {
+        Navigate(PageIssues);
+        if (_cache.TryGetValue(PageIssues, out var page) && page is IssueListViewModel list)
+            list.ShowInvertedOnly();
     }
 
     public void Back()
@@ -450,6 +485,7 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     {
         PageOverview => new OverviewViewModel(_app, this),
         PageIssues => new IssueListViewModel(_app, this),
+        PageMachines => new MachinesViewModel(_app, this),
         PageExchange => new ExchangeViewModel(_app, this),
         PageReport => new ReportViewModel(_app, this),
         PageSettings => new SettingsViewModel(_app, this),
@@ -461,6 +497,7 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
         PageOverview => ("总项目总览", $"{ProjectCode} · Program Overview"),
         PageDashboard => ("工作台总览", $"{ProjectCode} · {SubprojectCount} 个分项目"),
         PageIssues => ("问题台账", $"{ProjectCode} · {IssueTotal} 条 · 倒挂 {InvertedCount} 条"),
+        PageMachines => ("设备清单", $"{ProjectCode} · {MachineCount} 台设备 · 按分项目归组"),
         PageExchange => ("数据交换", "导入 / 导出 · 原表双向通道"),
         PageReport => ("统计报表", $"Analytics · 截至 {AppTime.Today:MM-dd}"),
         PageSettings => ("系统设置", $"{ProjectCode} · 本机数据与账号"),
@@ -476,7 +513,7 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     private void ToggleTheme()
     {
         ThemeManager.Toggle();
-        OnPropertiesChanged(nameof(ThemeIcon), nameof(ThemeTip));
+        OnPropertiesChanged(nameof(IsDarkTheme), nameof(ThemeTip));
     }
 
     private static bool IsShellPage(string key) =>

@@ -19,8 +19,15 @@ public interface INavigationService
     /// <summary>
     /// 打开"分项目 · 设备问题预览"页（设计稿 p1 project）：左侧设备清单、
     /// 右侧选中设备的问题点。总览页点分项目卡片走这里，不再直接跳台账。
+    /// machineCode 非空时直接选中该设备（设备清单页点"查看问题"走这条）。
     /// </summary>
-    void NavigateToSubproject(string? subprojectCode);
+    void NavigateToSubproject(string? subprojectCode, string? machineCode = null);
+
+    /// <summary>
+    /// 打开"设备清单"二级页（顶栏"31 台设备"胶囊）：全部设备按分项目归组，
+    /// 每行可下钻到该设备的设备问题预览。
+    /// </summary>
+    void NavigateToMachines();
 
     /// <summary>
     /// 打开"切换总项目"弹窗（总览头卡入口）：列出现有项目 + 新建项目。

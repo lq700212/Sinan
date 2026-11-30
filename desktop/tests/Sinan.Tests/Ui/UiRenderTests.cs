@@ -87,14 +87,23 @@ public class UiRenderTests
                 (ShellViewModel.PageOverview, "问题分布", "page-overview"),
                 (ShellViewModel.PageDashboard, "数据体检", "page-dashboard"),
                 (ShellViewModel.PageIssues, "问题清单", "page-issues"),
+                (ShellViewModel.PageMachines, "全部设备", "page-machines"),
                 (ShellViewModel.PageExchange, "列映射", "page-exchange"),
                 (ShellViewModel.PageReport, "计划时间分布", "page-report"),
                 (ShellViewModel.PageSettings, "数据源", "page-settings")
             };
 
+            // 设备清单是二级页（不在侧栏），走 INavigationService.NavigateToMachines，
+            // 不能塞进 Navigate —— 那个契约只接受六个主壳页，未知 key 会回退工作台。
+            void Go(ShellViewModel s, string key)
+            {
+                if (key == ShellViewModel.PageMachines) s.NavigateToMachines();
+                else s.Navigate(key);
+            }
+
             foreach (var (key, marker, file) in pages)
             {
-                shell.Navigate(key);
+                Go(shell, key);
                 Render(root, file + "-light.png", marker, errors);
             }
 
@@ -111,7 +120,7 @@ public class UiRenderTests
             var darkRoot = DetachContent(darkWindow, 1440, 900);
             foreach (var (key, marker, file) in pages)
             {
-                darkShell.Navigate(key);
+                Go(darkShell, key);
                 Render(darkRoot, file + "-dark.png", marker, errors);
             }
             ThemeManager.Apply(ThemeKind.Light);

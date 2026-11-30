@@ -248,6 +248,27 @@ public sealed class IssueListViewModel : ObservableObject
         if (!string.IsNullOrWhiteSpace(issueId)) _nav.NavigateToIssue(issueId);
     }
 
+    /// <summary>
+    /// 顶栏"5 条倒挂"胶囊直达：清掉其他筛选，只保留"只看倒挂"。
+    /// 直接改字段再统一通知，避免 6 个 setter 各触发一次 ApplyFilters（列表会闪 6 次）。
+    /// </summary>
+    public void ShowInvertedOnly()
+    {
+        _keyword = "";
+        _selectedSubproject = AllSubprojects;
+        _selectedStatus = AllStatuses;
+        _selectedOwner = AllOwners;
+        _onlyOverdue = false;
+        _onlyWithPhoto = false;
+        _includeClosed = true;
+        _onlyInverted = true;
+        _showMoreFilters = false;
+        OnPropertiesChanged(nameof(Keyword), nameof(SelectedSubproject), nameof(SelectedStatus),
+            nameof(SelectedOwner), nameof(OnlyInverted), nameof(OnlyOverdue), nameof(OnlyWithPhoto),
+            nameof(IncludeClosed), nameof(ShowMoreFilters));
+        ApplyFilters();
+    }
+
     private void ResetFilters()
     {
         _keyword = "";

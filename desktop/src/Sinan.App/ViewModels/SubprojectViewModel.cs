@@ -35,7 +35,7 @@ public sealed class SubprojectViewModel : ObservableObject
     private List<PhotoThumb> _selectedPhotos = new();
     private bool _isBusy;
 
-    public SubprojectViewModel(App app, INavigationService nav, string? subprojectCode)
+    public SubprojectViewModel(App app, INavigationService nav, string? subprojectCode, string? machineCode = null)
     {
         _nav = nav;
 
@@ -57,8 +57,14 @@ public sealed class SubprojectViewModel : ObservableObject
         ExportCommand = new RelayCommand(() => _nav.Navigate(ShellViewModel.PageExchange));
 
         // 默认选中第一条有问题的设备：右侧不留空白，直接给出"这台机器的问题"。
+        // 从设备清单页点"查看问题"进来时带 machineCode，优先选中那一台。
         // 全都没问题时退回第一台，保持左右两栏都有内容可读。
-        SelectedMachine = Machines.FirstOrDefault(m => m.IssueCount > 0) ?? Machines.FirstOrDefault();
+        var target = string.IsNullOrWhiteSpace(machineCode)
+            ? null
+            : Machines.FirstOrDefault(m => m.Code == machineCode);
+        SelectedMachine = target
+            ?? Machines.FirstOrDefault(m => m.IssueCount > 0)
+            ?? Machines.FirstOrDefault();
     }
 
     public string ProjectCode => _data.ProjectCode;

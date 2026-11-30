@@ -313,6 +313,7 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 | `desktop/src/Sinan.App/ViewModels/ShellViewModel.cs` | 主壳导航、会话、主题（唯一 `ThemeManager.Changed` 订阅者） |
 | `desktop/src/Sinan.App/Views/MainWindow.xaml.cs` | 窗口 glue + Debug 期圆角自检入口（`KxRadiusAudit`） |
 | `desktop/src/Sinan.App/Views/SubprojectPage.xaml` | 分项目 · 设备问题预览（设计稿 p1 project） |
+| `desktop/src/Sinan.App/Views/MachinesPage.xaml` | 设备清单（顶栏"31 台设备"胶囊）：按分项目归组，下钻到设备问题预览 |
 | `desktop/src/Sinan.App/Services/DialogRequests.cs` | 五个业务弹窗的请求/结果 DTO（阶段/删除/照片/导入确认/导出确认） |
 | `desktop/src/Sinan.App/Views/StageDialog.xaml` | 更新阶段弹窗（设计稿 dlg-stage） |
 | `desktop/src/Sinan.App/Views/DeleteIssueDialog.xaml` | 删除问题二次确认（设计稿 dlg-del） |
