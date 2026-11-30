@@ -70,6 +70,17 @@
         <GradientStop Color="#D97706" Offset="0"/>
         <GradientStop Color="#F59E0B" Offset="1"/>
     </LinearGradientBrush>
+    <!-- 底部导航选中胶囊：设计稿 .nav-i.active 的琥珀三段（亮金 → 主色 → 深琥珀），
+         保持"亮橙高亮"的跳脱感。关键改动是文字不再用白色——白字在 #F59E0B 上只有 2.2:1，
+         实机看就是糊；改用深棕 Brush.NavActiveForeground（≈6:1），整块依旧是最亮的那颗胶囊。 -->
+    <LinearGradientBrush x:Key="Brush.NavActive" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FBBF24" Offset="0"/>
+        <GradientStop Color="#F59E0B" Offset="0.45"/>
+        <GradientStop Color="#D97706" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- 导航选中态文字/图标：深棕（设计稿的 oncolor 是白，但白字在亮橙上读不清，
+         2026-11-30 两次实机反馈后改为深字，对比度优先）。 -->
+    <SolidColorBrush x:Key="Brush.NavActiveForeground" Color="#451A03"/>
     <!-- 主按钮 hover 提亮档（2026-11-25 文本清晰度整改：替代原 Fx.PrimaryGlow 的 Effect 反馈） -->
     <LinearGradientBrush x:Key="Brush.PrimaryGradHover" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#EA7C00" Offset="0"/>

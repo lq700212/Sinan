@@ -64,6 +64,16 @@
         <GradientStop Color="#D97706" Offset="0"/>
         <GradientStop Color="#FBBF24" Offset="1"/>
     </LinearGradientBrush>
+    <!-- 底部导航选中胶囊：与浅色同一块亮橙渐变（暗底上更跳）。
+         文字用深棕 Brush.NavActiveForeground（≈6:1），不用白字——
+         白字在 #F59E0B 上只有 2.2:1，实机看就是糊。 -->
+    <LinearGradientBrush x:Key="Brush.NavActive" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FBBF24" Offset="0"/>
+        <GradientStop Color="#F59E0B" Offset="0.45"/>
+        <GradientStop Color="#D97706" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- 导航选中态文字/图标：深棕（与浅色同值，因为两套主题的胶囊底都是亮橙）。 -->
+    <SolidColorBrush x:Key="Brush.NavActiveForeground" Color="#451A03"/>
     <!-- 主按钮 hover 提亮档（2026-11-25 文本清晰度整改：替代原 Fx.PrimaryGlow 的 Effect 反馈） -->
     <LinearGradientBrush x:Key="Brush.PrimaryGradHover" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#E8890C" Offset="0"/>

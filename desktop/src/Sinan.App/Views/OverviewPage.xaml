@@ -5,6 +5,40 @@
         FontFamily="{DynamicResource Font.Ui}"
         FontSize="{DynamicResource Text.Size.Body}">
 
+    <UserControl.Resources>
+        <!-- KPI 快捷入口：外观保持原来的两行数字/标签，只补悬停暖底和手型；
+             不套 Chip.Button，避免胶囊内边距把 20px 的大数字挤小。
+             内容宽度仍由各类目原本的 Width 决定，布局与改动前逐像素对齐。 -->
+        <Style x:Key="Kpi.Link" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource Brush.PrimaryDim}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{DynamicResource Brush.PrimaryLine}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
     <!-- 设计稿 p7 projects（1440×900）：hero + 分项目预览 + 问题分布 / 阶段填写率。
          内容按固定高度排：hero 110 / 分项目卡 118 / 图表区自适应，最小窗口出现纵向滚动。 -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -60,32 +94,55 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- 右侧四格 KPI：3 分项目 / 31 设备 / 36 问题 / 5 计划倒挂 -->
+                    <!-- 右侧四格 KPI：3 分项目 / 31 设备 / 36 问题 / 5 计划倒挂。
+                         四格都是快捷入口：分项目 → 工作台（按分项目汇总的页面），
+                         设备 → 设备清单，问题 → 台账，倒挂 → 台账只看倒挂。
+                         数字与标签的版式不动，只把每个格子换成无边框按钮 + 悬停暖底。 -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                                 Margin="18,0,0,0">
-                        <StackPanel Width="70" Margin="0,0,8,0">
-                            <TextBlock Text="{Binding SubprojectCount}" FontFamily="{DynamicResource Font.Mono}"
-                                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Fg}"/>
-                            <TextBlock Text="分项目" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
-                        </StackPanel>
+                        <Button Width="70" Margin="0,0,8,0" Style="{StaticResource Kpi.Link}"
+                                Command="{Binding GoDashboardCommand}"
+                                ToolTip="打开工作台（分项目汇总）"
+                                AutomationProperties.Name="打开工作台（分项目汇总）">
+                            <StackPanel>
+                                <TextBlock Text="{Binding SubprojectCount}" FontFamily="{DynamicResource Font.Mono}"
+                                           FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Fg}"/>
+                                <TextBlock Text="分项目" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Button>
                         <Border Width="1" Background="{DynamicResource Brush.SepLine}" Margin="0,6,10,6"/>
-                        <StackPanel Width="70" Margin="0,0,8,0">
-                            <TextBlock Text="{Binding MachineCount}" FontFamily="{DynamicResource Font.Mono}"
-                                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Fg}"/>
-                            <TextBlock Text="设备（台）" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
-                        </StackPanel>
+                        <Button Width="70" Margin="0,0,8,0" Style="{StaticResource Kpi.Link}"
+                                Command="{Binding GoMachinesCommand}"
+                                ToolTip="打开设备清单"
+                                AutomationProperties.Name="打开设备清单">
+                            <StackPanel>
+                                <TextBlock Text="{Binding MachineCount}" FontFamily="{DynamicResource Font.Mono}"
+                                           FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Fg}"/>
+                                <TextBlock Text="设备（台）" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Button>
                         <Border Width="1" Background="{DynamicResource Brush.SepLine}" Margin="0,6,10,6"/>
-                        <StackPanel Width="70" Margin="0,0,8,0">
-                            <TextBlock Text="{Binding IssueCount}" FontFamily="{DynamicResource Font.Mono}"
-                                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Fg}"/>
-                            <TextBlock Text="问题（条）" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
-                        </StackPanel>
+                        <Button Width="70" Margin="0,0,8,0" Style="{StaticResource Kpi.Link}"
+                                Command="{Binding GoIssuesCommand}"
+                                ToolTip="打开问题台账"
+                                AutomationProperties.Name="打开问题台账">
+                            <StackPanel>
+                                <TextBlock Text="{Binding IssueCount}" FontFamily="{DynamicResource Font.Mono}"
+                                           FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Fg}"/>
+                                <TextBlock Text="问题（条）" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Button>
                         <Border Width="1" Background="{DynamicResource Brush.SepLine}" Margin="0,6,10,6"/>
-                        <StackPanel Width="74">
-                            <TextBlock Text="{Binding InvertedCount}" FontFamily="{DynamicResource Font.Mono}"
-                                       FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Ng}"/>
-                            <TextBlock Text="计划倒挂" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
-                        </StackPanel>
+                        <Button Width="74" Style="{StaticResource Kpi.Link}"
+                                Command="{Binding GoInvertedCommand}"
+                                ToolTip="只看计划倒挂"
+                                AutomationProperties.Name="只看计划倒挂">
+                            <StackPanel>
+                                <TextBlock Text="{Binding InvertedCount}" FontFamily="{DynamicResource Font.Mono}"
+                                           FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Ng}"/>
+                                <TextBlock Text="计划倒挂" Style="{StaticResource T.Tiny}" FontSize="10.5" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>

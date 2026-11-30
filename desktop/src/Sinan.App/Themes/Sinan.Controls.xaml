@@ -720,8 +720,14 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
         <Setter Property="HoverBackground" Value="{DynamicResource Brush.PrimaryDim}"/>
         <Setter Property="HoverForeground" Value="{DynamicResource Brush.Fg}"/>
-        <Setter Property="ActiveBackground" Value="{DynamicResource Brush.PrimaryGrad}"/>
-        <Setter Property="ActiveForeground" Value="{DynamicResource Brush.OnPrimary}"/>
+        <!-- 选中底色走导航专用渐变（设计稿三段：亮 → 主色 → 深棕）。
+             文字用深棕 `Brush.NavActiveForeground` 而不是白字：白字在 #F59E0B 上只有
+             2.2~3:1，实机看就是"糊在橙底里"（2026-11-30 两次实机反馈）。
+             亮橙底 + 深棕字约 6:1，既保住设计稿的暖色高亮，又一眼读清；
+             字重固定 Bold（设计稿 font-weight:700）。 -->
+        <Setter Property="ActiveBackground" Value="{DynamicResource Brush.NavActive}"/>
+        <Setter Property="ActiveForeground" Value="{DynamicResource Brush.NavActiveForeground}"/>
+        <Setter Property="ActiveFontWeight" Value="Bold"/>
     </Style>
 
     <!-- ==================== 细进度条 ==================== -->

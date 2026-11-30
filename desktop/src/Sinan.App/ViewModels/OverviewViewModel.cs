@@ -31,6 +31,8 @@ public sealed class OverviewViewModel : ObservableObject
         OpenIssueCommand = new RelayCommand(p => _nav.NavigateToIssue(p as string ?? ""));
         GoDashboardCommand = new RelayCommand(() => _nav.Navigate(ShellViewModel.PageDashboard));
         GoIssuesCommand = new RelayCommand(() => _nav.Navigate(ShellViewModel.PageIssues));
+        GoMachinesCommand = new RelayCommand(() => _nav.NavigateToMachines());
+        GoInvertedCommand = new RelayCommand(() => _nav.NavigateToInverted());
         GoExchangeCommand = new RelayCommand(() => _nav.Navigate(ShellViewModel.PageExchange));
         GoReportCommand = new RelayCommand(() => _nav.Navigate(ShellViewModel.PageReport));
         GoSettingsCommand = new RelayCommand(() => _nav.Navigate(ShellViewModel.PageSettings));
@@ -164,6 +166,8 @@ public sealed class OverviewViewModel : ObservableObject
     public RelayCommand OpenIssueCommand { get; }
     public RelayCommand GoDashboardCommand { get; }
     public RelayCommand GoIssuesCommand { get; }
+    public RelayCommand GoMachinesCommand { get; }
+    public RelayCommand GoInvertedCommand { get; }
     public RelayCommand GoExchangeCommand { get; }
     public RelayCommand GoReportCommand { get; }
     public RelayCommand GoSettingsCommand { get; }

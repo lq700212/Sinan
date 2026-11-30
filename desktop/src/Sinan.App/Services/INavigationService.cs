@@ -30,6 +30,12 @@ public interface INavigationService
     void NavigateToMachines();
 
     /// <summary>
+    /// 打开问题台账并只看"计划倒挂"（总览 KPI / 顶栏倒挂胶囊）：
+    /// 先切页再套筛选，避免页面首次构造时先闪一下全量列表。
+    /// </summary>
+    void NavigateToInverted();
+
+    /// <summary>
     /// 打开"切换总项目"弹窗（总览头卡入口）：列出现有项目 + 新建项目。
     /// 由主壳统一执行，页面只负责给一个可点区域。
     /// </summary>
