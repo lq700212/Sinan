@@ -1,10 +1,8 @@
 using System;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Kaleidoscope.UI.Views;
 using Sinan.App.Mvvm;
@@ -22,8 +20,6 @@ public partial class MainWindow : ChromeBorderlessWindow
 {
     private readonly ShellViewModel _shell;
     private bool _switchingWindow;
-    /// <summary>主题图标过渡进行中：快速连点只认第一下，避免动画互相覆盖。</summary>
-    private bool _themeSwitching;
 
     /// <summary>
     /// 关掉分层窗口：WPF 分层窗（AllowsTransparency=True）会全局禁用 ClearType，
@@ -147,140 +143,6 @@ public partial class MainWindow : ChromeBorderlessWindow
         button.ContextMenu.Placement = PlacementMode.Bottom;
         button.ContextMenu.PlacementRectangle = new Rect(0, button.ActualHeight, 0, 0);
         button.ContextMenu.IsOpen = true;
-    }
-
-    /// <summary>
-    /// 顶栏主题按钮：先播图标过渡，再切主题。
-    /// 不能直接把 Command 绑到按钮上——Command 会在点击瞬间换掉整窗资源字典，
-    /// 图标来不及过渡，看起来就是"月亮突然变太阳"。
-    /// </summary>
-    private void OnThemeToggleClick(object sender, RoutedEventArgs e) =>
-        _ = PlayThemeSwitchAsync();
-
-    /// <summary>
-    /// 深浅主题的图标过渡。两个方向都只走一条**单向链**，每一段的起点形状都等于上一段终点：
-    /// · 浅 → 深：线描月牙 →(注墨) 实心月牙 →(变圆) 满月 →(绽放) 太阳；
-    /// · 深 → 浅：太阳 →(收光) 满月 →(变缺) 实心月牙 →(抽墨) 线描月牙。
-    ///
-    /// 【关键：实心 ↔ 空心必须同源变形】月牙的线描态与实心态由同一个 MoonPhaseGlyph 绘制，
-    /// 两态之间只动画 FillOpacity / StrokeOpacity（互补），几何不动——轮廓永远重合。
-    /// 早期版本用"实心图形淡出 + 线描图形淡入"两套图形交叉，填充与描边的视觉重量差一个
-    /// 数量级，看起来就是"实心突然消失"（2026-11-30 用户两次反馈）。
-    /// </summary>
-    private async Task PlayThemeSwitchAsync()
-    {
-        if (_themeSwitching) return;
-        _themeSwitching = true;
-
-        try
-        {
-            if (!_shell.IsDarkTheme)
-                await PlayMoonToSunAsync();
-            else
-                await PlaySunToMoonAsync();
-        }
-        catch (Exception ex)
-        {
-            // 动效是锦上添花，绝不能因为它把主题切换卡死；记录后由 finally 收尾。
-            AppLog.Warn($"主题切换动效异常：{ex.Message}");
-        }
-        finally
-        {
-            ClearThemeGlyphAnimations();
-            _themeSwitching = false;
-        }
-    }
-
-    /// <summary>
-    /// 浅 → 深：月亮"注墨 → 变圆"，最后绽成太阳。三段共 0.44s。
-    /// </summary>
-    private async Task PlayMoonToSunAsync()
-    {
-        // ① 注墨（0.12s）：同一月牙轮廓，描边淡出、填充淡入。
-        //    形状全程不动，视觉上是"墨水把线描月牙填满"，不会出现两套月牙交叉。
-        await ThemeMoonPhase.PlayInkAsync(0.12, 0, 1);
-
-        // ② 月牙 → 满月（0.16s）：Phase 1→0，月亮慢慢变圆满，没有倒退。
-        await ThemeMoonPhase.PlayPhaseAsync(0.16, 1, 0);
-
-        // ③ 满月 → 太阳（0.16s）：满月缩小淡出，太阳从同样小的尺寸放大淡入。
-        //    两者同中心、同为"圆形主体"，交叉时读作"实心圆碎成光芒"，而不是换了图标。
-        //    主题在这一拍切换：背景变暗与太阳亮起同步。
-        _shell.ToggleThemeCommand.Execute(null);
-        FadeTo(ThemeMoonPhase, 0, 0.16);
-        ScaleTo(ThemeMoonPhaseScale, 0.72, 0.16);
-        FadeTo(ThemeSunGlyph, 1, 0.16);
-        ScaleTo(ThemeSunScale, 0.72, 1, 0.16);
-        await Task.Delay(160);
-    }
-
-    /// <summary>
-    /// 深 → 浅：太阳"收光"成满月，再一路变缺、抽墨成线描月牙。三段共 0.44s，与反方向对称。
-    /// </summary>
-    private async Task PlaySunToMoonAsync()
-    {
-        // ① 太阳 → 满月（0.16s）：太阳缩小淡出，满月从同样小的尺寸放大淡入。
-        //    月相先摆成"实心满月"再淡入，避免先冒出一圈空心线再被填充的闪变。
-        ThemeMoonPhase.Phase = 0;
-        ThemeMoonPhase.FillOpacity = 1;
-        ThemeMoonPhase.StrokeOpacity = 0;
-        _shell.ToggleThemeCommand.Execute(null);
-        FadeTo(ThemeSunGlyph, 0, 0.16);
-        ScaleTo(ThemeSunScale, 0.72, 0.16);
-        FadeTo(ThemeMoonPhase, 1, 0.16);
-        ScaleTo(ThemeMoonPhaseScale, 0.72, 1, 0.16);
-        await Task.Delay(160);
-
-        // ② 满月 → 月牙（0.16s）：Phase 0→1。
-        await ThemeMoonPhase.PlayPhaseAsync(0.16, 0, 1);
-
-        // ③ 抽墨（0.12s）：同一月牙轮廓，填充淡出、描边淡入 → 与静态线描图标严格重合。
-        await ThemeMoonPhase.PlayInkAsync(0.12, 1, 0);
-    }
-
-    /// <summary>
-    /// 透明度缓动过渡（从元素当前 Opacity 到 <paramref name="to"/>）。
-    /// 用 <see cref="FillBehavior.HoldEnd"/> 保持终态，最后由
-    /// <see cref="ClearThemeGlyphAnimations"/> 统一清掉、交还给 XAML 触发器。
-    /// </summary>
-    private static void FadeTo(UIElement target, double to, double seconds)
-    {
-        target.BeginAnimation(OpacityProperty,
-            new DoubleAnimation(target.Opacity, to, TimeSpan.FromSeconds(seconds))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
-                FillBehavior = FillBehavior.HoldEnd
-            });
-    }
-
-    /// <summary>缩放过渡（X/Y 同值）：从 <paramref name="from"/> 到 <paramref name="to"/>。</summary>
-    private static void ScaleTo(ScaleTransform scale, double from, double to, double seconds)
-    {
-        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
-        var duration = TimeSpan.FromSeconds(seconds);
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(from, to, duration) { EasingFunction = ease, FillBehavior = FillBehavior.HoldEnd });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty,
-            new DoubleAnimation(from, to, duration) { EasingFunction = ease, FillBehavior = FillBehavior.HoldEnd });
-    }
-
-    /// <summary>缩放过渡（X/Y 同值）：从当前 ScaleX 到 <paramref name="to"/>。</summary>
-    private static void ScaleTo(ScaleTransform scale, double to, double seconds) =>
-        ScaleTo(scale, scale.ScaleX, to, seconds);
-
-    /// <summary>
-    /// 清掉主题图标上的临时动画，把控制权交还给 XAML 里的 <c>IsDarkTheme</c> 触发器。
-    /// 月相层同时复位成"线描月牙 + 由触发器决定显隐"（正常路径已走到终态；
-    /// 这里兜底异常/快速连点留下的中间态）。
-    /// </summary>
-    private void ClearThemeGlyphAnimations()
-    {
-        ThemeSunGlyph.BeginAnimation(OpacityProperty, null);
-        ThemeSunScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        ThemeSunScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        ThemeMoonPhaseScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        ThemeMoonPhaseScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        ThemeMoonPhase.Reset();
     }
 
     private void OnSignOutRequested(object? sender, EventArgs e)

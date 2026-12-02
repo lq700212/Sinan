@@ -157,7 +157,28 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     public string InvertedBadge => $"{InvertedCount} 条计划倒挂";
     public bool HasInverted => InvertedCount > 0;
 
-    public bool IsDarkTheme => ThemeManager.Current == ThemeKind.Dark;
+    /// <summary>
+    /// 当前是否深色主题。驱动顶栏 <c>KxThemeSwitchButton</c> 的双向绑定。
+    /// <para>
+    /// getter 直接读 ThemeManager，不缓存第二份状态；setter 由控件在动画中途写回，
+    /// 这里只负责真正换主题字典（<see cref="ThemeManager.Changed"/> 会 Raise 一次，
+    /// 绑定读回真值后与控件内部状态一致）。
+    /// </para>
+    /// <para>
+    /// 外部主动改（如快捷键）时控件不会播动画，直接切到目标图标——与"立刻生效"的预期一致。
+    /// </para>
+    /// </summary>
+    public bool IsDarkTheme
+    {
+        get => ThemeManager.Current == ThemeKind.Dark;
+        set
+        {
+            ThemeKind kind = value ? ThemeKind.Dark : ThemeKind.Light;
+            if (ThemeManager.Current == kind) return;
+            ThemeManager.Apply(kind);
+        }
+    }
+
     public string ThemeTip => ThemeManager.Current == ThemeKind.Dark ? "切换到浅色主题" : "切换到深色主题";
 
     public object? CurrentPage

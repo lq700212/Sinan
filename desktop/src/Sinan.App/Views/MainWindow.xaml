@@ -172,119 +172,47 @@
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
                         <!-- ==================== 顶栏工具组：配对 / 刷新 / 主题 ====================
-                             外观与动效已沉淀到 Kaleidoscope.UI：
-                             · KxToolGroup  = 带边框的玻璃胶囊（背景/边框由本页主题给）；
-                             · KxIconButton = 26px 圆钮（悬停柔光/描边/放大、按压回弹、点击涟漪）
-                               + 语义动效（Wobble 摇摆 / Spin 旋转并扫光弧 / Flip 反向旋转）。
-                             三个按钮只声明图标与动效，不再各写一份 ControlTemplate。 -->
+                             三个按钮都是 Kaleidoscope.UI 下沉的开箱即用子类（V2.6.1）：
+                             · KxPairPhoneButton   手机图标 + 摇摆（"唤醒"语义）
+                             · KxRefreshButton     箭头 + 干净转一圈（不叠光弧）
+                             · KxThemeSwitchButton 月亮↔太阳形变，IsDarkTheme 双向绑定
+                             尺寸 / 图标 / 动效时序 / ToolTip / 无障碍名全在控件内，
+                             这里只覆盖配色（本项目用自己的键板，未合并库的 Brush.Shell.*）。 -->
                         <ui:KxToolGroup Margin="4,0,0,0" Padding="2" Spacing="1"
                                         Background="{DynamicResource Brush.PanelSoft}"
                                         BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                         VerticalAlignment="Center">
-                            <!-- 手机扫码配对：手机图标左右摇摆，像被"唤醒" -->
-                            <ui:KxIconButton x:Name="PairPhoneButton"
-                                             Width="26" Height="26"
-                                             Foreground="{DynamicResource Brush.Muted}"
-                                             HoverForeground="{DynamicResource Brush.Primary}"
-                                             GlowBrush="{DynamicResource Brush.PrimaryDim}"
-                                             RingBrush="{DynamicResource Brush.PrimaryLine}"
-                                             RippleBrush="{DynamicResource Brush.Primary}"
-                                             Icon="M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M10.5,18.5 H13.5"
-                                             ClickMotion="Wobble"
-                                             ToolTip="手机扫码配对"
-                                             AutomationProperties.Name="手机扫码配对"
-                                             AutomationProperties.AutomationId="PairPhoneButton"
-                                             Command="{Binding ShowPairQrCommand}"
-                                             shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                            <ui:KxPairPhoneButton x:Name="PairPhoneButton"
+                                                  Foreground="{DynamicResource Brush.Muted}"
+                                                  HoverForeground="{DynamicResource Brush.Primary}"
+                                                  GlowBrush="{DynamicResource Brush.PrimaryDim}"
+                                                  RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                                  RippleBrush="{DynamicResource Brush.Primary}"
+                                                  AutomationProperties.AutomationId="PairPhoneButton"
+                                                  Command="{Binding ShowPairQrCommand}"
+                                                  shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                            <!-- 刷新当前页：图标顺时针干净地转一圈（不叠光弧——2026-11-30 实机反馈
-                                 "光弧乱飞像图标变形"，圆钮内只保留图标本身旋转最清楚） -->
-                            <ui:KxIconButton Width="26" Height="26"
-                                             Foreground="{DynamicResource Brush.Muted}"
-                                             HoverForeground="{DynamicResource Brush.Primary}"
-                                             GlowBrush="{DynamicResource Brush.PrimaryDim}"
-                                             RingBrush="{DynamicResource Brush.PrimaryLine}"
-                                             RippleBrush="{DynamicResource Brush.Primary}"
-                                             Icon="M23,4 L23,10 L17,10 M20.49,15 A9,9 0 1 1 18.36,5.64 L23,10"
-                                             ClickMotion="Spin"
-                                             ToolTip="刷新当前页"
-                                             AutomationProperties.Name="刷新当前页"
-                                             AutomationProperties.AutomationId="RefreshButton"
-                                             Command="{Binding RefreshCommand}"
-                                             shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                            <ui:KxRefreshButton Foreground="{DynamicResource Brush.Muted}"
+                                                HoverForeground="{DynamicResource Brush.Primary}"
+                                                GlowBrush="{DynamicResource Brush.PrimaryDim}"
+                                                RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                                RippleBrush="{DynamicResource Brush.Primary}"
+                                                AutomationProperties.AutomationId="RefreshButton"
+                                                Command="{Binding RefreshCommand}"
+                                                shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                            <!-- 主题切换：同一个 14px 槽位里做"月亮 ↔ 太阳"的交叉过渡，不再让月亮整圈旋转。
-                                 浅色 → 深色：线描月牙填充成实心月牙 → 逐渐变圆 → 满月 → 绽成太阳；
-                                 深色 → 浅色：太阳收光成满月 → 逐渐变缺 → 实心月牙 → 交还线描月牙。
-                                 两个方向都只走一条单向链，每一段的起点形状等于上一段终点，中途没有折返。 -->
-                            <ui:KxIconButton x:Name="ThemeToggleButton"
-                                             Width="26" Height="26"
-                                             Foreground="{DynamicResource Brush.Muted}"
-                                             HoverForeground="{DynamicResource Brush.Primary}"
-                                             GlowBrush="{DynamicResource Brush.PrimaryDim}"
-                                             RingBrush="{DynamicResource Brush.PrimaryLine}"
-                                             RippleBrush="{DynamicResource Brush.Primary}"
-                                             ClickMotion="None"
-                                             Click="OnThemeToggleClick"
-                                             ToolTip="{Binding ThemeTip}"
-                                             AutomationProperties.Name="切换主题"
-                                             AutomationProperties.AutomationId="ThemeToggleButton"
-                                             shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                                <Grid x:Name="ThemeGlyphHost" Width="14" Height="14"
-                                      RenderTransformOrigin="0.5,0.5">
-                                    <!-- 暗色主题显示太阳（点它回浅色）。
-                                         这里用 Opacity 而不是 Visibility 控制显隐：交叉过渡时两个图标要同时在场，
-                                         代码动画结束后清掉动画，Opacity 自动回到下面的触发器值。 -->
-                                    <Viewbox x:Name="ThemeSunGlyph" RenderTransformOrigin="0.5,0.5">
-                                        <Viewbox.Style>
-                                            <Style TargetType="Viewbox">
-                                                <Setter Property="Opacity" Value="0"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
-                                                        <Setter Property="Opacity" Value="1"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Viewbox.Style>
-                                        <Viewbox.RenderTransform>
-                                            <ScaleTransform x:Name="ThemeSunScale" ScaleX="1" ScaleY="1"/>
-                                        </Viewbox.RenderTransform>
-                                        <Canvas Width="24" Height="24">
-                                            <Path Data="M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 Z M12,1 V3 M12,21 V23 M1,12 H3 M21,12 H23 M4.22,4.22 L5.64,5.64 M18.36,18.36 L19.78,19.78 M19.78,4.22 L18.36,5.64 M5.64,18.36 L4.22,19.78"
-                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                  StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                  StrokeLineJoin="Round"/>
-                                        </Canvas>
-                                    </Viewbox>
-
-                                    <!-- 浅色主题显示月亮（点它进暗色）。
-                                         月亮本身由 MoonPhaseGlyph 绘制（同一几何同时负责静态线描与动画月相）：
-                                         静态时 Phase=1、纯描边，与设计稿线描图标逐点重合；
-                                         动画时同一轮廓做"注墨 / 变圆"，不会出现两套月牙交叉。 -->
-                                    <controls:MoonPhaseGlyph x:Name="ThemeMoonPhase"
-                                                             Width="14" Height="14"
-                                                             Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                             Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                             StrokeThickness="2.2"
-                                                             Phase="1" FillOpacity="0" StrokeOpacity="1"
-                                                             IsHitTestVisible="False"
-                                                             RenderTransformOrigin="0.5,0.5">
-                                        <controls:MoonPhaseGlyph.Style>
-                                            <Style TargetType="controls:MoonPhaseGlyph">
-                                                <Setter Property="Opacity" Value="1"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
-                                                        <Setter Property="Opacity" Value="0"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </controls:MoonPhaseGlyph.Style>
-                                        <controls:MoonPhaseGlyph.RenderTransform>
-                                            <ScaleTransform x:Name="ThemeMoonPhaseScale" ScaleX="1" ScaleY="1"/>
-                                        </controls:MoonPhaseGlyph.RenderTransform>
-                                    </controls:MoonPhaseGlyph>
-                                </Grid>
-                            </ui:KxIconButton>
+                            <!-- 【不要给这个按钮绑 Click/Command】控件会在动画的对应拍子自己翻转
+                                 IsDarkTheme（浅→深在第三段开头、深→浅在第一段开头），
+                                 宿主再切一次会互相覆盖，表现为"闪一下又变回去"。 -->
+                            <ui:KxThemeSwitchButton IsDarkTheme="{Binding IsDarkTheme, Mode=TwoWay}"
+                                                    Foreground="{DynamicResource Brush.Muted}"
+                                                    HoverForeground="{DynamicResource Brush.Primary}"
+                                                    GlowBrush="{DynamicResource Brush.PrimaryDim}"
+                                                    RingBrush="{DynamicResource Brush.PrimaryLine}"
+                                                    RippleBrush="{DynamicResource Brush.Primary}"
+                                                    ToolTip="{Binding ThemeTip}"
+                                                    AutomationProperties.AutomationId="ThemeToggleButton"
+                                                    shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
                         </ui:KxToolGroup>
 
                         <!-- 用户胶囊：点击弹出账号菜单（修改密码 / 退出登录），替代原独立"退出"按钮。

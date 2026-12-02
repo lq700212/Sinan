@@ -9,7 +9,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203.14-02569B?logo=flutter&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![Excel](https://img.shields.io/badge/Excel-.xls%20%2B%20.xlsx-217346?logo=microsoftexcel&logoColor=white)
-![Version](https://img.shields.io/badge/version-v0.1.6-D97706)
+![Version](https://img.shields.io/badge/version-v0.1.7-D97706)
 
 </div>
 
@@ -279,10 +279,10 @@ python tools/build_release.py --desktop-only   # 只打桌面安装包 + 绿色�
 python tools/build_release.py                  # 双端一起出包（先同步版本、跑两端测试）
 ```
 
-主交付是 `dist/司南_0.1.6_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
+主交付是 `dist/司南_0.1.7_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
 可自选安装目录（默认 `Program Files\司南`）、默认勾选创建桌面快捷方式与开始菜单项，
 装完可直接勾选运行司南；卸载会保留 `%LOCALAPPDATA%\Sinan` 下的现场数据。
-同时产出 `dist/司南_0.1.6_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
+同时产出 `dist/司南_0.1.7_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
 约 80.7MB），现场排障或临时机器更方便。脚本同时刷新 `dist/SHA256SUMS.txt`。
 直接拷贝 `bin\Debug` 目录是不行的：目标机器没装 .NET Desktop Runtime 时会弹
 "You must install or update .NET to run this application"。

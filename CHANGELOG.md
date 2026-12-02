@@ -1,3 +1,33 @@
+## v0.1.7（2026-12-02）顶栏三钮改用库内开箱控件，主题动画收进 Kaleidoscope（桌面 v0.1.7 / 手机 v0.1.1）
+### 桌面端
+- **顶栏「手机配对 / 刷新 / 主题」改用 Kaleidoscope.UI V2.6.1 下沉控件**（本轮回写库）：
+  - `KxPairPhoneButton`（手机轮廓 + 摇摆）、`KxRefreshButton`（箭头顺时针转一圈、刻意不扫光弧）、
+    `KxThemeSwitchButton`（月亮↔太阳单向链形变，0.44s）；
+  - `MainWindow.xaml` 只留配色与 `Command` / `IsDarkTheme` 绑定；按钮尺寸、图标几何、动效时序、
+    ToolTip、无障碍名全部由控件提供；
+  - 删除 `MainWindow.xaml.cs` 约 140 行宿主动画编排（`OnThemeToggleClick` / `PlayThemeSwitchAsync` /
+    `PlayMoonToSunAsync` / `PlaySunToMoonAsync` / `FadeTo` / `ScaleTo` / `ClearThemeGlyphAnimations`
+    与 `_themeSwitching`）；主题按钮不再绑 `Click`——控件在动画对应拍子自行翻转 `IsDarkTheme`，
+    宿主再切一次会互相覆盖，表现为"闪一下又变回去"；
+  - 删除宿主 `Controls/MoonPhaseGlyph.cs`（月相几何已下沉到库，避免两份实现）。
+- **`ShellViewModel.IsDarkTheme` 由只读改为可写**：getter 直读 `ThemeManager`（不缓存第二份状态），
+  setter 只在值实际变化时换主题字典；`ThemeManager.Changed` 订阅继续刷新 `IsDarkTheme`/`ThemeTip`，
+  快捷键与设置页仍走原 `ToggleThemeCommand`。
+- **Kaleidoscope 子模块跟随 `origin/main`（`aeb670f → 6d8a58c`，UI 库 V2.6.1）**：
+  本批语义按钮由库仓库先落（含库内 V2.6.0 授权工具改动）；司南只引用 `Kaleidoscope.UI`，
+  不涉及授权/通讯代码。
+- 桌面版本号 `0.1.6 → 0.1.7`（根 `version.props`，手机端保持 `0.1.1+18`）。
+
+### 验证
+- `dotnet build desktop/Sinan.sln -c Debug` 0 错误（30 条警告全部是 NuGet 审计对既有
+  `SixLabors.ImageSharp 2.1.10` 的漏洞提示，非编译警告、与本次无关）；
+- `Kaleidoscope.UI` 单独 `dotnet build` 0 警告 0 错误；
+- `dotnet test` **256 通过**；
+- `tools/ui_smoke --launch --restart`：6 页明/暗 + 详情/分项目 + 6 弹窗截图全部生成；
+  `ThemeToggleButton` 经 UIA 点击两次（进暗色轮、再切回），主题正常切换、顶栏三钮图标正确；
+  圆角自检 `warn=0` 全通过；
+- `python tools/desensitize_scan.py` PASS。
+
 ## v0.1.6（2026-11-30）登录页水面重做：波光粼粼 + 点击落水水花（桌面 v0.1.6 / 手机 v0.1.1）
 ### 桌面端
 - **登录页品牌区水面重做**（`KxWaterRippleLayer`，Kaleidoscope.UI 回写 V2.5.3）：
