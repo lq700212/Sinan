@@ -1,3 +1,25 @@
+## v0.1.8（2026-12-04）Kaleidoscope 子模块升级，WPF 控件按平台分目录（桌面 v0.1.8 / 手机 v0.1.1）
+### 桌面端
+- **Kaleidoscope 子模块跟随 `origin/main`（`6d8a58c → 359a43b`）**：库从 V1.6.0 起按平台重构，
+  WPF 控件库整体移入 `Kaleidoscope.UI/WPF/`，新增 `Kaleidoscope.UI/WinForms/`
+  （司南不引用 WinForms，不参与构建）。
+- **同步所有引用路径**：`desktop/Sinan.sln`、`Sinan.App.csproj` 的 ProjectReference 指向
+  `Kaleidoscope.UI/WPF/Kaleidoscope.UI.csproj`；`desktop/AGENTS.md` 控件导航表与
+  `Sinan.Controls.xaml` 的复用索引注释同步到 `WPF/README.md` / `WPF/Views/`。
+- 命名空间 `Kaleidoscope.UI.Views` / `Kaleidoscope.UI.Converters` 与程序集名不变，
+  页面 XAML / C# 引用零改动。
+- **库内顺带更新**：`KxIconButton` 新增 `Nod`（垂直轻点头，V2.6.4）、弹窗标题栏图标与标题补
+  10px 间距（V2.6.2）、主题切换按钮换肤提前到点击第一拍（V2.6.3）——司南现有调用不需要改。
+- 桌面版本号 `0.1.7 → 0.1.8`（根 `version.props`，手机端保持 `0.1.1+18`）。
+
+### 验证
+- `dotnet build desktop/Sinan.sln -c Debug` 0 错误（仅剩既有 `SixLabors.ImageSharp 2.1.10`
+  NuGet 审计提示，与本次无关）；
+- `dotnet test` **256 通过**；
+- 全仓检索确认无旧路径 `Kaleidoscope.UI/Views`、`Kaleidoscope.UI/README.md` 残留；
+- `kx_ui_audit.py` 复用审计：修掉注释里 `CornerRadius="99"` 的误报，仅剩
+  `InverseBoolToVisibilityConverter`（反向显隐，库内无等价物、WPF 不支持转换器串联，保留）。
+
 ## v0.1.7（2026-12-02）顶栏三钮改用库内开箱控件，主题动画收进 Kaleidoscope（桌面 v0.1.7 / 手机 v0.1.1）
 ### 桌面端
 - **顶栏「手机配对 / 刷新 / 主题」改用 Kaleidoscope.UI V2.6.1 下沉控件**（本轮回写库）：

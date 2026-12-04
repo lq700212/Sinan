@@ -27,7 +27,9 @@ desktop/
 │  └─ Sinan.App/             ← WPF：App/Views/ViewModels/Services/Controls/Themes/Assets
 ├─ ThirdParty/               ← Windows 专用第三方依赖（git submodule）
 │  ├─ Directory.Build.props  ← 令 Kaleidoscope.UI 在司南只产 net10.0-windows
-│  └─ Kaleidoscope/          ← 公司级 WPF 复用库；Sinan.App 只引 Kaleidoscope.UI
+│  └─ Kaleidoscope/          ← 公司级复用库（V1.6.0 起按平台分目录）
+│     ├─ Kaleidoscope.UI/WPF/      ← WPF 控件库；Sinan.App 只引这个工程
+│     └─ Kaleidoscope.UI/WinForms/ ← WinForms 控件库；司南不参与构建
 └─ tests/Sinan.Tests/        ← xUnit：往返、统计口径、同步冲突
 ```
 
@@ -59,14 +61,14 @@ desktop/
 ## 3. WPF 控件复用（Kaleidoscope）
 
 - **先查再写**：新建控件/样式/转换器前，先查
-  `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/README.md` 的「控件复用索引」；
+  `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/README.md` 的「控件复用索引」；
   库内有对应物直接用，有近似物 `BasedOn` 再造。确无对应物才自绘，且必须走本主题 Token、
   不写死色值。
 - **沉淀回写**：司南沉淀出的通用控件**回写到 Kaleidoscope 子模块**（在其独立仓库提交），
   司南仓库只升级子模块指针。
-- **库内交互控件族（V2.5.0，本轮回写）**：
+- **库内交互控件族（V2.5.0 起）**：
   - 顶栏/工具栏圆形图标按钮用 `ui:KxIconButton`（`Icon` 给 Geometry，`ClickMotion` 选
-    None/Spin/Wobble/Flip，`ShowMotionArc` 开光弧），颜色走 `Foreground` 或显式
+    None/Spin/Wobble/Flip/Nod（Nod=V2.6.4 起垂直轻点头），`ShowMotionArc` 开光弧），颜色走 `Foreground` 或显式
     `GlowBrush`/`RingBrush`/`RippleBrush`/`ArcBrush`，**不要再手写 `Btn.IconFx` 模板**；
   - 一组图标按钮装进 `ui:KxToolGroup`（`KxCapsuleBorder` 外壳 + `Spacing`），
     Background/BorderBrush 由页面给主题键；UIA 已暴露为 Group，语义点击可落到按钮；
@@ -290,6 +292,10 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 # 端到端写入验证（新建→详情→删除，独立临时库）
 dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restart `
   --no-pages --write-test --data-dir "$env:TEMP\sinan-e2e"
+
+# Kaleidoscope 控件复用审计（新建/改控件样式后跑；KX003 为司南反向显隐转换器，
+# 库内只有正向 TrueToVisibility，WPF 不支持转换器串联，已人工确认保留）
+python desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/tools/kx_ui_audit.py desktop/src/Sinan.App
 ```
 
 - 成功标准：`Sinan.App.exe` 生成、0 error、主窗能显示、数据库自动建表并种内置账号（演示数据由设置页手动注入）。
@@ -337,13 +343,13 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 | `desktop/src/Sinan.App/Views/ImportConfirmDialog.xaml` | 确认导入 / 冲突逐条处置（设计稿 dlg-import-conflict） |
 | `desktop/src/Sinan.App/Views/ExportConfirmDialog.xaml` | 开始导出（设计稿 dlg-export） |
 | `desktop/src/Sinan.App/Views/ExchangePage.xaml` | 数据交换：导入四步向导 + 导出三选一 |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxCapsuleBorder.cs` | 胶囊圆角控件（一行标签，自动半高） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxRadiusAudit.cs` | 圆角体检器（椭圆化圆角运行时报告） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0；V2.5.1 命中滞回） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/Views/KxWaterRippleLayer.cs` | 背景水面装饰层（透视波脊 + 波光反光条 + 点击落水浪花，两色注入，V2.5.3） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxCapsuleBorder.cs` | 胶囊圆角控件（一行标签，自动半高） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxRadiusAudit.cs` | 圆角体检器（椭圆化圆角运行时报告） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0；V2.5.1 命中滞回） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxWaterRippleLayer.cs` | 背景水面装饰层（透视波脊 + 波光反光条 + 点击落水浪花，两色注入，V2.5.3） |
 | `desktop/src/Sinan.App/Services/SyncServer.cs` | 局域网同步服务（配对/增量/附件） |
 | `desktop/src/Sinan.App/Services/PairingSession.cs` | 配对二维码唯一会话（设置页与顶栏弹窗共用同一未使用码） |
 | `desktop/src/Sinan.App/Views/PairQrDialog.xaml` | 顶栏手机图标弹出的配对二维码（白底，含 6 位码与倒计时） |

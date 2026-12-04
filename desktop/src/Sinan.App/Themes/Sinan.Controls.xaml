@@ -11,7 +11,7 @@
   圆角口径（2026-11-24 参照 AIris 圆角整改沉淀，详见 desktop/AGENTS.md 第 4.1 节）：
   - 设计稿只有三档 —— 卡片 20（radius）/ 内卡 16（card-r-sm = 20-4）/ 胶囊（btnradius:99）；
   - 胶囊**必须**用库内 KxCapsuleBorder（Kaleidoscope.UI.Views，一行标签即可），
-    **禁止写 CornerRadius="99"**：WPF 的 Border 把横向/纵向半径分别钳到 宽/2、高/2，
+    **禁止写 CornerRadius=99 这类超大圆角字面量**：WPF 的 Border 把横向/纵向半径分别钳到 宽/2、高/2，
     99 在 124×30 按钮上画出来是椭圆，端头收弧过急，观感就是"尖锐/橄榄球"；
     CSS 的 99px 则是统一缩到 min(w,h)/2 的正圆。KxCapsuleBorder 内部把 CornerRadius
     绑到 ActualHeight/2，按钮 26/30/32、输入框 30/32/36 任意高度都自动正确。
@@ -20,7 +20,7 @@
   - 确实无法替换标签的场合（第三方控件模板内部）才退回库内 CapsuleRadiusConverter，
     换算口径与 KxCapsuleBorder 完全一致（半高/半宽）。
 
-  复用索引见 desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/README.md；
+  复用索引见 desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/README.md；
   本项目自绘件登记在 desktop/AGENTS.md 第 3 节（控件复用）。
   ============================================================================
 -->

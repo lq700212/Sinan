@@ -22,7 +22,7 @@
     <ProjectReference Include="..\Sinan.Core\Sinan.Core.csproj" />
     <ProjectReference Include="..\Sinan.Data\Sinan.Data.csproj" />
     <!-- 公司级 WPF 复用库（git submodule）；只引 UI 工程，主库 Kaleidoscope 是 net472 通讯库，司南不引。 -->
-    <ProjectReference Include="..\..\ThirdParty\Kaleidoscope\Kaleidoscope.UI\Kaleidoscope.UI.csproj" />
+    <ProjectReference Include="..\..\ThirdParty\Kaleidoscope\Kaleidoscope.UI\WPF\Kaleidoscope.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -15,7 +15,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ThirdParty", "ThirdParty", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Kaleidoscope", "Kaleidoscope", "{4D433C0E-F075-29E1-F4A5-88394EF43B75}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kaleidoscope.UI", "ThirdParty\Kaleidoscope\Kaleidoscope.UI\Kaleidoscope.UI.csproj", "{57CB2A1B-BA41-4E66-A5B8-85CEB2A4DEAE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kaleidoscope.UI", "ThirdParty\Kaleidoscope\Kaleidoscope.UI\WPF\Kaleidoscope.UI.csproj", "{57CB2A1B-BA41-4E66-A5B8-85CEB2A4DEAE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
