@@ -1,3 +1,72 @@
+## v0.1.9（2026-12-08）底部导航改液态玻璃：玻璃底 + 弹簧滑动选中胶囊（桌面 v0.1.9 / 手机 v0.1.1）
+
+### 桌面端
+
+- **底部导航换成 Apple Liquid Glass 观感**（Kaleidoscope.UI 回写 **V2.7.0** 新控件
+  `KxLiquidGlassBar`）：原来 `KxCapsuleBorder` + 一排 `KxNavButton` 的选中底色是按钮自己的
+  背景，切页时"整块瞬间跳过去"；现改为**一块固定玻璃底 + 一颗弹簧驱动的选中胶囊**，
+  胶囊在 6 个 tab 间滑动，切换不同宽度 tab（如问题台账带角标）时会被"拖长"再回弹，
+  按住选中项放大 1.06 倍抬升、松手回弹。弹簧参数与 glisse `spring.ts` 的解析解同构
+  （位置 `1024/58.9`，宽度 `760/52`）。
+- **`MainWindow.xaml` 接入**：`ItemsPanelTemplate` 换 `ui:KxLiquidGlassBar`
+  （`GlassFill`/`GlassStroke`/`ActiveFill`/`ActiveRim` 全部由主题键注入），
+  `KxNavButton` 加 `ui:KxLiquidGlassBar.IsActive="{Binding IsActive}"` 且
+  `ActiveBackground="Transparent"`——玻璃底与胶囊由容器画，按钮只负责 hover/文字状态。
+- **两个关键坑已固化到控件注释与库 CHANGELOG**：
+  1. 作为 `ItemsControl.ItemsPanel` 的 `Panel` **不能自带额外视觉子层**
+     （最初胶囊是独立 `DrawingVisual`，触发 `ItemsPresenter` 的
+     `SR.ItemsPanelNotSingleNode`「ItemsPanelTemplate 的 VisualTree 必须是单个元素」；
+     胶囊最终画在 `OnRender` 里，绘制内容不参与 `VisualChildrenCount`）；
+  2. `CompositionTarget.Rendering` **不是无条件 60Hz 时钟**，由渲染脏区驱动；
+     订阅后必须自己 `InvalidateVisual()` 制造首帧，且目标已重合时不要订阅——
+     否则 `_ticking` 卡 true、下一次切页不重绘，胶囊会卡在旧位置。
+
+### 性能验收（本次重点）
+
+| 指标（1440×900，16 逻辑核） | 修复前（空转订阅） | 修复后（静止） |
+| --- | --- | --- |
+| 进程 CPU（`dotnet-counters`，全机） | 1.2% | **0 ~ 0.2%** |
+| 分配率 | ~2.9 MB/s | **24 ~ 65 KB/s** |
+| Gen 0 GC | 1 次/秒 | **0 次/秒** |
+
+- 独立验证工程反射读控件私有状态：首帧 `_ticking=false`；切换后 50ms `_ticking=true`
+  且胶囊在两项之间；1.25s 后 `_ticking=false`、`pillX==target`；再静置 800ms 仍 false。
+  全 PASS。
+- 全程零 `Effect`（不挂 `DropShadowEffect`/`BlurEffect`），文字保持 ClearType；
+  玻璃底缓存为冻结 `DrawingGroup`，动画期间零重建、零刷子分配，只重绘 2~3 个圆角矩形。
+
+### 库侧（Kaleidoscope 子模块）
+
+- 新增 `Kaleidoscope.UI/WPF/Views/KxLiquidGlassBar.cs`；
+- `Kaleidoscope.UI/WPF/README.md`：内容清单与「按场景查」索引各登记一条（含两条坑的提醒）；
+- `Kaleidoscope/CHANGELOG.md`：新增 V2.7.0 小节（原理/用法/两条坑/性能实测）；
+- `Kaleidoscope.UI/WPF/Kaleidoscope.UI.csproj`：`Version` `2.5.3 → 2.7.0`（对齐 CHANGELOG
+  已到 V2.6.4 的版本线）；
+- 库侧独立构建（默认 `net472;net8.0-windows` 双目标）：**0 警告 0 错误**（提交时基于 `359a43b`）。
+- 子模块指针跟随 `origin/main` 到 `d2f1789`（`359a43b → d2f1789`）：除本次 V2.7.0 外，
+  同时带入库端 V1.6.2 ~ V1.8.5 / V2.6.5（`KxTitleBar` 通用标题栏、`KxScreenFit` 弹窗屏幕适配、
+  `KxFrost` 毛玻璃沉库等；WPF 引用路径不变，司南当前未调用这些新能力，升级无行为影响）。
+- 文档：`desktop/AGENTS.md` 的控件族与文件导航同步登记 `KxLiquidGlassBar`（含两条红线）。
+
+### 顺手修复既有圆角自检 WARN
+
+- 数据交换页三处卡片底部工具条 `CornerRadius="0,0,19,19"`，卡片被压到 35.2px 高时
+  圆角 19 超过短边一半（17.6），WPF 会把底角钳成椭圆（`KxRadiusAudit` 报 WARN）；
+  改为 `0,0,18,18`（与 `Fn.ShellRadius` 一致，视觉仅差 1px）。修复后新一轮扫描
+  WARN 归零（`ui_smoke` 的 `warn=` 是整份日志累计口径，日志里残留的 2 行是修复前记录）。
+
+### 验证
+
+- `dotnet build desktop/Sinan.sln -c Debug`：**0 错误**；警告为既有
+  `SixLabors.ImageSharp 2.1.10` NuGet 审计提示 + 8 个库内 `KxScreenFit.cs` 的 nullable
+  警告（库端 V2.6.5 代码，随子模块指针带入，非本次改动），与功能无关；
+- `dotnet test`：**256 通过**；
+- 实机登录后连续切换 5 个 tab（项目总览 → 工作台 → 问题台账 → 数据交换 → 统计报表）：
+  每次胶囊都正确滑动、宽度随角标自适应；
+- 明/暗双主题 + 1440×900 / 1280×800 四档截图目检：玻璃底、1px 亮边、顶部柔光、
+  胶囊圆角均正常，无破边；
+- 空闲 5 秒进程 CPU `0.0 ms`（`dotnet-counters` 同步复核 0 ~ 0.2% 全机）。
+
 ## v0.1.8（2026-12-04）Kaleidoscope 子模块升级，WPF 控件按平台分目录（桌面 v0.1.8 / 手机 v0.1.1）
 ### 桌面端
 - **Kaleidoscope 子模块跟随 `origin/main`（`6d8a58c → 359a43b`）**：库从 V1.6.0 起按平台重构，

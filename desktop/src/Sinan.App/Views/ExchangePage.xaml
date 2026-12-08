@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Sinan.App.Views.ExchangePage"
+<UserControl x:Class="Sinan.App.Views.ExchangePage"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         FontFamily="{DynamicResource Font.Ui}"
@@ -567,7 +567,7 @@
 
                             <Border Grid.Row="2" Background="{DynamicResource Brush.CardWell}"
                                     BorderBrush="{DynamicResource Brush.SepLine}" BorderThickness="0,1,0,0"
-                                    CornerRadius="0,0,19,19" Padding="14,8" MinHeight="38">
+                                    CornerRadius="0,0,18,18" Padding="14,8" MinHeight="38">
                                 <TextBlock Text="自动映射按表头文字 + 相邻列组合判断；识别不出的列留空，不猜。"
                                            Style="{StaticResource T.Tiny}" FontSize="10"/>
                             </Border>
@@ -806,7 +806,7 @@
                         <!-- 卡底：写入策略 + 主操作 -->
                         <Border Grid.Row="2" Background="{DynamicResource Brush.CardWell}"
                                 BorderBrush="{DynamicResource Brush.SepLine}" BorderThickness="0,1,0,0"
-                                CornerRadius="0,0,19,19" Padding="14,8" MinHeight="38">
+                                CornerRadius="0,0,18,18" Padding="14,8" MinHeight="38">
                             <Grid>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="写入策略" Style="{StaticResource T.Tiny}" FontSize="10.5"
@@ -1435,7 +1435,7 @@
 
                     <Border Grid.Row="2" Background="{DynamicResource Brush.CardWell}"
                             BorderBrush="{DynamicResource Brush.SepLine}" BorderThickness="0,1,0,0"
-                            CornerRadius="0,0,19,19" Padding="14,8" MinHeight="38">
+                            CornerRadius="0,0,18,18" Padding="14,8" MinHeight="38">
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding ExportEstimateText}" Style="{StaticResource T.Tiny}"

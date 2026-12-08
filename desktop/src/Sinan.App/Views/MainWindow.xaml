@@ -308,47 +308,56 @@
                     <!-- 页面内容：padding 20 / gap 18 由各页自己排，壳层不再额外加边 -->
                     <ContentControl Grid.Row="0" Content="{Binding CurrentPage}"/>
 
-                    <!-- 底部悬浮玻璃 Dock（设计稿 .page .app-nav，圆角走 KxCapsuleBorder 半高） -->
-                    <ui:KxCapsuleBorder Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                            Margin="0,2,0,9" Padding="9,7"
-                            Background="{DynamicResource Brush.GlassBgStrong}"
-                            BorderBrush="{DynamicResource Brush.GlassLine}" BorderThickness="1">
-                        <ItemsControl ItemsSource="{Binding NavItems}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <!-- 导航胶囊已沉淀到 Kaleidoscope.UI（KxNavButton）：
-                                         选中态用 IsActive 依赖属性，不再靠 Tag="True" 约定。 -->
-                                    <ui:KxNavButton Style="{StaticResource Nav.Item}"
-                                            Margin="2,0"
-                                            AutomationProperties.Name="{Binding Label}"
-                                            AutomationProperties.AutomationId="{Binding Key}"
-                                            IsActive="{Binding IsActive}"
-                                            Command="{Binding DataContext.NavigateCommand,
-                                                      RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding Key}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Icon}" FontSize="13"
-                                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
-                                            <ui:KxCapsuleBorder Margin="6,0,0,0" Padding="5,0" MinHeight="16"
-                                                    Background="{DynamicResource Brush.CardWell}"
-                                                    Visibility="{Binding HasBadge, Converter={StaticResource TrueToVisibility}}">
-                                                <TextBlock Text="{Binding BadgeText}"
-                                                           FontFamily="{DynamicResource Font.Mono}"
-                                                           FontSize="9.5" VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource Brush.Muted}"/>
-                                            </ui:KxCapsuleBorder>
-                                        </StackPanel>
-                                    </ui:KxNavButton>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ui:KxCapsuleBorder>
+                    <!-- 底部悬浮玻璃 Dock（设计稿 .page .app-nav）
+                         2026-12-08：整条玻璃 + 滑动胶囊收敛到库内 KxLiquidGlassBar。
+                         玻璃底/1px 亮边/顶缘高光由控件自绘并缓存；选中胶囊由弹簧驱动，
+                         切页时在 tab 间液滴式滑动，按在选中项上会放大抬升、松开回弹。
+                         选中项的 ActiveBackground 必须透明——胶囊由外层画，
+                         按钮自己的选中底色留着会盖住滑动动效。 -->
+                    <ItemsControl Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                            Margin="0,2,0,9"
+                            ItemsSource="{Binding NavItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ui:KxLiquidGlassBar ContentInset="9,7" ItemSpacing="4"
+                                        GlassFill="{DynamicResource Brush.GlassBgStrong}"
+                                        GlassStroke="{DynamicResource Brush.GlassLine}"
+                                        ActiveFill="{DynamicResource Brush.NavActive}"
+                                        ActiveRim="{DynamicResource Brush.GlassHi}"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- 导航胶囊已沉淀到 Kaleidoscope.UI（KxNavButton）：
+                                     选中态用 IsActive 依赖属性，不再靠 Tag="True" 约定。
+                                     附加属性 KxLiquidGlassBar.IsActive 让外层把滑动胶囊
+                                     定位到当前项（与按钮的 IsActive 绑同一份数据）。 -->
+                                <ui:KxNavButton Style="{StaticResource Nav.Item}"
+                                        AutomationProperties.Name="{Binding Label}"
+                                        AutomationProperties.AutomationId="{Binding Key}"
+                                        IsActive="{Binding IsActive}"
+                                        ui:KxLiquidGlassBar.IsActive="{Binding IsActive}"
+                                        ActiveBackground="Transparent"
+                                        Command="{Binding DataContext.NavigateCommand,
+                                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding Key}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Icon}" FontSize="13"
+                                                   VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                        <ui:KxCapsuleBorder Margin="6,0,0,0" Padding="5,0" MinHeight="16"
+                                                Background="{DynamicResource Brush.CardWell}"
+                                                Visibility="{Binding HasBadge, Converter={StaticResource TrueToVisibility}}">
+                                            <TextBlock Text="{Binding BadgeText}"
+                                                       FontFamily="{DynamicResource Font.Mono}"
+                                                       FontSize="9.5" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Brush.Muted}"/>
+                                        </ui:KxCapsuleBorder>
+                                    </StackPanel>
+                                </ui:KxNavButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </Grid>
             </Grid>
 

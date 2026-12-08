@@ -74,6 +74,12 @@ desktop/
     Background/BorderBrush 由页面给主题键；UIA 已暴露为 Group，语义点击可落到按钮；
   - 底部/侧栏导航胶囊用 `ui:KxNavButton`，选中态绑 `IsActive`（**不再用 `Tag="True"`**），
     四个颜色口 `HoverBackground`/`HoverForeground`/`ActiveBackground`/`ActiveForeground`；
+  - **整条底部导航做成"一块玻璃 + 滑动选中胶囊"（Liquid Glass）用 `ui:KxLiquidGlassBar`（V2.7.0）**：
+    当 `ItemsControl.ItemsPanel`，子项仍用 `KxNavButton` 但 `ActiveBackground` 必须设 `Transparent`
+    （否则按钮自己的选中底色会盖住滑动胶囊），附加属性 `ui:KxLiquidGlassBar.IsActive` 与
+    `IsActive` 绑同一份数据。**两条红线**：① 作为 ItemsPanel 的 Panel 不能自带额外视觉子层；
+    ② 订阅 `CompositionTarget.Rendering` 必须自己制造首帧脏区、目标已重合时不订阅、收敛即退订
+    （详见库 CHANGELOG V2.7.0 的两条踩坑与性能实测）；
   - 环形图用 `ui:KxDonutChart`（段数据 `Value`/`Brush`/`PaletteKey`/`Label`/`Detail`/`PercentText`），
     气泡 5 个颜色 DP 由页面注入；中心文字仍由页面叠 TextBlock，`HoverChanged` 联动。
 - **库内 V2.5.1 补充**：气泡/未读提示时给 `ui:KxIconButton` 置 `IsNudging="True"`，按钮会按
@@ -348,6 +354,7 @@ python desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/tools/kx_ui_audit.py 
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxLiquidGlassBar.cs` | 液态玻璃导航条（玻璃底 + 弹簧滑动选中胶囊，V2.7.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0；V2.5.1 命中滞回） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxWaterRippleLayer.cs` | 背景水面装饰层（透视波脊 + 波光反光条 + 点击落水浪花，两色注入，V2.5.3） |
 | `desktop/src/Sinan.App/Services/SyncServer.cs` | 局域网同步服务（配对/增量/附件） |
