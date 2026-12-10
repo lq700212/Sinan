@@ -14,7 +14,9 @@
       ============================================================================
     -->
 
-    <Grid Margin="0,0,12,0">
+    <!-- 【底部 64 安全区】v0.1.11 起底部 Dock 是覆盖式浮层（不占行高），
+         本页是固定高度 Grid（各卡内部自己滚），整体上移避免底卡被玻璃遮住。 -->
+    <Grid Margin="0,0,12,64">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>

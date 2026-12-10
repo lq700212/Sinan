@@ -118,12 +118,14 @@
     <SolidColorBrush x:Key="Brush.GlassHi" Color="#2EFFFFFF"/>
     <SolidColorBrush x:Key="Brush.GlassSheen" Color="#17FFFFFF"/>
     <SolidColorBrush x:Key="Brush.GlassRing" Color="#0FFFFFFF"/>
-    <!-- 底部玻璃 Dock 专用填充（暗主题）：深棕半透明、比页面底色亮一档，
-         让玻璃在深色底上也有"一块更亮的板"的分离感。 -->
+    <!-- 底部玻璃 Dock 专用填充（暗主题，v0.1.11 改为真半透明）。
+         与明主题同理：上一版 A=B8/A=A8（约 70% 不透明）几乎盖死磨砂层，
+         玻璃看不出透。这里降到 ~35% 不透明，让深色页面内容能透出轮廓，
+         同时保留"比底色亮一档"的分离感（玻璃在暗底上仍是一块更亮的板）。 -->
     <LinearGradientBrush x:Key="Brush.NavGlass" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#B8624A32" Offset="0"/>
-        <GradientStop Color="#A8503B26" Offset="0.55"/>
-        <GradientStop Color="#98422F1E" Offset="1"/>
+        <GradientStop Color="#5C624A32" Offset="0"/>
+        <GradientStop Color="#52503B26" Offset="0.55"/>
+        <GradientStop Color="#48422F1E" Offset="1"/>
     </LinearGradientBrush>
     <!-- 底部玻璃 Dock 的下沉柔影（暗主题加深、加浓：玻璃浮在深棕底上需要更强的分离感）。
          手绘多层圆角矩形，不挂 DropShadowEffect（保 ClearType，见 desktop/AGENTS.md 4.3-3）。 -->

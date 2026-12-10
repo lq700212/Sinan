@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
+        xmlns:frost="clr-namespace:Kaleidoscope.UI.Frost;assembly=Kaleidoscope.UI"
         xmlns:controls="clr-namespace:Sinan.App.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:vm="clr-namespace:Sinan.App.ViewModels"
@@ -297,86 +298,128 @@
                 </Grid>
             </Border>
 
-            <!-- ==================== 主体：页面 + 底部悬浮 Dock（柔光已提到整窗背景层） ==================== -->
+            <!-- ==================== 主体：页面（全高）+ 覆盖式悬浮玻璃 Dock ====================
+                 2026-12-10（v0.1.11 真悬浮整改）：
+                 原来 Dock 是「页面 `*` + Dock `Auto`」两行，Dock 独占一条 55px 高的带状区域，
+                 页面内容在它上方被截断——视觉上就是"页面下面单独放了一块遮挡栏"，
+                 玻璃背后永远只有页面留白，磨砂没有内容可透，怎么调都像一张白板。
+
+                 现在改成**覆盖式**（与 iOS/macOS 的 floating tab bar 同构）：
+                   ① 页面 `PageHost` 占满整行高度，内容可以一直滚到窗口底部；
+                   ② Dock 与 PageHost 放在同一个 Grid 单元，靠 `VerticalAlignment=Bottom`
+                      浮在页面上方（XAML 中写在后面 = Z 序在上）；
+                   ③ `FrostSource` 指向 `PageHost`（页面内容本身），玻璃背后就是真实的
+                      卡片与文字，模糊后能透出字形轮廓——这才是"半透明磨砂"。
+
+                 底部安全区：页面滚到底时最后一行不能被玻璃永久遮住。
+                 由各页面滚动内容尾部的 spacer 保证（见各页 `Margin` 末位的 64/72），
+                 壳层不再给 Dock 预留行高。 -->
             <Grid Grid.Row="1" ClipToBounds="True">
+
+                <!-- 页面内容：padding 20 / gap 18 由各页自己排，壳层不再额外加边。
+                     `x:Name="PageHost"` 同时是 Dock 的磨砂取样源——Dock 是它的兄弟节点
+                     （不在 PageHost 的视觉子树里），所以取样不会把 Dock 自己拍进去，
+                     省掉了"截取期间临时 Opacity=0"的自截兜底。 -->
                 <Grid Margin="20,18,20,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- 页面内容：padding 20 / gap 18 由各页自己排，壳层不再额外加边。
-                         x:Name="PageHost" 留给后续需要"页面内容磨砂"的浮层复用
-                         （弹窗/侧滑面板）；底部 Dock 不用它当源——Dock 在独立行，
-                         取样矩形会落到 PageHost 之外被夹空。 -->
-                    <ContentControl Grid.Row="0" x:Name="PageHost"
+                    <ContentControl x:Name="PageHost"
                                     Content="{Binding CurrentPage}"/>
-
-                    <!-- 底部悬浮玻璃 Dock（设计稿 .page .app-nav）
-                         2026-12-08：整条玻璃 + 滑动胶囊收敛到库内 KxLiquidGlassBar。
-                         玻璃底/1px 亮边/顶缘高光由控件自绘并缓存；选中胶囊由弹簧驱动，
-                         切页时在 tab 间液滴式滑动，按在选中项上会放大抬升、松开回弹。
-                         选中项的 ActiveBackground 必须透明——胶囊由外层画，
-                         按钮自己的选中底色留着会盖住滑动动效。
-
-                         2026-12-10（V2.7.1 玻璃感整改）：原来"看不出来是玻璃"的根因不是
-                         没接上，而是三层叠加全都太弱（详见 KxLiquidGlassBar 类头）：
-                           ① 玻璃填充 56% 白叠在 #FBF6EE 上只差 2~10 个色阶 → 肉眼不可见；
-                           ② 只有一条纯白 1px 边，白底上等于没有边界（缺设计稿的暖棕 ring）；
-                           ③ 没有任何阴影，"悬浮感"为零（ClearType 红线又禁了 Effect）。
-                         现在换成：Brush.NavGlass（更白更实的专用填充）+ GlassRing 暖棕外圈
-                         + 手绘多层下沉柔影（纯矢量，不挂 Effect，导航文字保持 ClearType）。
-                         FrostSource 指向整窗背景层 MeshLayer：Dock 背后是页面底部留白与
-                         柔光斑，模糊它让玻璃内部有真实的"背景色偏移"，颜色随主题自然变化。 -->
-                    <ItemsControl Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                            Margin="0,2,0,9"
-                            ItemsSource="{Binding NavItems}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <ui:KxLiquidGlassBar ContentInset="9,7" ItemSpacing="4"
-                                        GlassFill="{DynamicResource Brush.NavGlass}"
-                                        GlassStroke="{DynamicResource Brush.GlassLine}"
-                                        ActiveFill="{DynamicResource Brush.NavActive}"
-                                        ActiveRim="{DynamicResource Brush.GlassHi}"
-                                        RingBrush="{DynamicResource Brush.GlassRing}"
-                                        ShadowBrush="{DynamicResource Brush.NavShadow}"
-                                        FrostBackdrop="{DynamicResource Brush.Bg}"
-                                        FrostSource="{Binding ElementName=MeshLayer}"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <!-- 导航胶囊已沉淀到 Kaleidoscope.UI（KxNavButton）：
-                                     选中态用 IsActive 依赖属性，不再靠 Tag="True" 约定。
-                                     附加属性 KxLiquidGlassBar.IsActive 让外层把滑动胶囊
-                                     定位到当前项（与按钮的 IsActive 绑同一份数据）。 -->
-                                <ui:KxNavButton Style="{StaticResource Nav.Item}"
-                                        AutomationProperties.Name="{Binding Label}"
-                                        AutomationProperties.AutomationId="{Binding Key}"
-                                        IsActive="{Binding IsActive}"
-                                        ui:KxLiquidGlassBar.IsActive="{Binding IsActive}"
-                                        ActiveBackground="Transparent"
-                                        Command="{Binding DataContext.NavigateCommand,
-                                                  RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding Key}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Icon}" FontSize="13"
-                                                   VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
-                                        <ui:KxCapsuleBorder Margin="6,0,0,0" Padding="5,0" MinHeight="16"
-                                                Background="{DynamicResource Brush.CardWell}"
-                                                Visibility="{Binding HasBadge, Converter={StaticResource TrueToVisibility}}">
-                                            <TextBlock Text="{Binding BadgeText}"
-                                                       FontFamily="{DynamicResource Font.Mono}"
-                                                       FontSize="9.5" VerticalAlignment="Center"
-                                                       Foreground="{DynamicResource Brush.Muted}"/>
-                                        </ui:KxCapsuleBorder>
-                                    </StackPanel>
-                                </ui:KxNavButton>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
                 </Grid>
+
+                <!-- 底部悬浮玻璃 Dock（设计稿 .page .app-nav）——浮在页面之上，不占行高。
+                     2026-12-08：整条玻璃 + 滑动胶囊收敛到库内 KxLiquidGlassBar。
+                     玻璃底/1px 亮边/顶缘高光由控件自绘并缓存；选中胶囊由弹簧驱动，
+                     切页时在 tab 间液滴式滑动，按在选中项上会放大抬升、松开回弹。
+                     选中项的 ActiveBackground 必须透明——胶囊由外层画，
+                     按钮自己的选中底色留着会盖住滑动动效。
+
+                     2026-12-10（V2.7.1）：补真磨砂 + 暖棕外圈 + 手绘柔影（纯矢量、不挂
+                     Effect，导航文字保持 ClearType），解决"白底上看不出是玻璃"。
+
+                     2026-12-10（v0.1.11）：`Brush.NavGlass` 从 96% 白降到 ~58% 白，
+                     `FrostOpacity` 提到 1.0——上一轮几乎全白的不透明填充把磨砂整层盖住了，
+                     所以"透不出内容"。现在磨砂层负责透出页面文字，玻璃填充只做整体提亮与
+                     色偏，两者叠起来才是真半透明磨砂玻璃。 -->
+                <ItemsControl VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                        Margin="0,0,0,9"
+                        ItemsSource="{Binding NavItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <!-- FrostSettings：磨砂只做"模糊"，不叠色（TintArgb=0）。
+                                 库默认档带 α90 白雾化，那是给"整窗磨砂弹窗"用的；
+                                 浮在内容上的导航条需要"看得见背后字形的轮廓"，
+                                 再叠一层白雾就只剩白板了。
+                                 整体提亮改由 GlassFill（~30% 白）负责，两者分工：
+                                   磨砂 = 模糊内容，玻璃填充 = 提亮 + 暖色偏。 -->
+                            <ui:KxLiquidGlassBar ContentInset="9,7" ItemSpacing="4"
+                                    FrostOpacity="1"
+                                    GlassFill="{DynamicResource Brush.NavGlass}"
+                                    GlassStroke="{DynamicResource Brush.GlassLine}"
+                                    ActiveFill="{DynamicResource Brush.NavActive}"
+                                    ActiveRim="{DynamicResource Brush.GlassHi}"
+                                    RingBrush="{DynamicResource Brush.GlassRing}"
+                                    ShadowBrush="{DynamicResource Brush.NavShadow}"
+                                    FrostBackdrop="{DynamicResource Brush.Bg}"
+                                    FrostSource="{Binding ElementName=PageHost}">
+                                <ui:KxLiquidGlassBar.FrostSettings>
+                                    <frost:KxFrostSettings ScaleDown="2" Radius="5" Passes="2"
+                                                           TintArgb="0"/>
+                                </ui:KxLiquidGlassBar.FrostSettings>
+                            </ui:KxLiquidGlassBar>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- 导航胶囊已沉淀到 Kaleidoscope.UI（KxNavButton）：
+                                 选中态用 IsActive 依赖属性，不再靠 Tag="True" 约定。
+                                 附加属性 KxLiquidGlassBar.IsActive 让外层把滑动胶囊
+                                 定位到当前项（与按钮的 IsActive 绑同一份数据）。 -->
+                            <ui:KxNavButton Style="{StaticResource Nav.Item}"
+                                    AutomationProperties.Name="{Binding Label}"
+                                    AutomationProperties.AutomationId="{Binding Key}"
+                                    IsActive="{Binding IsActive}"
+                                    ui:KxLiquidGlassBar.IsActive="{Binding IsActive}"
+                                    ActiveBackground="Transparent"
+                                    Command="{Binding DataContext.NavigateCommand,
+                                              RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding Key}">
+                                <StackPanel Orientation="Horizontal">
+                                    <!-- 【v0.1.11 修复选中文字看不清】这里必须显式给
+                                         TextElement.Foreground 加 DataTrigger，不能依赖
+                                         KxNavButton.ActiveForeground 的自动绑定。
+                                         实测（暗色主题截图采样）：选中项文字取到的是
+                                         Brush.Muted (#B7A18C) 而不是 NavActiveForeground，
+                                         浅米色压在亮橙胶囊上对比度只有约 2:1，直接糊成一片。
+                                         这里改为绑 NavItem.IsActive（数据源头，100% 可靠）：
+                                         本地值优先级高于继承值，图标与标签一起继承，
+                                         徽标那枚 TextBlock 有自己的 Foreground，不受影响。 -->
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="TextElement.Foreground"
+                                                    Value="{DynamicResource Brush.Muted}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="TextElement.Foreground"
+                                                            Value="{DynamicResource Brush.NavActiveForeground}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{Binding Icon}" FontSize="13"
+                                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                    <ui:KxCapsuleBorder Margin="6,0,0,0" Padding="5,0" MinHeight="16"
+                                            Background="{DynamicResource Brush.CardWell}"
+                                            Visibility="{Binding HasBadge, Converter={StaticResource TrueToVisibility}}">
+                                        <TextBlock Text="{Binding BadgeText}"
+                                                   FontFamily="{DynamicResource Font.Mono}"
+                                                   FontSize="9.5" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Brush.Muted}"/>
+                                    </ui:KxCapsuleBorder>
+                                </StackPanel>
+                            </ui:KxNavButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </Grid>
 
             <!-- ==================== 底栏（设计稿 .app-foot：30px / 10.5px） ==================== -->

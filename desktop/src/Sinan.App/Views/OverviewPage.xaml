@@ -40,9 +40,10 @@
     </UserControl.Resources>
 
     <!-- 设计稿 p7 projects（1440×900）：hero + 分项目预览 + 问题分布 / 阶段填写率。
-         内容按固定高度排：hero 110 / 分项目卡 118 / 图表区自适应，最小窗口出现纵向滚动。 -->
+         内容按固定高度排：hero 110 / 分项目卡 118 / 图表区自适应，最小窗口出现纵向滚动。
+         【底部 84 安全区】见 DashboardPage 同处注释（Dock 为覆盖式浮层）。 -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="0,0,12,16">
+        <StackPanel Margin="0,0,12,84">
 
             <!-- ==================== 总项目头卡（.proj-hero） ==================== -->
             <Border Style="{StaticResource Card}" Padding="16,14">

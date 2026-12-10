@@ -22,7 +22,10 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid>
+    <!-- 【底部 64 安全区】v0.1.11 起底部 Dock 是覆盖式浮层（不占行高），
+         本页是固定高度 Grid（表格自己滚），必须整体上移，否则表格底部统计条
+         会被玻璃永久遮住。 -->
+    <Grid Margin="0,0,0,64">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>

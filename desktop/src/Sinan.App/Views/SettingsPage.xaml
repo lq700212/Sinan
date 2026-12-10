@@ -157,7 +157,9 @@
                       HorizontalScrollBarVisibility="Disabled"
                       FocusVisualStyle="{x:Null}"
                       ScrollChanged="OnContentScroll">
-            <StackPanel x:Name="ContentStack" Margin="0,0,4,0">
+            <!-- 底部 84 安全区：Dock 是覆盖式浮层（不占行高），内容会滚到玻璃底下，
+                 尾部留白保证"关于与许可"滚到底时停在玻璃上方可读。 -->
+            <StackPanel x:Name="ContentStack" Margin="0,0,4,84">
 
                 <!-- ========== 数据与备份 ========== -->
                 <Border x:Name="SectionData" Style="{StaticResource Card}" Padding="0">

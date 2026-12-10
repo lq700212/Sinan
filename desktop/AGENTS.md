@@ -84,11 +84,24 @@ desktop/
     ① `RingBrush` 暖棕细外圈（`Brush.GlassRing`）——白底上只有白边等于没有边；
     ② `ShadowBrush` 下沉柔影（`Brush.NavShadow`）——控件手绘 9 层递减 alpha 圆角矩形，
     **不是 Effect**，不损 ClearType；
-    ③ `FrostSource` 真磨砂（指向 `MeshLayer` 整窗背景层）+ `FrostBackdrop`（必传不透明
-    页面底色 `Brush.Bg`，否则透明区域模糊后变深灰）+ `FrostOpacity`（默认 0.55，
-    **别设 1**，否则玻璃变成"背景截图"左右割裂）。填充用专用键 `Brush.NavGlass`
-    （`GlassBgStrong` 与底色只差 2~10 个色阶，实测肉眼不可见）。**布局仍是
-    「页面 `*` + Dock `Auto`」独立两行，不做覆盖式**——覆盖会踩 4.4 红线且玻璃割裂；
+    ③ `FrostSource` 真磨砂 —— **v0.1.11 起指向 `PageHost`（页面内容本身）**，
+    不是整窗背景层 `MeshLayer`。磨砂要"透出页面文字与卡片"，指向背景层只能拍到
+    留白与柔光斑，怎么调都像白板；`FrostBackdrop` 仍必传不透明页面底色 `Brush.Bg`
+    （否则透明区域模糊后变深灰）；`FrostSettings` 显式传 `TintArgb="0"`
+    （磨砂只模糊、不叠白雾，提亮交给 `GlassFill`）；`FrostOpacity` 设 **1.0**
+    （磨砂是不透明内容快照，透过率由玻璃填充 alpha 决定）。
+    填充用专用键 `Brush.NavGlass`（**v0.1.11 起 ~30% 白**；v0.1.10 的 96% 白等于
+    不透明白板，背后内容只剩 4%，实测"看不出是玻璃"）。
+  - **布局是覆盖式悬浮（v0.1.11 起）**：`PageHost` 占满整行，Dock 与它同处一个 Grid
+    单元、靠 `VerticalAlignment=Bottom` 浮在页面上方，**不占行高**。页面滚到底时
+    最后一行靠页面自己留底部安全区（整页滚动型尾部 `Margin` 84；固定高度 Grid 型
+    根节点底部 64）。**新增页面必须自带这个安全区**，否则表格统计条/卡底操作
+    会被玻璃永久遮住（4.4 红线）。
+  - **导航项选中文字必须显式绑 `IsActive`**（v0.1.11 修）：`KxNavButton.ActiveForeground`
+    的自动绑定实测不生效（两个主题下选中文字都取到 `Brush.Muted`，暗色主题
+    `#B7A18C` 压在亮橙上约 2:1，糊成一片）。在内容 `StackPanel` 上用
+    `Style` + `DataTrigger Binding="{Binding IsActive}"` 切 `TextElement.Foreground`
+    到 `Brush.NavActiveForeground`（本地值优先级高于继承值，图标与标签一起生效）；
   - 环形图用 `ui:KxDonutChart`（段数据 `Value`/`Brush`/`PaletteKey`/`Label`/`Detail`/`PercentText`），
     气泡 5 个颜色 DP 由页面注入；中心文字仍由页面叠 TextBlock，`HoverChanged` 联动。
 - **库内 V2.5.1 补充**：气泡/未读提示时给 `ui:KxIconButton` 置 `IsNudging="True"`，按钮会按
@@ -211,18 +224,29 @@ desktop/
    玻璃卡片（`Brush.GlassBg` 半透明）只承载标题、KPI 数字等大字号内容——实测半透明背景
    本身不阻止 ClearType（合成后背景不透明即可），但别把长段小字放进玻璃层。
 
-### 4.4 页面高度与底部 Dock（2026-11-26 详情页整改）
+### 4.4 页面高度与底部 Dock（2026-11-26 详情页整改，2026-12-10 改覆盖式）
 
-主窗内容区是「页面 `*` + 底部悬浮 Dock `Auto`」两行，Dock 本身不覆盖页面。但页面若把
-整块内容塞进一个整页 `ScrollViewer`，内容高度超过一屏时，首屏底部的操作行会停在 Dock
-正上方并只露半截——视觉上就是"被导航条遮住"（详情页卡底「填写阶段」踩过）。
+**v0.1.11 起布局是覆盖式悬浮**：`PageHost` 占满内容区整行，Dock 与它同处一个 `Grid`
+单元、靠 `VerticalAlignment=Bottom` 浮在页面上方，**不再占一行行高**。这样页面内容能
+一直滚到窗口底部、从玻璃底下穿过去（磨砂才有内容可透）。
 
-**落地口径**：主操作不放进整页滚动区。
+代价是 Dock 会**真的盖住**页面底部，所以每个页面必须自带底部安全区，否则滚到底时
+最后一行被永久遮住：
+
+| 页面类型 | 做法 | 留白 |
+|---|---|---|
+| 整页 `ScrollViewer`（Dashboard / Overview / Settings） | 滚动内容根 `StackPanel` 的 `Margin` 末位 | 84（Dock 55 + 间距 9 + 余量 20） |
+| 固定高度 `Grid`（IssueList / Machines / Exchange / Report / Subproject / IssueDetail） | 根 `Grid` 的 `Margin` 末位，整体上移 | 64 |
+
+**新增页面必须二选一加上这个安全区**，这是 4.4 现在唯一会踩的坑（历史上"详情页卡底
+按钮被遮住"就是这么来的）。
+
+**落地口径（不变）**：主操作不放进整页滚动区。
 
 - 详情页按设计稿 p2 固定一屏：根 `Grid` 行 = 摘要卡 Auto / 编辑区 Auto / 提示 Auto /
   主体 `*`；左卡 = 卡头 Auto / 内容区 `*`（内部 `ScrollViewer`）/ 卡底操作 Auto；
   右栏三张卡各自 `Auto` 并可整列滚动。1440×900 与 1280×800、编辑态展开下卡底按钮
-  均常驻可见。
+  均常驻可见（覆盖式改造后已重新实测通过）。
 - 新增页面同理：先问"这一屏的主操作是什么"，把它固定在不滚动的行里，
   只让明细/列表滚；不要指望用户先滚到底才能点保存/推进。
 

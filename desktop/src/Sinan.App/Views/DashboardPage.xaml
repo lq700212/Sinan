@@ -5,9 +5,12 @@
         FontSize="{DynamicResource Text.Size.Body}">
 
     <!-- 设计稿 p1 main（1440×900）：焦点卡 → 4 KPI → 四阶段填写率（2×2）+ 责任人任务量
-         → 底部"数据待处理"四条。所有数字来自 DashboardData，不写死演示值。 -->
+         → 底部"数据待处理"四条。所有数字来自 DashboardData，不写死演示值。
+         【底部 84 安全区】v0.1.11 起底部 Dock 是覆盖式浮层（不占行高），页面内容会滚到
+         玻璃底下。尾部留 84 = Dock 高 55 + 上间距 9 + 余量 20，保证滚到底时最后一行
+         停在玻璃上方可读，而不是被永久遮住。 -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="0,0,12,16">
+        <StackPanel Margin="0,0,12,84">
 
             <!-- ==================== 焦点卡：今天必须看的一件事 ==================== -->
             <Border Style="{StaticResource Card}" Padding="15,13">
