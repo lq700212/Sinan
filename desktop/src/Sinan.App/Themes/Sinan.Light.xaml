@@ -125,6 +125,20 @@
     <SolidColorBrush x:Key="Brush.GlassHi" Color="#FAFFFFFF"/>
     <SolidColorBrush x:Key="Brush.GlassSheen" Color="#59FFFFFF"/>
     <SolidColorBrush x:Key="Brush.GlassRing" Color="#1FB4783C"/>
+    <!-- 底部玻璃 Dock 专用填充（V2.7.1 玻璃感整改）。
+         【为什么不复用 Brush.GlassBgStrong】实测叠色：#8FFFFFFF 压在 #FBF6EE 上
+         合成 rgb(253,251,248)，与底色只差 2~5 个色阶——1x 屏幕上完全看不出是一块玻璃。
+         这里改用 96% 白 + 极浅暖尾，合成后 ≈ rgb(255,254,251)，靠"比底色更白更亮"
+         和下面的暖棕外圈 + 下沉柔影一起把玻璃"托"起来。 -->
+    <LinearGradientBrush x:Key="Brush.NavGlass" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F7FFFFFF" Offset="0"/>
+        <GradientStop Color="#F0FFFAF3" Offset="0.55"/>
+        <GradientStop Color="#E8FDF4E8" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- 底部玻璃 Dock 的下沉柔影（设计稿 .app-nav 的 box-shadow: 0 12px 34px rgba(120,72,20,.14)）。
+         KxLiquidGlassBar 用它手绘多层圆角矩形模拟柔影——不挂 DropShadowEffect，
+         否则含文字的导航条会失去 ClearType（AGENTS.md 4.3 第 3 条）。 -->
+    <SolidColorBrush x:Key="Brush.NavShadow" Color="#24784814"/>
 
     <!-- ==================== 画布柔光（对齐设计稿 .page .app 四层背景） ====================
          设计稿 extra.css 598-605 行是四层叠加：

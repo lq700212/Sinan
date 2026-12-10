@@ -80,6 +80,15 @@ desktop/
     `IsActive` 绑同一份数据。**两条红线**：① 作为 ItemsPanel 的 Panel 不能自带额外视觉子层；
     ② 订阅 `CompositionTarget.Rendering` 必须自己制造首帧脏区、目标已重合时不订阅、收敛即退订
     （详见库 CHANGELOG V2.7.0 的两条踩坑与性能实测）；
+    **V2.7.1 玻璃感三件套**（"看不出来是玻璃"的整改，缺一层都读不出玻璃）：
+    ① `RingBrush` 暖棕细外圈（`Brush.GlassRing`）——白底上只有白边等于没有边；
+    ② `ShadowBrush` 下沉柔影（`Brush.NavShadow`）——控件手绘 9 层递减 alpha 圆角矩形，
+    **不是 Effect**，不损 ClearType；
+    ③ `FrostSource` 真磨砂（指向 `MeshLayer` 整窗背景层）+ `FrostBackdrop`（必传不透明
+    页面底色 `Brush.Bg`，否则透明区域模糊后变深灰）+ `FrostOpacity`（默认 0.55，
+    **别设 1**，否则玻璃变成"背景截图"左右割裂）。填充用专用键 `Brush.NavGlass`
+    （`GlassBgStrong` 与底色只差 2~10 个色阶，实测肉眼不可见）。**布局仍是
+    「页面 `*` + Dock `Auto`」独立两行，不做覆盖式**——覆盖会踩 4.4 红线且玻璃割裂；
   - 环形图用 `ui:KxDonutChart`（段数据 `Value`/`Brush`/`PaletteKey`/`Label`/`Detail`/`PercentText`），
     气泡 5 个颜色 DP 由页面注入；中心文字仍由页面叠 TextBlock，`HoverChanged` 联动。
 - **库内 V2.5.1 补充**：气泡/未读提示时给 `ui:KxIconButton` 置 `IsNudging="True"`，按钮会按
@@ -354,7 +363,8 @@ python desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/tools/kx_ui_audit.py 
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxLiquidGlassBar.cs` | 液态玻璃导航条（玻璃底 + 弹簧滑动选中胶囊，V2.7.0） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxLiquidGlassBar.cs` | 液态玻璃导航条（玻璃底 + 弹簧滑动选中胶囊 + V2.7.1 真磨砂/暖棕外圈/下沉柔影） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxWpfFrost.cs` | WPF 毛玻璃工具（整元素 / `TryCreateRegionBackdrop` 区域版；`backdropFill` 打底防透明黑变深灰） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxDonutChart.cs` | 交互式环形图 + 环绕气泡（段色/气泡色由宿主注入，V2.5.0；V2.5.1 命中滞回） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxWaterRippleLayer.cs` | 背景水面装饰层（透视波脊 + 波光反光条 + 点击落水浪花，两色注入，V2.5.3） |
 | `desktop/src/Sinan.App/Services/SyncServer.cs` | 局域网同步服务（配对/增量/附件） |

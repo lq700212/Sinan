@@ -1,3 +1,43 @@
+## v0.1.10（2026-12-10）底部液态玻璃"看不出来"整改：真磨砂 + 双层边界 + 下沉柔影（桌面 v0.1.10 / 手机 v0.1.1）
+### 桌面端
+- **问题**：v0.1.9 接入 `KxLiquidGlassBar` 后，用户反馈"看不出来是液态玻璃"。
+  排查结论是**接上了、但视觉强度全都不够**，不是控件没生效（滑动胶囊一直正常）。
+  四条根因（都在实测采样/叠色计算里坐实）：
+  1. **玻璃填充与底色差 2~10 个色阶**：`Brush.GlassBgStrong`（56% 白）叠在 `#FBF6EE`
+     上合成 rgb(253,251,248)，1x 屏上肉眼不可见；
+  2. **只有一条纯白 1px 边**：白底上等于没有边界，缺设计稿的暖棕外圈（`--glass-ring`）；
+  3. **完全没有阴影**：ClearType 红线禁了 `DropShadowEffect`，玻璃贴在背景上、
+     没有任何"悬浮"锚点（副作用被误当成"玻璃没做"）；
+  4. **背后没有可透的内容**：WPF 没有 `backdrop-filter`，V2.7.0 只有玻璃的形。
+- **库侧升级 Kaleidoscope.UI V2.7.0 → V2.7.1**（`KxLiquidGlassBar` 补三件事）：
+  - **真磨砂背景**：新增 `FrostSource` / `FrostSettings` / `FrostOpacity` / `FrostBackdrop`
+    四个依赖属性，用库内 `KxWpfFrost` 把导航条正后方的像素截下来做盒式模糊再贴回玻璃底。
+    重截时机合并到一次 `Render` 优先级排队（`Loaded` / 源 `SizeChanged` / 源 `ScrollChanged` /
+    自身 `Arrange` 尺寸变化），同一消息泵内只截一次。截取期间临时 `Opacity=0` 防"磨砂套磨砂"。
+  - **暖棕细外圈**（`RingBrush`）+ **下沉柔影**（`ShadowBrush`）：柔影用 9 层递减 alpha
+    圆角矩形手绘，**不用 Effect**（Effect 会关掉子树 ClearType，与 `desktop/AGENTS.md` 4.3-3 同一红线）。
+  - **新增 `KxWpfFrost.TryCreateRegionBackdrop`**：只渲染目标区域（`VisualBrush` + 绝对
+    `Viewbox`），比整窗渲染省 90% 像素；带 `backdropFill` 打底参数。
+- **踩坑（已固化到库注释与 CHANGELOG）**：`RenderTargetBitmap` 渲染透明区域得到**透明黑**
+  （RGB=0, A=0），模糊内核在非预乘空间平均会把这块拖暗 → **玻璃条变深灰**。
+  必须先用不透明页面底色（`Brush.Bg`）打底再取内容。
+- **绘制顺序**：下沉柔影 → 磨砂层 → 玻璃填充/外圈/亮边 → 选中胶囊。影子必须在磨砂之下。
+- **`MainWindow.xaml`**：`GlassFill` 换新增的 `Brush.NavGlass`（明 96% 白 / 暗深棕亮一档），
+  补 `RingBrush`（`Brush.GlassRing`）/ `ShadowBrush`（`Brush.NavShadow`）/
+  `FrostBackdrop`（`Brush.Bg`）/ `FrostSource`（整窗背景层 `MeshLayer`）。
+- **布局不变**：仍是"页面 `*` + Dock `Auto`"独立两行，不做覆盖式。覆盖会违反
+  `desktop/AGENTS.md` 4.4（详情页主操作曾被 Dock 遮住），且背后是白卡片/橙光斑时
+  玻璃左右割裂、文字发浅（实测截图已确认）。磨砂在这里的作用是"让玻璃内部有真实的
+  背景色偏移"，不是"透出滚动内容"。
+- **新增主题键**：`Brush.NavGlass`、`Brush.NavShadow`（明 `#24784814` / 暗 `#66000000`），
+  明暗双主题各一档。
+### 验证
+- `dotnet build desktop/Sinan.sln -c Debug` **0 error**（8 个警告均为库内既有 Nullable 警告）；
+- `dotnet test` **256 / 256 通过**；
+- `kx_ui_audit.py` 结果与改动前一致（KX003 为已人工确认保留项，见 `desktop/AGENTS.md` 8）；
+- 实机截图目检：明主题（1440×900）、暗主题、最小分辨率 1280×800、页面切换（胶囊滑动）、
+  问题台账、问题详情（**底部"编辑主信息/填写阶段/删除"完整可见，未被 Dock 遮挡**）均正常。
+
 ## v0.1.9（2026-12-08）底部导航改液态玻璃：玻璃底 + 弹簧滑动选中胶囊（桌面 v0.1.9 / 手机 v0.1.1）
 
 ### 桌面端
