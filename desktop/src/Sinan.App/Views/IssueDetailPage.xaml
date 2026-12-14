@@ -312,8 +312,8 @@
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="22" Height="22" CornerRadius="6"
                                         Background="{DynamicResource Brush.PrimaryDim}">
-                                    <TextBlock Text="◷" FontSize="12"
-                                               Foreground="{DynamicResource Brush.Primary}"
+                                    <controls:GlyphIcon Data="{StaticResource Ico.Clock}" Size="12"
+                                               TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock Text="四阶段推进" FontSize="14.5" FontWeight="Bold"
@@ -374,21 +374,52 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding Icon}" FontSize="7"
-                                                               FontWeight="Bold" HorizontalAlignment="Center"
-                                                               VerticalAlignment="Center">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Foreground" Value="White"/>
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IconTone}" Value="plain">
-                                                                        <Setter Property="Foreground"
-                                                                                Value="{DynamicResource Brush.Muted}"/>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Icon}" FontSize="7"
+                                                                   FontWeight="Bold" HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="White"/>
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IconTone}" Value="plain">
+                                                                            <Setter Property="Foreground"
+                                                                                    Value="{DynamicResource Brush.Muted}"/>
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <controls:GlyphIcon Data="{StaticResource Ico.Check}" Size="8"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   TextElement.Foreground="White">
+                                                            <controls:GlyphIcon.Style>
+                                                                <Style TargetType="controls:GlyphIcon">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IconTone}" Value="ok">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </controls:GlyphIcon.Style>
+                                                        </controls:GlyphIcon>
+                                                        <Ellipse Width="4" Height="4" Fill="White"
+                                                                 HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IconTone}" Value="on">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                    </Grid>
                                                 </Border>
 
                                                 <TextBlock Grid.Column="1" Text="{Binding Label}"
@@ -486,10 +517,10 @@
                                                                         BorderThickness="{TemplateBinding BorderThickness}"
                                                                         ClipToBounds="True">
                                                                     <Grid>
-                                                                        <TextBlock Text="▣" FontSize="18"
+                                                                        <controls:GlyphIcon Data="{StaticResource Ico.Photo}" Size="18"
                                                                                    HorizontalAlignment="Center"
                                                                                    VerticalAlignment="Center"
-                                                                                   Foreground="{DynamicResource Brush.Faint}"/>
+                                                                                   TextElement.Foreground="{DynamicResource Brush.Faint}"/>
                                                                         <Border VerticalAlignment="Bottom"
                                                                                 Background="#B3000000" Padding="4,2">
                                                                             <TextBlock Text="{Binding FileName}"
@@ -711,8 +742,8 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="22" Height="22" CornerRadius="6"
                                             Background="{DynamicResource Brush.NgLine}">
-                                        <TextBlock Text="⚠" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Ng}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Warning}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Ng}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="计划倒挂" FontSize="14" FontWeight="Bold"
@@ -752,8 +783,8 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="22" Height="22" CornerRadius="6"
                                             Background="{DynamicResource Brush.OkLine}">
-                                        <TextBlock Text="✓" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Ok}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Check}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Ok}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="计划顺序正常" FontSize="14" FontWeight="Bold"
@@ -778,8 +809,8 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="22" Height="22" CornerRadius="6"
                                             Background="{DynamicResource Brush.PrimaryDim}">
-                                        <TextBlock Text="▣" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Photo}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="机台档案" FontSize="14" FontWeight="Bold"
@@ -860,8 +891,8 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Border Width="22" Height="22" CornerRadius="6"
                                             Background="{DynamicResource Brush.PrimaryDim}">
-                                        <TextBlock Text="◷" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Clock}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="修改留痕" FontSize="14" FontWeight="Bold"

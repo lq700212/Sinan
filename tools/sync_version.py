@@ -103,9 +103,9 @@ def plan(desktop: str, mobile: str, build: int) -> tuple[dict[Path, str], list[s
     readme = README.read_text(encoding="utf-8")
     readme = replace_in_text(
         readme, "README.md",
-        r"version-v\d+\.\d+\.\d+-D97706",
-        f"version-v{desktop}-D97706",
-        f"version-v{desktop}-D97706", hits)
+        r"version-v\d+\.\d+\.\d+-[0-9A-Fa-f]{6}",
+        f"version-v{desktop}-0071E3",
+        f"version-v{desktop}-0071E3", hits)
     readme = replace_in_text(
         readme, "README.md",
         r"司南_\d+\.\d+\.\d+_win-x64\.zip",

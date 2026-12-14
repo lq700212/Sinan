@@ -45,46 +45,45 @@ input,select{font:inherit;color:inherit}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ==========================================================================
-   1. 方案 Token：C 晨光现场（玻璃态）× 明暗正交
+   1. 方案 Token：C 清透系统（玻璃态）× 明暗正交
    --------------------------------------------------------------------------
    方案个性 = 主色 / 圆角 / 密度 / 阴影 / 字体 / 壳层构图 / 动效性格（9 基因，见下）
    明暗基础 = 背景 / 面板 / 边框 / 文字 / 输入框
    任何页面只用 var(--xxx)，禁止写死色值。
    ========================================================================== */
 
-/* —— 明暗基础层 —— */
-html[data-scheme="light"]{
-  --bg:#0b1526;--panel:#101a2e;--panel2:#15233c;--bar:#0f182a;
-  --border:#22314f;--sepline:#2a3c5e;--fg:#e8eff9;--muted:#8ea6c5;
-  --input:#0d1729;--rowalt:#12203a;--rowhover:#182a48;--theadbg:#152238;--theadfg:#9fb6d4;
+/* —— 明暗基础层（深色：Apple 系统灰 + 系统色语义） —— */
+html[data-scheme="dark"]{
+  --bg:#0b0b0d;--panel:#1c1c1e;--panel2:#161618;--bar:#161618;
+  --border:#2c2c2e;--sepline:rgba(255,255,255,.10);--fg:#f5f5f7;--muted:#98989d;
+  --input:#1c1c1e;--rowalt:rgba(255,255,255,.04);--rowhover:rgba(255,255,255,.07);--theadbg:rgba(255,255,255,.05);--theadfg:#a1a1a6;
   --shadow:0 14px 44px rgba(0,0,0,.55);
-  --grid:rgba(126,150,190,.10);
-  --ok:#10b981;--warn:#f59e0b;--ng:#ef4444;
-  --okdim:rgba(16,185,129,.14);--warndim:rgba(245,158,11,.13);--ngdim:rgba(239,68,68,.13);
-  --okglow:0 0 14px rgba(16,185,129,.5);--warnglow:0 0 12px rgba(245,158,11,.45);
-  --ngglow:0 0 12px rgba(239,68,68,.4);
+  --grid:rgba(10,132,255,.07);
+  --ok:#30D158;--warn:#FF9F0A;--ng:#FF453A;
+  --okdim:rgba(48,209,88,.16);--warndim:rgba(255,159,10,.16);--ngdim:rgba(255,69,58,.16);
+  --okglow:none;--warnglow:none;--ngglow:none;
   --oncolor:#fff;--tippanel:#1a2331;
   /* 卡片：深色下靠"顶缘 1px 高光 + 极淡浮起阴影"建立层次，不用重投影 */
-  --card-hi:rgba(255,255,255,.055);--card-lift:0 10px 26px rgba(0,0,0,.42);
-  --card-hover-border:#31456b;--card-well:#0c1524;
-  --glass-bg:rgba(16,26,46,.78);--glass-line:rgba(34,49,79,.7);
-  --card-line:#26364f;
+  --card-hi:rgba(255,255,255,.08);--card-lift:0 10px 26px rgba(0,0,0,.42);
+  --card-hover-border:rgba(255,255,255,.18);--card-well:rgba(255,255,255,.04);
+  --glass-bg:rgba(28,28,30,.62);--glass-line:rgba(255,255,255,.12);
+  --card-line:transparent;
 }
 html[data-scheme="light"]{
-  --bg:#f6f7fb;--panel:#ffffff;--panel2:#fafbff;--bar:#ffffff;
-  --border:#e3e6ef;--sepline:#e8ebf3;--fg:#1c2333;--muted:#6b7690;
-  --input:#ffffff;--rowalt:#fafbfe;--rowhover:#f1f4fb;--theadbg:#f2f4fa;--theadfg:#5d6880;
-  --shadow:0 12px 36px rgba(60,72,110,.16);
-  --grid:rgba(80,100,160,.10);
-  --ok:#0b7a55;--warn:#b45309;--ng:#cf4343;
-  --okdim:#e6f7ef;--warndim:#fdf3e2;--ngdim:#fdeeee;
+  --bg:#f5f5f7;--panel:#ffffff;--panel2:#ffffff;--bar:#ffffff;
+  --border:#d2d2d7;--sepline:rgba(60,60,67,.12);--fg:#1d1d1f;--muted:#6e6e73;
+  --input:#ffffff;--rowalt:rgba(0,0,0,.025);--rowhover:rgba(0,0,0,.045);--theadbg:rgba(0,0,0,.03);--theadfg:#86868b;
+  --shadow:0 12px 36px rgba(0,0,0,.10);
+  --grid:rgba(0,113,227,.06);
+  --ok:#248A3D;--warn:#B25000;--ng:#D70015;
+  --okdim:rgba(36,138,61,.10);--warndim:rgba(178,80,0,.10);--ngdim:rgba(215,0,21,.10);
   --okglow:none;--warnglow:none;--ngglow:none;
   --oncolor:#fff;--tippanel:#ffffff;
-  --card-hi:rgba(255,255,255,.95);--card-lift:0 10px 24px rgba(60,72,110,.13);
-  --card-hover-border:#c9d3e6;--card-well:#f7f9fd;
-  --glass-bg:rgba(255,255,255,.82);--glass-line:rgba(227,230,239,.8);
+  --card-hi:rgba(255,255,255,.95);--card-lift:0 10px 24px rgba(0,0,0,.06);
+  --card-hover-border:rgba(0,0,0,.16);--card-well:#f2f2f7;
+  --glass-bg:rgba(255,255,255,.78);--glass-line:rgba(255,255,255,.95);
   /* 浅色下 1px 边框必须比 --border 深半档才看得出"卡片有边"，否则白卡漂在白底上 */
-  --card-line:#dbe0ea;
+  --card-line:transparent;
 }
 /* 卡片派生尺寸：只依赖 --radius/--pad/--gap，换方案自动跟。
    卡内嵌套一律用 --card-r-sm（小 4px），避免"同心圆角曲率不合"的脏边观感。 */
@@ -95,7 +94,7 @@ html{
 
 /* —— 9 基因体系：色相家族 / 明暗 / 圆角形态 / 密度留白 / 质感手法 / 字体 /
    强调手法 / 壳层构图（--shell）/ 动效性格（--dur-*·--ease-*）——
-   本稿只保留 C 晨光现场一套方案，完整 Token 见下方「司南 · 单方案 C」。 —— */
+   本稿只保留 C 清透系统一套方案，完整 Token 见下方「司南 · 单方案 C」。 —— */
 
 /* —— 门面页布局分叉已取消：单方案只保留一套壳层（底部 Dock），
    全稿同一 DOM，不再使用 [data-layout] 分支。 —— */
@@ -747,62 +746,70 @@ html[data-motion="off"] *::after{animation:none!important;transition:none!import
 }
 
 /* ==========================================================================
-   司南 · 单方案 C：晨光现场（精致玻璃态）
+   司南 · 单方案 C：清透系统（Apple 式中性色 + 系统蓝）
    WPF 桌面端 1440×900 + Android 现场端 390×844 共用一套 Token
+   口径：中性灰阶打底、系统蓝做唯一主色、靛青做信息强调；
+        阴影一律中性黑，不再带暖棕偏色；玻璃态保留但降低染色。
    ========================================================================== */
 
 /* 方案基因：单方案 C（选择器保留 data-variant，便于核验脚本读取基因 Token） */
 html[data-variant="c"]{
-  --primary:#D97706;--primary2:#F59E0B;--primarydim:rgba(217,119,6,.12);
-  --chart3:#0F766E;
-  --primaryglow:rgba(217,119,6,.30);
-  --titlegrad:linear-gradient(135deg,#B45309,#F59E0B);
-  --badgegrad:linear-gradient(135deg,#D97706,#F59E0B);
+  --primary:#0071E3;--primary2:#0A84FF;--primarydim:rgba(0,113,227,.10);
+  --chart3:#30D158;
+  --primaryglow:rgba(0,113,227,.24);
+  --titlegrad:linear-gradient(135deg,#0071E3,#0A84FF);
+  --badgegrad:linear-gradient(135deg,#0071E3,#0A84FF);
   --radius:20px;--btnradius:99px;--gap:18px;--pad:20px;--fs:14px;
-  --accent:#0F766E;
-  --font:"Microsoft YaHei UI","微软雅黑",Inter,system-ui,sans-serif;
+  --accent:#5E5CE6;
+  --font:"SF Pro Text","Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","微软雅黑",system-ui,sans-serif;
   --shell:dock;
   --dur-page:.42s;--dur-dlg:.32s;
   --ease-page:cubic-bezier(.2,.9,.25,1.05);--ease-dlg:cubic-bezier(.2,.9,.3,1.12);
 }
 html[data-scheme="light"]{
-  --bg:#FBF6EE;--panel:#FFFFFF;--panel2:rgba(255,250,242,.58);--bar:rgba(255,255,255,.64);
-  --border:#EDDFCC;--sepline:rgba(237,223,204,.7);--fg:#2A2118;--muted:#7D6E5E;
-  --input:#FFFFFF;--rowalt:rgba(252,248,241,.30);--rowhover:rgba(248,237,221,.44);--theadbg:rgba(247,239,226,.42);--theadfg:#7B6A56;
-  --card-line:transparent;--card-hi:rgba(255,255,255,.9);--card-lift:0 14px 34px rgba(180,83,9,.12);
-  --card-hover-border:rgba(217,119,6,.35);--card-well:rgba(252,247,239,.5);
-  --shadow:0 20px 46px rgba(120,72,20,.18);--grid:rgba(217,119,6,.08);
-  /* —— 玻璃态 —— */
-  --glass-bg:rgba(255,255,255,.38);
-  --glass-bg2:rgba(255,255,255,.56);
-  --glass-end:rgba(255,252,246,.28);
-  --glass-line:rgba(255,255,255,.92);
-  --glass-hi:rgba(255,255,255,.98);
-  --glass-sheen:rgba(255,255,255,.35);
-  --glass-ring:rgba(180,120,60,.12);
-  --glass-shadow:0 2px 4px rgba(120,72,20,.06),0 14px 36px rgba(120,72,20,.16),0 34px 76px rgba(120,72,20,.09);
-  --glass-dlg:0 0 0 1px rgba(180,120,60,.08),0 30px 80px rgba(60,30,10,.28),inset 0 1px 0 rgba(255,255,255,.98);
-  --mesh-a:rgba(245,158,11,.26);--mesh-b:rgba(15,118,110,.16);--mesh-c:rgba(251,146,60,.18);
-  --mesh-tint1:rgba(245,158,11,.08);--mesh-tint2:rgba(15,118,110,.055);
+  --bg:#F5F5F7;--panel:#FFFFFF;--panel2:rgba(255,255,255,.72);--bar:rgba(255,255,255,.78);
+  --border:#D2D2D7;--sepline:rgba(60,60,67,.12);--fg:#1D1D1F;--muted:#6E6E73;
+  --input:#FFFFFF;--rowalt:rgba(0,0,0,.025);--rowhover:rgba(0,0,0,.045);--theadbg:rgba(0,0,0,.03);--theadfg:#86868B;
+  --card-line:transparent;--card-hi:rgba(255,255,255,.95);--card-lift:0 12px 30px rgba(0,0,0,.06);
+  --card-hover-border:rgba(0,0,0,.16);--card-well:#F2F2F7;
+  --shadow:0 20px 46px rgba(0,0,0,.10);--grid:rgba(0,113,227,.06);
+  /* —— 玻璃态：苹果式薄材质，低染色、中性阴影 —— */
+  --glass-bg:rgba(255,255,255,.62);
+  --glass-bg2:rgba(255,255,255,.78);
+  --glass-end:rgba(245,245,247,.46);
+  --glass-line:rgba(255,255,255,.95);
+  --glass-hi:rgba(255,255,255,.99);
+  --glass-sheen:rgba(255,255,255,.40);
+  --glass-ring:rgba(0,0,0,.07);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.08),0 30px 70px rgba(0,0,0,.05);
+  --glass-dlg:0 0 0 1px rgba(0,0,0,.05),0 30px 80px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,1);
+  --mesh-a:rgba(0,113,227,.10);--mesh-b:rgba(94,92,230,.08);--mesh-c:rgba(100,210,255,.10);
+  --mesh-tint1:rgba(0,113,227,.04);--mesh-tint2:rgba(94,92,230,.035);
 }
 html[data-scheme="dark"]{
-  --bg:#1C140D;--panel:#261B12;--panel2:rgba(46,33,22,.58);--bar:rgba(38,27,18,.66);
-  --border:#463322;--sepline:rgba(70,51,34,.7);--fg:#F6EBDD;--muted:#B7A18C;
-  --input:#1F160E;--rowalt:rgba(255,255,255,.04);--rowhover:rgba(255,255,255,.07);--theadbg:rgba(255,255,255,.05);--theadfg:#C6AF95;
-  --card-line:transparent;--card-hi:rgba(255,255,255,.1);--card-lift:0 18px 40px rgba(0,0,0,.5);
-  --card-hover-border:rgba(245,158,11,.4);--card-well:rgba(255,255,255,.04);
-  --shadow:0 22px 50px rgba(0,0,0,.55);--grid:rgba(245,158,11,.08);
-  --glass-bg:rgba(58,42,28,.55);
-  --glass-bg2:rgba(86,62,40,.66);
-  --glass-end:rgba(40,28,18,.42);
-  --glass-line:rgba(255,255,255,.18);
-  --glass-hi:rgba(255,255,255,.18);
-  --glass-sheen:rgba(255,255,255,.09);
-  --glass-ring:rgba(255,255,255,.06);
-  --glass-shadow:0 2px 4px rgba(0,0,0,.16),0 18px 44px rgba(0,0,0,.40),0 40px 80px rgba(0,0,0,.22);
-  --glass-dlg:0 0 0 1px rgba(255,255,255,.05),0 30px 80px rgba(0,0,0,.70),inset 0 1px 0 rgba(255,255,255,.16);
-  --mesh-a:rgba(217,119,6,.24);--mesh-b:rgba(15,118,110,.20);--mesh-c:rgba(251,146,60,.14);
-  --mesh-tint1:rgba(217,119,6,.09);--mesh-tint2:rgba(15,118,110,.09);
+  --bg:#0B0B0D;--panel:#1C1C1E;--panel2:rgba(28,28,30,.72);--bar:rgba(22,22,24,.78);
+  --border:#2C2C2E;--sepline:rgba(255,255,255,.10);--fg:#F5F5F7;--muted:#98989D;
+  --input:#1C1C1E;--rowalt:rgba(255,255,255,.04);--rowhover:rgba(255,255,255,.07);--theadbg:rgba(255,255,255,.05);--theadfg:#A1A1A6;
+  --card-line:transparent;--card-hi:rgba(255,255,255,.08);--card-lift:0 16px 40px rgba(0,0,0,.55);
+  --card-hover-border:rgba(255,255,255,.18);--card-well:rgba(255,255,255,.04);
+  --shadow:0 22px 50px rgba(0,0,0,.60);--grid:rgba(10,132,255,.07);
+  --glass-bg:rgba(28,28,30,.62);
+  --glass-bg2:rgba(44,44,46,.72);
+  --glass-end:rgba(18,18,20,.50);
+  --glass-line:rgba(255,255,255,.12);
+  --glass-hi:rgba(255,255,255,.12);
+  --glass-sheen:rgba(255,255,255,.07);
+  --glass-ring:rgba(255,255,255,.08);
+  --glass-shadow:0 1px 3px rgba(0,0,0,.40),0 16px 40px rgba(0,0,0,.50),0 36px 80px rgba(0,0,0,.35);
+  --glass-dlg:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.70),inset 0 1px 0 rgba(255,255,255,.12);
+  --mesh-a:rgba(10,132,255,.20);--mesh-b:rgba(94,92,230,.16);--mesh-c:rgba(100,210,255,.10);
+  --mesh-tint1:rgba(10,132,255,.07);--mesh-tint2:rgba(94,92,230,.06);
+  /* 暗色下主色提亮一档，标题/徽标渐变用浅蓝，避免深蓝压黑底看不清 */
+  --primary:#0A84FF;--primary2:#409CFF;--primarydim:rgba(10,132,255,.20);
+  --primaryglow:rgba(10,132,255,.32);
+  --titlegrad:linear-gradient(135deg,#0A84FF,#64D2FF);
+  --badgegrad:linear-gradient(180deg,#0A84FF,#0071E3);
+  --accent:#7D7AFF;
 }
 
 /* QR 码专用语义色（二维码必须黑白对比，不跟随主题反色） */
@@ -1075,7 +1082,8 @@ html[data-motion="off"] .skl-row{animation:none}
 .dl-d{width:38px;flex:0 0 auto;color:var(--muted);font-size:9.5px}
 .dl-row .bar{flex:1}
 .dl-v{width:24px;text-align:right;font-family:Consolas,monospace;font-size:10px}
-.callout{padding:9px 11px;border-radius:8px;background:var(--warndim);border-left:3px solid var(--warn);font-size:11px;font-weight:600}
+.callout{padding:9px 11px;border-radius:8px;background:var(--rowalt);border-left:3px solid var(--warn);font-size:11px;font-weight:600}
+html[data-scheme="light"] .callout{background:rgba(178,80,0,.05)}
 .callout .tiny{margin-top:4px;font-weight:400;line-height:1.65}
 .tl-note{font-size:10px;color:var(--muted);line-height:1.7;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
@@ -1360,7 +1368,7 @@ html[data-state="hover"] .donut-tip{display:block}
 .bar-tabs a.on{background:var(--panel);color:var(--fg);font-weight:700;box-shadow:var(--card-lift)}
 
 /* ==========================================================================
-   C 晨光现场 · 精致玻璃态
+   C 清透系统 · 精致玻璃态
    --------------------------------------------------------------------------
    三层：柔光斑背景 → 半透明模糊表面 → 1px 亮边 + 顶缘内高光。
    只作用于设计稿画布（.page）与弹窗，不污染左侧工作台外壳。
@@ -1380,7 +1388,7 @@ html[data-state="hover"] .donut-tip{display:block}
   -webkit-backdrop-filter:blur(20px) saturate(180%);
   backdrop-filter:blur(20px) saturate(180%);
   border-bottom-color:var(--glass-line);
-  box-shadow:0 1px 0 var(--glass-hi),0 8px 24px rgba(120,72,20,.05);
+  box-shadow:0 1px 0 var(--glass-hi),0 8px 24px rgba(0,0,0,.05);
 }
 .page .app-foot{
   background:linear-gradient(0deg,var(--glass-bg2),var(--glass-bg));
@@ -1389,7 +1397,7 @@ html[data-state="hover"] .donut-tip{display:block}
   border-top-color:var(--glass-line);
 }
 
-/* —— 2. 玻璃卡片：暖白渐变 + 背景模糊 + 亮边 —— */
+/* —— 2. 玻璃卡片：中性白渐变 + 背景模糊 + 亮边 —— */
 .page .card,
 .page .kpi,
 .page .stage-tile,
@@ -1421,20 +1429,20 @@ html[data-state="hover"] .donut-tip{display:block}
 .page .card.hoverable:hover{
   border-color:var(--card-hover-border);
   transform:translateY(-2px);
-  box-shadow:0 0 0 1px rgba(217,119,6,.12),var(--glass-shadow),
-             inset 0 1px 0 var(--glass-hi),0 0 0 3px rgba(217,119,6,.06);
+  box-shadow:0 0 0 1px rgba(0,113,227,.14),var(--glass-shadow),
+             inset 0 1px 0 var(--glass-hi),0 0 0 3px rgba(0,113,227,.06);
 }
 .page .card-h .ci{
-  background:linear-gradient(145deg,rgba(245,158,11,.20),rgba(245,158,11,.08));
+  background:linear-gradient(145deg,rgba(0,113,227,.12),rgba(0,113,227,.05));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
 }
-/* KPI 右上角柔光，和大数字形成焦点 */
+/* KPI 右上角柔光，和大数字形成焦点（系统蓝，低饱和不抢数字） */
 .page .kpis .kpi:first-child::after{
   content:"";position:absolute;right:-46px;top:-64px;width:150px;height:150px;border-radius:50%;
-  background:radial-gradient(circle,rgba(245,158,11,.22),transparent 68%);
+  background:radial-gradient(circle,rgba(0,113,227,.16),transparent 68%);
   pointer-events:none;
 }
-.page .kpis .kpi.accent:first-child::after{background:radial-gradient(circle,rgba(15,118,110,.14),transparent 68%)}
+.page .kpis .kpi.accent:first-child::after{background:radial-gradient(circle,rgba(94,92,230,.14),transparent 68%)}
 
 /* —— 3. 表格与按钮：让玻璃里的内容也“轻”下来 —— */
 .page .tbl th{
@@ -1442,8 +1450,8 @@ html[data-state="hover"] .donut-tip{display:block}
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
 }
 .page .btn.primary{
-  background:linear-gradient(135deg,#F59E0B,#D97706 55%,#B45309);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 8px 20px rgba(217,119,6,.28);
+  background:linear-gradient(180deg,#0A84FF,#0071E3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 8px 20px rgba(0,113,227,.24);
 }
 .page .btn.ghost{
   background:linear-gradient(180deg,var(--glass-bg2),var(--glass-bg));
@@ -1464,7 +1472,7 @@ html[data-state="hover"] .donut-tip{display:block}
   background:linear-gradient(180deg,var(--glass-bg2),var(--glass-bg));
   -webkit-backdrop-filter:blur(24px) saturate(190%);
   backdrop-filter:blur(24px) saturate(190%);
-  box-shadow:0 0 0 1px var(--glass-ring),0 12px 34px rgba(120,72,20,.14),inset 0 1px 0 var(--glass-hi);
+  box-shadow:0 0 0 1px var(--glass-ring),0 12px 34px rgba(0,0,0,.10),inset 0 1px 0 var(--glass-hi);
 }
 .page .nav-i{
   flex:0 0 auto;padding:8px 17px;border-radius:99px;
@@ -1472,9 +1480,9 @@ html[data-state="hover"] .donut-tip{display:block}
 }
 .page .nav-i:hover{background:var(--glass-bg2);color:var(--fg)}
 .page .nav-i.active{
-  background:linear-gradient(135deg,#F59E0B,#D97706 60%,#B45309);
+  background:linear-gradient(180deg,#0A84FF,#0071E3);
   color:#fff;border-color:transparent;font-weight:700;
-  box-shadow:0 6px 16px rgba(217,119,6,.30),inset 0 1px 0 rgba(255,255,255,.38);
+  box-shadow:0 6px 16px rgba(0,113,227,.26),inset 0 1px 0 rgba(255,255,255,.30);
 }
 .page .nav-i[style*="margin-top:auto"]{margin-top:0 !important}
 
@@ -1500,7 +1508,7 @@ html[data-state="hover"] .donut-tip{display:block}
   -webkit-backdrop-filter:blur(22px) saturate(180%);
   backdrop-filter:blur(22px) saturate(180%);
   border-top-color:var(--glass-line);
-  box-shadow:0 -10px 26px rgba(120,72,20,.07),inset 0 1px 0 var(--glass-hi);
+  box-shadow:0 -10px 26px rgba(0,0,0,.06),inset 0 1px 0 var(--glass-hi);
 }
 .page .ph-actionbar{
   background:linear-gradient(0deg,var(--glass-bg2),var(--glass-bg));
@@ -1520,16 +1528,16 @@ html[data-state="hover"] .donut-tip{display:block}
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 .page .ph-tab .fab{
-  box-shadow:0 8px 22px rgba(217,119,6,.36),inset 0 1px 0 rgba(255,255,255,.4);
+  box-shadow:0 8px 22px rgba(0,113,227,.32),inset 0 1px 0 rgba(255,255,255,.4);
 }
 
 /* —— 6. 弹窗：玻璃面板 + 背景虚化 —— */
 .modal-layer{
-  background:rgba(28,18,10,.30);
+  background:rgba(0,0,0,.28);
   -webkit-backdrop-filter:blur(5px) saturate(110%);
   backdrop-filter:blur(5px) saturate(110%);
 }
-html[data-scheme="dark"] .modal-layer{background:rgba(0,0,0,.44)}
+html[data-scheme="dark"] .modal-layer{background:rgba(0,0,0,.52)}
 .dlg{
   background:linear-gradient(150deg,var(--glass-bg2) 0%,var(--glass-bg) 58%,var(--glass-end) 100%);
   -webkit-backdrop-filter:blur(30px) saturate(185%);
@@ -1538,11 +1546,108 @@ html[data-scheme="dark"] .modal-layer{background:rgba(0,0,0,.44)}
   box-shadow:var(--glass-dlg);
 }
 
-/* —— 7. 细节：滚动条与选中态跟随暖色 —— */
-.page ::-webkit-scrollbar-thumb{background:rgba(180,120,60,.26);border:2px solid transparent;background-clip:padding-box}
-.page ::-webkit-scrollbar-thumb:hover{background:rgba(180,120,60,.42)}
+/* —— 7. 细节：滚动条跟系统中性灰，不再带暖棕偏色 —— */
+.page ::-webkit-scrollbar-thumb{background:rgba(60,60,67,.22);border:2px solid transparent;background-clip:padding-box}
+.page ::-webkit-scrollbar-thumb:hover{background:rgba(60,60,67,.36)}
 html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14)}
 html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24)}
+
+/* ==========================================================================
+   线性图标系统（SF Symbols 风格）
+   - 纯 CSS mask + currentColor：图标颜色自动跟随父级 color，
+     明暗主题、选中态、状态色（ok/warn/ng）都不用出第二套资源。
+   - 尺寸 = 1em，随 font-size 缩放；小容器（.ci/.pt-ico/.sd）单独校准。
+   - 用法：<i class="ico i-home"></i>；页面里不再使用 ⌂ ◈ ▤ 这类几何字符。
+   ========================================================================== */
+i.ico{
+  display:inline-block;width:1em;height:1em;flex:0 0 auto;vertical-align:-.14em;
+  background:currentColor;border:0;border-radius:0;
+  -webkit-mask:var(--ico) center/contain no-repeat;
+          mask:var(--ico) center/contain no-repeat;
+}
+i.ico.i-plus{vertical-align:-.13em}
+/* 导航/卡片头/手机底栏：字符原来按字号渲染，这里补半档，避免线性图标显得偏小 */
+.page .nav-i i.ico{width:14px;height:14px;vertical-align:-.18em}
+.page .card-h .ci i.ico{width:13px;height:13px;vertical-align:0}
+.page .ph-tab .ic i.ico{width:17px;height:17px;vertical-align:0}
+.page .ph-tab .fab i.ico{width:19px;height:19px;vertical-align:0}
+.page .ph-input i.ico{width:13px;height:13px;vertical-align:0}
+.page .dlg-title .ic i.ico{width:15px;height:15px;vertical-align:0}
+.page .focus-ico i.ico{width:17px;height:17px;vertical-align:0}
+.page .empty-ico i.ico{width:22px;height:22px;vertical-align:0}
+.page .pt-ico i.ico{width:9px;height:9px;vertical-align:0}
+.page .btn i.ico{width:13px;height:13px;vertical-align:-.16em;margin-right:5px}
+.page .pg i.ico{width:10px;height:10px;vertical-align:0}
+/* 小圆点里的对勾：14px 圆内只有 9px 可用，字符与图标都按 9px 校准 */
+.page .stageitem .sd i.ico{width:9px;height:9px;vertical-align:0}
+.page .ph-stage .dot i.ico{width:9px;height:9px;vertical-align:0}
+/* 下拉选择器：chevron 靠右收尾 */
+.page .tin.sel i.ico{margin-left:auto;width:11px;height:11px;color:var(--muted)}
+/* 手机状态栏信号：两格/三格用透明度区分，不再用 ▮ 方块 */
+.page .ph-status i.ico.i-signal{width:13px;height:11px;opacity:.9}
+.page .ph-status i.ico.i-signal.s2{opacity:.55}
+
+/* —— 图标数据（data URI 由 make_icons.py 生成；改图标改脚本，不手改这里） —— */
+i.ico.i-home{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3.4%2010.9%2012%203.5l8.6%207.4v8.2a1.3%201.3%200%200%201-1.3%201.3h-4.2v-6.3H8.9v6.3H4.7a1.3%201.3%200%200%201-1.3-1.3z%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-grid{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273.4%27%20y%3D%273.4%27%20width%3D%277.3%27%20height%3D%277.3%27%20rx%3D%272.2%27%2F%3E%3Crect%20x%3D%2713.3%27%20y%3D%273.4%27%20width%3D%277.3%27%20height%3D%277.3%27%20rx%3D%272.2%27%2F%3E%3Crect%20x%3D%273.4%27%20y%3D%2713.3%27%20width%3D%277.3%27%20height%3D%277.3%27%20rx%3D%272.2%27%2F%3E%3Crect%20x%3D%2713.3%27%20y%3D%2713.3%27%20width%3D%277.3%27%20height%3D%277.3%27%20rx%3D%272.2%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-list{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%274.7%27%20cy%3D%276.4%27%20r%3D%271.1%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Ccircle%20cx%3D%274.7%27%20cy%3D%2712%27%20r%3D%271.1%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Ccircle%20cx%3D%274.7%27%20cy%3D%2717.6%27%20r%3D%271.1%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M8.8%206.4h11.8M8.8%2012h11.8M8.8%2017.6h11.8%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-swap{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3.8%209h12.4M12.6%205.4%2016.2%209l-3.6%203.6%27%2F%3E%3Cpath%20d%3D%27M20.2%2015H7.8M11.4%2011.4%207.8%2015l3.6%203.6%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-chart{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3.8%2020.4h16.4%27%2F%3E%3Cpath%20d%3D%27M7.4%2020.4v-7.2M12%2020.4V4.4M16.6%2020.4v-9.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-gear{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10.4%203.4h3.2l.5%202.5c.7.3%201.3.7%201.9%201.2l2.4-.9%201.6%202.8-1.9%201.7c.1.4.1.9.1%201.3s0%20.9-.1%201.3l1.9%201.7-1.6%202.8-2.4-.9c-.6.5-1.2.9-1.9%201.2l-.5%202.5h-3.2l-.5-2.5c-.7-.3-1.3-.7-1.9-1.2l-2.4.9L3%2017.2l1.9-1.7c-.1-.4-.1-.9-.1-1.3s0-.9.1-1.3L3%2011.2%204.6%208.4l2.4.9c.6-.5%201.2-.9%201.9-1.2z%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%272.9%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-menu{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3.8%206.6h16.4M3.8%2012h16.4M3.8%2017.4h16.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-photo{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273.3%27%20y%3D%274.6%27%20width%3D%2717.4%27%20height%3D%2714.8%27%20rx%3D%272.6%27%2F%3E%3Cpath%20d%3D%27M3.3%2016.2%208.9%2010.6l4.4%204.4%203.1-3.1%204.3%204.3%27%2F%3E%3Ccircle%20cx%3D%278.2%27%20cy%3D%278.7%27%20r%3D%271.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-clock{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.6%27%2F%3E%3Cpath%20d%3D%27M12%207.1V12l3.6%202.1%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-bars{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4.2%208.4h15.6M4.2%2012h10.4M4.2%2015.6h7%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-doc{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275.1%27%20y%3D%272.6%27%20width%3D%2713.8%27%20height%3D%2718.8%27%20rx%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M8.5%207.4h7M8.5%2012h7M8.5%2016.6h4.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-chip{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276.6%27%20y%3D%276.6%27%20width%3D%2710.8%27%20height%3D%2710.8%27%20rx%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M9.6%203.2v3.4M14.4%203.2v3.4M9.6%2017.4v3.4M14.4%2017.4v3.4M3.2%209.6h3.4M3.2%2014.4h3.4M17.4%209.6h3.4M17.4%2014.4h3.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-pie{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203.4a8.6%208.6%200%201%200%208.6%208.6H12z%27%2F%3E%3Cpath%20d%3D%27M14.7%203.8a8.6%208.6%200%200%201%205.5%205.5h-5.5z%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-people{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279%27%20cy%3D%278.3%27%20r%3D%273.3%27%2F%3E%3Cpath%20d%3D%27M2.7%2020.2c0-3.6%202.8-5.9%206.3-5.9s6.3%202.3%206.3%205.9%27%2F%3E%3Cpath%20d%3D%27M16.2%205.5a3.3%203.3%200%200%201%200%205.9%27%2F%3E%3Cpath%20d%3D%27M17.9%2014.6c2.1.7%203.4%202.4%203.4%204.7%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-warning{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203.6%2021.4%2020.2H2.6z%27%2F%3E%3Cpath%20d%3D%27M12%209.4v4.4%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2717.1%27%20r%3D%27.95%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-pencil{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4.3%2020.3v-3.6L15.7%205.3a2.3%202.3%200%200%201%203.2%203.2L7.5%2019.9z%27%2F%3E%3Cpath%20d%3D%27M13.9%207.1l3.2%203.2%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-info{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.6%27%2F%3E%3Cpath%20d%3D%27M12%2010.9v5.5%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%277.5%27%20r%3D%27.95%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-ellipsis{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%275.6%27%20cy%3D%2712%27%20r%3D%271.5%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%271.5%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Ccircle%20cx%3D%2718.4%27%20cy%3D%2712%27%20r%3D%271.5%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-person{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278.1%27%20r%3D%273.7%27%2F%3E%3Cpath%20d%3D%27M4.8%2020.4c0-4%203.2-6.6%207.2-6.6s7.2%202.6%207.2%206.6%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-lock{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274.9%27%20y%3D%2710.4%27%20width%3D%2714.2%27%20height%3D%2710.1%27%20rx%3D%272.6%27%2F%3E%3Cpath%20d%3D%27M8.2%2010.4V7.7a3.8%203.8%200%200%201%207.6%200v2.7%27%2F%3E%3Cpath%20d%3D%27M12%2014.4v2.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-search{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2710.6%27%20cy%3D%2710.6%27%20r%3D%276.4%27%2F%3E%3Cpath%20d%3D%27M15.4%2015.4%2020.4%2020.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-keyboard{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%272.5%27%20y%3D%276.3%27%20width%3D%2719%27%20height%3D%2711.4%27%20rx%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M6%2010h.01M9.4%2010h.01M12.8%2010h.01M16.2%2010h.01M6%2013.4h.01M9.4%2013.4h.01M12.8%2013.4h.01M16.2%2013.4h.01M7.6%2016.4h8.8%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-plus{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204.7v14.6M4.7%2012h14.6%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-check{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4.8%2012.6%209.4%2017.2%2019.2%206.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-xmark{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6.2%206.2%2017.8%2017.8M17.8%206.2%206.2%2017.8%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-chevleft{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14.6%205.2%207.8%2012l6.8%206.8%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-chevright{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9.4%205.2%2016.2%2012l-6.8%206.8%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-chevdown{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5.6%209.2%2012%2015.6%2018.4%209.2%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-dotfill{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274.2%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-dotline{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278.2%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-arrowup{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2020V5.2M6.4%2010.8%2012%205.2l5.6%205.6%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-arrowright{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3.6%2012h16.6M14.6%206.4%2020.2%2012l-5.6%205.6%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-arrowleft{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20.4%2012H3.8M9.4%205.6%203.8%2012l5.6%206.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-import{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203.6v10.4M7.9%2010%2012%2014.1%2016.1%2010%27%2F%3E%3Cpath%20d%3D%27M4.6%2016.4v2.2a1.5%201.5%200%200%200%201.5%201.5h11.8a1.5%201.5%200%200%200%201.5-1.5v-2.2%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-sync{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%204.4v15.2M7.9%208.5%2012%204.4l4.1%204.1M7.9%2015.5%2012%2019.6l4.1-4.1%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-qrcode{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273.4%27%20y%3D%273.4%27%20width%3D%276.6%27%20height%3D%276.6%27%20rx%3D%271.8%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%273.4%27%20width%3D%276.6%27%20height%3D%276.6%27%20rx%3D%271.8%27%2F%3E%3Crect%20x%3D%273.4%27%20y%3D%2714%27%20width%3D%276.6%27%20height%3D%276.6%27%20rx%3D%271.8%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2714%27%20width%3D%272.8%27%20height%3D%272.8%27%20rx%3D%27.6%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Crect%20x%3D%2717.8%27%20y%3D%2717.8%27%20width%3D%272.8%27%20height%3D%272.8%27%20rx%3D%27.6%27%20fill%3D%27black%27%20stroke%3D%27none%27%2F%3E%3Cpath%20d%3D%27M14%2020.6h1.5M20.6%2014v1.5%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-phone{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276.7%27%20y%3D%272.5%27%20width%3D%2710.6%27%20height%3D%2719%27%20rx%3D%272.7%27%2F%3E%3Cpath%20d%3D%27M10.6%205.1h2.8%27%2F%3E%3Cpath%20d%3D%27M10.3%2018.7h3.4%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-camera{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%209h3.2l1.9-2.7h7.8L17.8%209H21a1.4%201.4%200%200%201%201.4%201.4v7.4A1.4%201.4%200%200%201%2021%2019.2H3a1.4%201.4%200%200%201-1.4-1.4v-7.4A1.4%201.4%200%200%201%203%209z%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713.8%27%20r%3D%273.5%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-copy{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%278.6%27%20y%3D%278.6%27%20width%3D%2711.8%27%20height%3D%2711.8%27%20rx%3D%272.6%27%2F%3E%3Cpath%20d%3D%27M15.4%208.6V5.8a2.2%202.2%200%200%200-2.2-2.2H5.8a2.2%202.2%200%200%200-2.2%202.2v7.4a2.2%202.2%200%200%200%202.2%202.2h2.8%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-split{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273.4%27%20y%3D%275.4%27%20width%3D%2717.2%27%20height%3D%2713.2%27%20rx%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M12%205.4v13.2%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-signal{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2019v-3M8.7%2019v-6.4M13.4%2019v-9.8M18.1%2019v-13%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-moon{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20.6%2014.8A8.9%208.9%200%200%201%209.2%203.4a8.9%208.9%200%201%200%2011.4%2011.4z%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-sun{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274.1%27%2F%3E%3Cpath%20d%3D%27M12%202.5v2.2M12%2019.3v2.2M2.5%2012h2.2M19.3%2012h2.2M5.3%205.3l1.6%201.6M17.1%2017.1l1.6%201.6M18.7%205.3l-1.6%201.6M6.9%2017.1l-1.6%201.6%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-minus{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012h14%27%2F%3E%3C%2Fsvg%3E")}
+i.ico.i-square{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275.2%27%20y%3D%275.2%27%20width%3D%2713.6%27%20height%3D%2713.6%27%20rx%3D%272.2%27%2F%3E%3C%2Fsvg%3E")}
+
+/* ==========================================================================
+   品牌图标与下拉箭头（2026-12 主色重设计）
+   - 顶栏 app-logo 原来是字符（司 / ▤ / ⇤ / ◱），统一成磁勺 SVG，
+     与 Android 启动图标、桌面 app.ico 同一几何、同一系统蓝。
+   - .sel 的箭头原来是 content:"▾" 字符，换成线性 chevron，与图标系统同描边。
+   ========================================================================== */
+.page .app-logo .app-brand{width:100%;height:100%;display:block;border-radius:7px}
+.sel::after{
+  content:"";position:absolute;right:8px;top:50%;width:9px;height:9px;
+  transform:translateY(-50%);background:currentColor;color:var(--muted);
+  -webkit-mask:url("%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5.4%209.2%2012%2015.8%2018.6%209.2%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+          mask:url("%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5.4%209.2%2012%2015.8%2018.6%209.2%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  pointer-events:none;
+}
 
 </style>
 </head>
@@ -1568,7 +1673,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <div class="tb-sp"></div>
     <span class="tb-label">方案</span>
     <div class="tb-group" id="varbtns">
-      <button class="tb-varbtn on" data-variant="c" title="C 晨光现场 · 玻璃态 · 底部 Dock">C</button>
+      <button class="tb-varbtn on" data-variant="c" title="C 清透系统 · 玻璃态 · 底部 Dock">C</button>
     </div>
     <button class="tb-mini" id="stackBtn" title="切换目标技术栈（规范视图的落地映射以此为主）">WinForms</button>
     <button class="tb-mini" id="schemeBtn" title="切换深色 / 浅色">☀ 浅色</button>
@@ -1608,7 +1713,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="总项目号放最显眼的位置，分项目号用等宽字体逐个列出|分项目卡片直接带设备/问题/倒挂/照片四个数，点卡片进预览|照片数单独标注“演示值”，不把历史 Excel 数据说成有照片">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⌂</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">总项目总览<span>P7391 · Program Overview</span></div>
             <div class="app-status">
               <span class="st info"><i class="dot"></i>3 个分项目</span>
@@ -1617,19 +1722,19 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
-              <button class="btn ghost sm" data-open="dlg-subproject">＋ 新建分项目</button>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
+              <button class="btn ghost sm" data-open="dlg-subproject"><i class="ico i-plus"></i>新建分项目</button>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
               <div class="user-chip"><span class="av">刘</span>王工</div>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i active"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i active"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <!-- 总项目头卡 -->
@@ -1712,7 +1817,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <!-- 图表区：问题分布（SVG 分段，悬停浮起 + 气泡） + 阶段填写率 -->
               <div class="viz-grid" style="flex:1;min-height:0">
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◔</span><b>问题分布</b><span class="sp"></span><span class="tag">36 条</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-pie"></i></span><b>问题分布</b><span class="sp"></span><span class="tag">36 条</span></div>
                   <div class="card-b" style="gap:13px;justify-content:center">
                     <div class="donut-wrap">
                       <!-- SVG 分段（原 conic-gradient 无法分段 hover）：12 点起顺时针，
@@ -1721,7 +1826,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                       <svg class="donut-svg" viewBox="0 0 170 170">
                         <path class="dseg d1" d="M 85 21 A 64 64 0 0 1 116.9 140.5" stroke="var(--primary)"/>
                         <path class="dseg d2" d="M 116.9 140.5 A 64 64 0 0 1 35.9 126.1" stroke="var(--primary2)"/>
-                        <path class="dseg d3" d="M 35.9 126.1 A 64 64 0 0 1 73.8 22.0" stroke="var(--warn)"/>
+                        <path class="dseg d3" d="M 35.9 126.1 A 64 64 0 0 1 73.8 22.0" stroke="var(--chart3)"/>
                         <path class="dseg d4" d="M 73.8 22.0 A 64 64 0 0 1 85 21" stroke="var(--muted)"/>
                       </svg>
                       <div class="donut-c"><b>36</b><span>条问题</span></div>
@@ -1734,7 +1839,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                     <div class="viz-legend">
                       <div class="vl-row"><i class="vl-dot" style="background:var(--primary)"></i><span class="vl-n">P7391-01</span><span>10 台 · 15 条</span><b>41.7%</b></div>
                       <div class="vl-row"><i class="vl-dot" style="background:var(--primary2)"></i><span class="vl-n">P7391-02</span><span>8 台 · 8 条</span><b>22.2%</b></div>
-                      <div class="vl-row"><i class="vl-dot" style="background:var(--warn)"></i><span class="vl-n">P7391-03</span><span>12 台 · 12 条</span><b>33.3%</b></div>
+                      <div class="vl-row"><i class="vl-dot" style="background:var(--chart3)"></i><span class="vl-n">P7391-03</span><span>12 台 · 12 条</span><b>33.3%</b></div>
                       <div class="vl-row"><i class="vl-dot" style="background:var(--muted)"></i><span class="vl-n">待确认</span><span>1 台 · 1 条</span><b>2.8%</b></div>
                     </div>
                   </div>
@@ -1742,7 +1847,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 </div>
 
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">▥</span><b>阶段填写率</b><span class="sp"></span><span class="tiny muted">责任人填写 / 36</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-bars"></i></span><b>阶段填写率</b><span class="sp"></span><span class="tiny muted">责任人填写 / 36</span></div>
                   <div class="card-b" style="gap:14px;justify-content:space-evenly">
                     <div class="rate lg" style="flex:1;justify-content:center">
                       <div class="rate-row"><span class="rn">方案确定</span><div class="bar"><i style="width:91.7%"></i></div><span class="rv">33 / 36</span><span class="rs part">部分</span></div>
@@ -1782,7 +1887,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="设备清单与问题预览同屏，不来回跳页|选中行高亮，右侧固定展示这台设备的全部问题|照片缩略图直接贴在问题点旁，点“查看”进台账">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">◱</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">P7391-01<span>分项目预览 · 10 台设备</span></div>
             <div class="app-status">
               <span class="st info"><i class="dot"></i>15 条问题</span>
@@ -1792,18 +1897,18 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <div class="app-right">
               <button class="btn ghost sm" data-go="projects">← 总项目</button>
               <button class="btn ghost sm" data-go="export">导出本分项目</button>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
               <div class="user-chip"><span class="av">刘</span>王工</div>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i active" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i active" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:11px">
               <div class="crumbbar">
@@ -1830,7 +1935,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <!-- 左：设备清单 -->
                 <div class="card pad0 col" style="min-height:0">
                   <div class="card-h band" style="margin:0">
-                    <span class="ci">▤</span><b>设备清单</b><span class="tag">10 台</span>
+                    <span class="ci"><i class="ico i-list"></i></span><b>设备清单</b><span class="tag">10 台</span>
                     <span class="sp"></span>
                     <span class="tiny muted">点行查看该设备问题点</span>
                   </div>
@@ -1869,7 +1974,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <!-- 右：选中设备的问题点 -->
                 <div class="card pad0 qpanel" style="min-height:0">
                   <div class="card-h band" style="margin:0">
-                    <span class="ci">◉</span><b class="mono">P7391106</b>
+                    <span class="ci"><i class="ico i-chip"></i></span><b class="mono">P7391106</b>
                     <span class="tag">3 条问题</span>
                     <span class="sp"></span>
                     <span class="tag warn">倒挂 1</span>
@@ -1899,9 +2004,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
                     <div class="ph-sec" style="margin:2px 0 0;font-size:10px">现场照片<span class="sp"></span><span class="tiny muted">11-22 上传 · 演示</span></div>
                     <div class="photo-strip" style="margin-top:0">
-                      <a class="photo-thumb a" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-n">1/6</span><span class="pt-cap">夹爪间隙 3.2 mm</span></a>
-                      <a class="photo-thumb b" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-n">2/6</span><span class="pt-cap">机器人等待位</span></a>
-                      <a class="photo-thumb add" data-open="dlg-photo" style="width:70px;height:84px;display:flex"><i style="font-style:normal;font-size:11px">⋯</i><span>全部 6 张</span></a>
+                      <a class="photo-thumb a" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">1/6</span><span class="pt-cap">夹爪间隙 3.2 mm</span></a>
+                      <a class="photo-thumb b" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">2/6</span><span class="pt-cap">机器人等待位</span></a>
+                      <a class="photo-thumb add" data-open="dlg-photo" style="width:70px;height:84px;display:flex"><i style="font-style:normal;font-size:11px"><i class="ico i-ellipsis"></i></i><span>全部 6 张</span></a>
                     </div>
                   </div>
                   <div class="card-f" style="margin:0;border-radius:0">
@@ -1964,7 +2069,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <div class="formrow"><label>密码</label><div class="tin">••••••••</div></div>
                 <div class="formrow"><label>数据文件</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\data\sinan.db</div></div>
                 <div class="formrow" style="margin-bottom:12px"><label></label>
-                  <label class="chk"><i>✓</i>记住工号</label>
+                  <label class="chk"><i><i class="ico i-check"></i></i>记住工号</label>
                   <span class="sp"></span>
                   <span class="tiny muted">首次登录后请修改默认密码</span>
                 </div>
@@ -1989,7 +2094,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   <div class="login-s">注册后即可登录本机工作台，账号保存于桌面数据库</div>
                 </div>
                 <div style="display:flex;justify-content:center;margin:2px 0 12px">
-                  <div class="avatar-pick"><span>＋</span><i>头像（可选）</i></div>
+                  <div class="avatar-pick"><span><i class="ico i-plus"></i></span><i>头像（可选）</i></div>
                 </div>
                 <div class="formrow"><label>工号</label><div class="tin mono" style="font-size:10.5px;color:var(--muted)">3–32 位字母 / 数字 / 下划线</div></div>
                 <div class="formrow"><label>昵称</label><div class="tin">王工</div></div>
@@ -2015,7 +2120,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="顶部焦点卡只放“今天必须看的一件事”|KPI 用真实体检数字，不做无来源图表|右侧风险清单逐条可点，直接进对应问题">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">司</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">工作台总览<span>P7391 · 3 个分项目</span></div>
             <div class="app-status">
               <span class="st ok"><i class="dot"></i>本地库正常</span>
@@ -2023,26 +2128,26 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <span class="st warn"><i class="dot"></i>5 条计划倒挂</span>
             </div>
             <div class="app-right">
-              <span class="plno" data-go="projects" style="cursor:pointer" title="返回总项目总览">P7391 ›</span>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
-              <button class="icon-btn" title="系统设置" data-go="settings">⚙</button>
+              <span class="plno" data-go="projects" style="cursor:pointer" title="返回总项目总览">P7391 <i class="ico i-chevright"></i></span>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
+              <button class="icon-btn" title="系统设置" data-go="settings"><i class="ico i-gear"></i></button>
               <div class="user-chip"><span class="av">刘</span>王工</div>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i active"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i active"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main">
               <div class="state-block" data-for="default" data-display="contents">
               <!-- 焦点卡：一屏只允许一张 -->
               <div class="card top" style="display:flex;align-items:center;gap:16px;padding:13px 16px">
-                <div class="focus-ico">◷</div>
+                <div class="focus-ico"><i class="ico i-clock"></i></div>
                 <div style="min-width:0">
                   <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
                     计划倒挂 5 条
@@ -2065,7 +2170,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="grid-2" style="flex:1;min-height:0">
                 <!-- 左：阶段填写率 + 负载 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">▥</span><b>四阶段填写率</b><span class="sp"></span><span class="mono tiny">n = 36</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-bars"></i></span><b>四阶段填写率</b><span class="sp"></span><span class="mono tiny">n = 36</span></div>
                   <div class="card-b" style="gap:11px;justify-content:center">
                     <div class="stage-grid" style="flex:1;align-content:center">
                       <div class="stage-tile">
@@ -2098,7 +2203,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
                 <!-- 右：责任人负载 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◍</span><b>责任人任务量</b><span class="sp"></span><span class="tag on">按阶段计数</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-people"></i></span><b>责任人任务量</b><span class="sp"></span><span class="tag on">按阶段计数</span></div>
                   <div class="card-b" style="gap:8px">
                     <div class="barrow"><span class="nm">王工</span><div class="bar"><i style="width:100%"></i></div><span class="vv">6</span></div>
                     <div class="barrow"><span class="nm">陈工</span><div class="bar"><i style="width:83.3%"></i></div><span class="vv">5</span></div>
@@ -2119,7 +2224,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
               <!-- 底部：风险清单 -->
               <div class="card pad0" style="flex:0 0 auto">
-                <div class="card-h band"><span class="ci">⚠</span><b>数据待处理</b><span class="sp"></span><span class="tiny muted">来自本次导入体检，处理一条少一条</span></div>
+                <div class="card-h band"><span class="ci"><i class="ico i-warning"></i></span><b>数据待处理</b><span class="sp"></span><span class="tiny muted">来自本次导入体检，处理一条少一条</span></div>
                 <div class="rows">
                   <div class="r"><span class="tag ng">倒挂</span><span style="font-weight:600">5 条计划时间倒挂</span><span class="sp"></span><span class="mono tiny">018 / 024 / 030 …</span><button class="btn ghost sm" data-go="issues">去校正</button></div>
                   <div class="r"><span class="tag warn">文本</span><span style="font-weight:600">4 处计划列写成“已下图”</span><span class="sp"></span><span class="mono tiny">010 / 013 / 034 / 048</span><button class="btn ghost sm" data-go="import">去转换</button></div>
@@ -2133,7 +2238,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <!-- 空态：只有当台账为空时显示（演示用状态切换） -->
               <div class="state-block" data-for="empty" data-display="contents">
                 <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
-                  <div class="empty-ico">⇥</div>
+                  <div class="empty-ico"><i class="ico i-swap"></i></div>
                   <div style="font-size:14px;font-weight:700">台账还是空的</div>
                   <div class="tiny muted" style="max-width:360px;line-height:1.7">第一次使用请导入客户原表。系统会自动探测表头、预览 36 条问题与 5 条倒挂，确认后才写库。</div>
                   <button class="btn primary" data-go="import">导入 Excel 原表</button>
@@ -2160,22 +2265,22 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="筛选一行放完，只有“搜索”是主操作|倒挂与文本异常用行内徽标，不整行染色|表格纵向滚动，表头与分页条固定">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">▤</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">问题台账<span>P7391 · 36 条 · 分项目可筛</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
               <button class="btn ghost sm" data-go="export">导出</button>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i active"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i active"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:10px">
               <!-- 筛选卡 -->
@@ -2186,11 +2291,11 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   <span class="tiny muted">共 36 条 · 5 条倒挂</span>
                 </div>
                 <div class="row" style="gap:8px;flex-wrap:nowrap">
-                  <div class="tin" style="flex:1 1 210px"><span class="mag">⌕</span><span class="ph">搜索问题 / 机台号 / 责任人…</span></div>
-                  <div class="tin sel" style="flex:0 0 126px">P7391 总项目 ▾</div>
-                  <div class="tin sel" style="flex:0 0 122px">全部责任人 ▾</div>
-                  <div class="tin sel" style="flex:0 0 104px">全部状态 ▾</div>
-                  <button class="btn ghost sm" title="设备、阶段、照片、完成情况">更多筛选 ▾</button>
+                  <div class="tin" style="flex:1 1 210px"><span class="mag"><i class="ico i-search"></i></span><span class="ph">搜索问题 / 机台号 / 责任人…</span></div>
+                  <div class="tin sel" style="flex:0 0 126px">P7391 总项目</div>
+                  <div class="tin sel" style="flex:0 0 122px">全部责任人</div>
+                  <div class="tin sel" style="flex:0 0 104px">全部状态</div>
+                  <button class="btn ghost sm" title="设备、阶段、照片、完成情况">更多筛选  <i class="ico i-chevdown"></i></button>
                   <button class="btn ghost sm">重置</button>
                 </div>
                 <div class="row" style="gap:6px;margin-top:8px">
@@ -2206,7 +2311,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <!-- 表格卡 -->
                 <div class="card pad0" style="flex:1;min-height:0;display:flex;flex-direction:column">
                   <div class="card-h band" style="margin:0">
-                    <span class="ci">▤</span><b>问题清单</b>
+                    <span class="ci"><i class="ico i-list"></i></span><b>问题清单</b>
                     <span class="tag">36 条</span>
                     <span class="tag warn">13 倒挂</span>
                     <span class="sp"></span>
@@ -2367,9 +2472,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                     <span class="tiny muted">共 36 条 · 每页 15 条</span>
                     <span class="sp"></span>
                     <div class="pager">
-                      <button class="pg" disabled>‹</button>
+                      <button class="pg" disabled><i class="ico i-chevleft"></i></button>
                       <button class="pg on">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">4</button>
-                      <button class="pg">›</button>
+                      <button class="pg"><i class="ico i-chevright"></i></button>
                       <span class="tiny muted">1–15 / 36</span>
                     </div>
                   </div>
@@ -2379,7 +2484,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <!-- 空态 -->
               <div class="state-block" data-for="empty" data-display="contents">
                 <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
-                  <div class="empty-ico">▤</div>
+                  <div class="empty-ico"><i class="ico i-list"></i></div>
                   <div style="font-size:14px;font-weight:700">没有匹配的问题</div>
                   <div class="tiny muted">试试清空关键词，或把“计划倒挂”快捷视图关掉。</div>
                   <button class="btn ghost">清空筛选</button>
@@ -2414,7 +2519,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="顶部摘要卡固定机台/问题/措施，滚动时不丢上下文|阶段卡按业务顺序排，不按数据库字段排|右侧只放“会改变决策”的信息：倒挂、机台、审计">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">▤</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">P7391-009<span>问题详情 · P7391106</span></div>
             <div class="app-status">
               <span class="st info"><i class="dot"></i>装配中</span>
@@ -2428,12 +2533,12 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i active" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i active" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <!-- 摘要卡 -->
@@ -2453,7 +2558,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="grid-detail" style="flex:1;min-height:0">
                 <!-- 左：四阶段 -->
                 <div class="card col" style="min-height:0;overflow:hidden">
-                  <div class="card-h"><span class="ci">◷</span><b>四阶段推进</b><span class="sp"></span><span class="tiny muted">空白 ≠ 不适用；“/”才是跳过</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-clock"></i></span><b>四阶段推进</b><span class="sp"></span><span class="tiny muted">空白 ≠ 不适用；“/”才是跳过</span></div>
                   <div class="card-b" style="gap:0;overflow:auto">
                     <div class="stageitem">
                       <span class="sd"></span><span class="sn">方案确定</span>
@@ -2461,7 +2566,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                       <span class="sdd">—</span><span class="muted">未填</span><span class="tag">空白</span>
                     </div>
                     <div class="stageitem done">
-                      <span class="sd">✓</span><span class="sn">设计下图</span>
+                      <span class="sd"><i class="ico i-check"></i></span><span class="sn">设计下图</span>
                       <span class="so">何工</span>
                       <span class="sdd">2026-11-05</span><span class="muted">已完成</span><span class="tag ok">完成</span>
                     </div>
@@ -2471,7 +2576,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                       <span class="sdd">—</span><span class="muted">未填</span><span class="tag">空白</span>
                     </div>
                     <div class="stageitem cur">
-                      <span class="sd">●</span><span class="sn">装配调试</span>
+                      <span class="sd"><i class="ico i-dotfill"></i></span><span class="sn">装配调试</span>
                       <span class="so">王工 / 冯工</span>
                       <span class="sdd">2026-11-01</span><span class="muted">进行中</span><span class="tag ng">逾期</span>
                     </div>
@@ -2481,8 +2586,8 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                       <div class="sn-flex">
                         <div class="sn-b">夹爪行程不足，机器人需多等 1.2 s 才能夹稳。已确认改大行程夹爪，不影响其他工位。</div>
                         <div class="sn-photos">
-                          <a class="photo-thumb a" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-cap">夹爪间隙</span></a>
-                          <a class="photo-thumb b" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-cap">等待位</span></a>
+                          <a class="photo-thumb a" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">夹爪间隙</span></a>
+                          <a class="photo-thumb b" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">等待位</span></a>
                         </div>
                       </div>
                       <div class="sn-meta"><span>记录人 王工</span><span>11-22 16:08</span><span class="tag">含现场照片 2 张</span></div>
@@ -2505,13 +2610,13 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <!-- 右：风险 / 机台 / 审计 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
                   <div class="card alert" style="flex:0 0 auto">
-                    <div class="card-h" style="margin-bottom:8px"><span class="ci">⚠</span><b>计划倒挂</b><span class="sp"></span><span class="tag ng">4 天</span></div>
+                    <div class="card-h" style="margin-bottom:8px"><span class="ci"><i class="ico i-warning"></i></span><b>计划倒挂</b><span class="sp"></span><span class="tag ng">4 天</span></div>
                     <div class="tiny" style="line-height:1.75">设计下图计划 <b class="mono">11-05</b>，装配调试计划 <b class="mono">11-01</b>。<br>按现计划，装配开始时设计图尚未下发。</div>
                     <div class="card-f" style="margin:10px -12px -12px;padding:8px 12px"><button class="btn ghost sm" data-open="dlg-stage">调整计划日</button><span class="sp"></span><span class="tiny muted">5 条之一</span></div>
                   </div>
 
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">▣</span><b>机台档案</b><span class="sp"></span><span class="tag">P7391106</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-photo"></i></span><b>机台档案</b><span class="sp"></span><span class="tag">P7391106</span></div>
                     <div class="kv">
                       <span class="k">机台号</span><span class="v mono">P7391106</span>
                       <span class="k">所属分项目</span><span class="v mono">P7391-01</span>
@@ -2522,7 +2627,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   </div>
 
                   <div class="card col" style="flex:1;min-height:0">
-                    <div class="card-h"><span class="ci">◷</span><b>修改留痕</b><span class="sp"></span><span class="mono tiny">4 条</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-clock"></i></span><b>修改留痕</b><span class="sp"></span><span class="mono tiny">4 条</span></div>
                     <div class="card-b" style="overflow:auto">
                       <div class="audit">
                         <div class="au"><span class="ad"></span><div><b>修改装配计划日</b><div class="tiny muted">11-15 → 11-01 · 原因：与线体联调窗口对齐</div><div class="at mono">11-22 16:08 · 王工</div></div></div>
@@ -2555,30 +2660,30 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="四步固定，当前步高亮，已完成的步骤可回看|校验结果按“会阻断 / 仅提示”分开，不吓人|导入前必须看到将写入的条数与批次号">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⇥</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">数据交换<span>导入 · 原表双向通道</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
-              <button class="btn ghost sm" data-go="export">导出 ›</button>
+              <button class="btn ghost sm" data-go="export">导出 <i class="ico i-chevright"></i></button>
               <button class="btn ghost sm">下载模板</button>
               <button class="btn primary sm" data-open="dlg-import-conflict">确认导入</button>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i active" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i active" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <!-- 步骤条 -->
               <div class="card" style="padding:12px 16px;flex:0 0 auto">
                 <div class="steps">
-                  <div class="step done"><span class="n">✓</span>选择文件</div><div class="step-line"></div>
-                  <div class="step done"><span class="n">✓</span>列映射</div><div class="step-line"></div>
+                  <div class="step done"><span class="n"><i class="ico i-check"></i></span>选择文件</div><div class="step-line"></div>
+                  <div class="step done"><span class="n"><i class="ico i-check"></i></span>列映射</div><div class="step-line"></div>
                   <div class="step cur"><span class="n">3</span>校验预览</div><div class="step-line"></div>
                   <div class="step"><span class="n">4</span>确认导入</div>
                   <span class="sp" style="flex:1"></span>
@@ -2590,7 +2695,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <!-- 左：源文件与摘要 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">▤</span><b>源文件</b><span class="sp"></span><span class="tag ok">已读取</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-list"></i></span><b>源文件</b><span class="sp"></span><span class="tag ok">已读取</span></div>
                     <div class="card-b">
                       <div class="filebox">
                         <div class="fb-ico">XLS</div>
@@ -2610,7 +2715,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   </div>
 
                   <div class="card col" style="flex:1;min-height:0">
-                    <div class="card-h"><span class="ci">▥</span><b>列映射</b><span class="sp"></span><span class="tag ok">12 / 12 已识别</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-bars"></i></span><b>列映射</b><span class="sp"></span><span class="tag ok">12 / 12 已识别</span></div>
                     <div class="card-b" style="overflow:auto;gap:0">
                       <table class="tbl map-tbl">
                         <thead><tr><th>原表列</th><th>系统字段</th><th>说明</th></tr></thead>
@@ -2635,7 +2740,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
                 <!-- 右：校验结果 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">⚠</span><b>校验结果</b><span class="tag warn">2 类提示</span><span class="tag ok">0 条阻断</span><span class="sp"></span><span class="mono tiny">36 条</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-warning"></i></span><b>校验结果</b><span class="tag warn">2 类提示</span><span class="tag ok">0 条阻断</span><span class="sp"></span><span class="mono tiny">36 条</span></div>
                   <div class="card-b" style="overflow:auto;gap:9px">
                     <div class="valbox warn">
                       <div class="vb-h"><span class="tag warn">提示</span><b>5 条计划倒挂</b><span class="sp"></span><span class="mono tiny">P7391-018 等</span></div>
@@ -2652,7 +2757,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                       <div class="vb-h"><span class="tag warn">提示</span><b>4 处计划列是文字“已下图”</b><span class="sp"></span><span class="mono tiny">010 / 013 / 034 / 048</span></div>
                       <div class="vb-b">无法参与日期比较。可选：原样保留并在界面标黄，或统一转换为“设计已完成”状态（不改写原表）。</div>
                       <div class="vb-opts">
-                        <label class="chk on"><i>✓</i>原样保留 + 标黄</label>
+                        <label class="chk on"><i><i class="ico i-check"></i></i>原样保留 + 标黄</label>
                         <label class="chk"><i></i>转成完成状态</label>
                       </div>
                     </div>
@@ -2710,30 +2815,30 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="版式三选一，右侧实时预览列序|危险选项（覆盖原文件）默认关闭并单独确认|导出完成后给出文件路径与“打开所在文件夹”">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⇤</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">数据交换<span>导出 · 原表版式</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
-              <button class="btn ghost sm" data-go="import">‹ 导入</button>
+              <button class="btn ghost sm" data-go="import"><i class="ico i-chevleft"></i>导入</button>
               <button class="btn ghost sm" data-go="report">统计报表</button>
               <button class="btn primary sm" data-open="dlg-export">开始导出</button>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i active" data-go="export"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i active" data-go="export"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <div class="grid-export" style="flex:1;min-height:0">
                 <!-- 左：选项 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto">
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">◫</span><b>导出范围</b><span class="sp"></span><span class="tag on">当前筛选</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-split"></i></span><b>导出范围</b><span class="sp"></span><span class="tag on">当前筛选</span></div>
                     <div class="card-b" style="gap:8px">
                       <label class="opt on"><span class="rd"></span><div><b>当前筛选结果</b><div class="tiny muted">36 条 · 与台账当前条件一致</div></div></label>
                       <label class="opt"><span class="rd"></span><div><b>全部问题</b><div class="tiny muted">36 条 · 忽略筛选</div></div></label>
@@ -2744,7 +2849,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   </div>
 
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">▤</span><b>输出格式</b><span class="sp"></span><span class="tag">xlsx</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-list"></i></span><b>输出格式</b><span class="sp"></span><span class="tag">xlsx</span></div>
                     <div class="card-b" style="gap:8px">
                       <label class="opt on"><span class="rd"></span><div><b>客户原表版式</b><div class="tiny muted">保留合并表头、四阶段分组、列序与列宽</div></div><span class="tag ok">推荐</span></label>
                       <label class="opt"><span class="rd"></span><div><b>标准明细表</b><div class="tiny muted">一行一条，阶段拆成独立列，便于二次分析</div></div></label>
@@ -2754,7 +2859,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   </div>
 
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">⚙</span><b>选项</b><span class="sp"></span><span class="mono tiny">默认值已按现场习惯</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-gear"></i></span><b>选项</b><span class="sp"></span><span class="mono tiny">默认值已按现场习惯</span></div>
                     <div class="card-b" style="gap:9px">
                       <div class="row"><span style="flex:1">倒挂 / 逾期行标红</span><span class="sw on"></span></div>
                       <div class="row"><span style="flex:1">保留“/”与空白差异</span><span class="sw on"></span></div>
@@ -2769,7 +2874,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
                 <!-- 右：预览 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◉</span><b>版式预览</b><span class="sp"></span><span class="tag">前 4 行</span><span class="tiny muted">列宽按原表比例</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-doc"></i></span><b>版式预览</b><span class="sp"></span><span class="tag">前 4 行</span><span class="tiny muted">列宽按原表比例</span></div>
                   <div class="card-b" style="overflow:auto;gap:10px">
                     <div class="mini-sheet">
                       <table>
@@ -2833,7 +2938,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="图表用横向条，不用饼图——25 个责任人饼图读不出名次|每个数字都标口径，避免“36 条”被误读成 36 台|底部给结论句，汇报时直接念">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">▦</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">统计报表<span>Analytics · 截至 11-23</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
@@ -2843,25 +2948,25 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i active"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i active"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <div class="kpis" style="flex:0 0 auto;grid-template-columns:repeat(4,1fr)">
                 <div class="kpi"><div class="k-l">问题总数</div><div class="k-v">36<span class="u">条</span></div><div class="k-s">源表 39 行 · 3 个分项目</div></div>
                 <div class="kpi"><div class="k-l">涉及机台</div><div class="k-v">31<span class="u">台</span></div><div class="k-s">缺 7 / 19 / 28 / 33 号 · 1 台待归组</div></div>
                 <div class="kpi warn"><div class="k-l">计划倒挂</div><div class="k-v">5<span class="u">条</span></div><div class="k-s">占 13.9%</div></div>
-                <div class="kpi ok"><div class="k-l">现场照片</div><div class="k-v">12<span class="u">张</span></div><div class="k-s">6 条问题 · 演示值</div></div>
+                <div class="kpi"><div class="k-l">现场照片</div><div class="k-v">12<span class="u">张</span></div><div class="k-s">6 条问题 · 演示值</div></div>
               </div>
 
               <div class="grid-2" style="flex:1;min-height:0">
                 <!-- 左：责任人负载 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◍</span><b>责任人任务量</b><span class="sp"></span><span class="tag">按阶段计数</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-people"></i></span><b>责任人任务量</b><span class="sp"></span><span class="tag">按阶段计数</span></div>
                   <div class="card-b" style="overflow:auto;gap:7px">
                     <div class="barrow"><span class="nm">王工</span><div class="bar"><i style="width:100%"></i></div><span class="vv">6</span></div>
                     <div class="barrow"><span class="nm">陈工</span><div class="bar"><i style="width:83.3%"></i></div><span class="vv">5</span></div>
@@ -2881,7 +2986,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
                 <!-- 右：计划分布 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◷</span><b>计划时间分布</b><span class="sp"></span><span class="tag">前 5 个日期</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-clock"></i></span><b>计划时间分布</b><span class="sp"></span><span class="tag">前 5 个日期</span></div>
                   <div class="card-b" style="gap:10px;justify-content:center">
                     <div class="dateline">
                       <div class="dl-row"><span class="dl-d mono">11-07</span><div class="bar"><i style="width:100%"></i></div><span class="dl-v">23</span></div>
@@ -2903,7 +3008,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <!-- 底部：阶段矩阵 + 照片关联 + 结论 -->
               <div class="grid-3b" style="flex:0 0 auto">
                 <div class="card" style="padding:12px 14px">
-                  <div class="card-h" style="margin-bottom:9px"><span class="ci">▥</span><b>阶段填写率</b><span class="sp"></span><span class="mono tiny">n=36</span></div>
+                  <div class="card-h" style="margin-bottom:9px"><span class="ci"><i class="ico i-bars"></i></span><b>阶段填写率</b><span class="sp"></span><span class="mono tiny">n=36</span></div>
                   <div class="rate" style="gap:9px">
                     <div class="rate-row"><span class="rn">方案确定</span><div class="bar"><i style="width:91.7%"></i></div><span class="rv">33 / 36</span><span class="rs part">部分</span></div>
                     <div class="rate-row"><span class="rn">设计下图</span><div class="bar"><i style="width:72.2%"></i></div><span class="rv">26 / 36</span><span class="rs part">部分</span></div>
@@ -2914,7 +3019,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 </div>
 
                 <div class="card" style="padding:12px 14px">
-                  <div class="card-h" style="margin-bottom:9px"><span class="ci">▣</span><b>照片分布</b><span class="sp"></span><span class="tag ok">12 张</span></div>
+                  <div class="card-h" style="margin-bottom:9px"><span class="ci"><i class="ico i-photo"></i></span><b>照片分布</b><span class="sp"></span><span class="tag ok">12 张</span></div>
                   <div style="display:flex;flex-direction:column;gap:7px">
                     <div class="st-row"><span class="sn">P7391-01</span><div class="stack"><i class="s1" style="width:58.3%"></i></div><span class="sv">7 张 · 3 条</span></div>
                     <div class="st-row"><span class="sn">P7391-02</span><div class="stack"><i class="s1" style="width:25%"></i></div><span class="sv">3 张 · 1 条</span></div>
@@ -2925,7 +3030,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 </div>
 
                 <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
-                  <div class="card-h" style="margin-bottom:2px"><span class="ci">✎</span><b>本期结论</b><span class="sp"></span><span class="tag on">可直接汇报</span></div>
+                  <div class="card-h" style="margin-bottom:2px"><span class="ci"><i class="ico i-pencil"></i></span><b>本期结论</b><span class="sp"></span><span class="tag on">可直接汇报</span></div>
                   <div class="concl">
                     <div class="cn"><i>1</i><span>36 条全在<b>装配中</b>，完成情况 0 / 36，尚无法计算完成率。</span></div>
                     <div class="cn warn"><i>2</i><span><b>5 条倒挂</b>的装配计划全部压在 11-01，设计尚未出图。</span></div>
@@ -2955,7 +3060,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-points="左侧设置目录固定 6 项，不做二级折叠|危险操作（清空/重建）放到最底且标红|移动端配对用一次性二维码，不手输 IP">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⚙</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">系统设置<span>Settings · 本机</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
@@ -2964,12 +3069,12 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i active"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i active"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <div class="grid-settings" style="flex:1;min-height:0">
@@ -2988,7 +3093,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <!-- 右：设置内容 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto">
                   <div class="card fold" style="flex:0 0 auto">
-                    <div class="f-h"><span class="ci">▤</span><b>数据源</b><span class="sp"></span><span class="tag ok">正常</span></div>
+                    <div class="f-h"><span class="ci"><i class="ico i-list"></i></span><b>数据源</b><span class="sp"></span><span class="tag ok">正常</span></div>
                     <div style="padding:12px 14px">
                       <div class="formrow"><label>数据库</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\data\sinan.db</div><button class="btn ghost sm">打开目录</button></div>
                       <div class="formrow"><label>Excel 收件箱</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\inbox\</div><button class="btn ghost sm">浏览…</button></div>
@@ -2997,29 +3102,29 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   </div>
 
                   <div class="card fold" style="flex:0 0 auto">
-                    <div class="f-h"><span class="ci">⇥</span><b>导入规则</b><span class="sp"></span><span class="tiny muted">与原表一一对应</span></div>
+                    <div class="f-h"><span class="ci"><i class="ico i-swap"></i></span><b>导入规则</b><span class="sp"></span><span class="tiny muted">与原表一一对应</span></div>
                     <div style="padding:12px 14px">
-                      <div class="formrow"><label>匹配主键</label><div class="tin sel">ID（P7391-001）▾</div><span class="tiny muted">ID 缺失时按“机台 + 问题”匹配</span></div>
-                      <div class="formrow"><label>表头探测</label><div class="tin sel">自动（前 5 行）▾</div></div>
-                      <div class="formrow"><label>“/”语义</label><div class="tin sel">不适用，跳过该阶段▾</div></div>
-                      <div class="formrow" style="margin-bottom:10px"><label>空白语义</label><div class="tin sel">未填写，保留空白▾</div></div>
+                      <div class="formrow"><label>匹配主键</label><div class="tin sel">ID（P7391-001）</div><span class="tiny muted">ID 缺失时按“机台 + 问题”匹配</span></div>
+                      <div class="formrow"><label>表头探测</label><div class="tin sel">自动（前 5 行）</div></div>
+                      <div class="formrow"><label>“/”语义</label><div class="tin sel">不适用，跳过该阶段</div></div>
+                      <div class="formrow" style="margin-bottom:10px"><label>空白语义</label><div class="tin sel">未填写，保留空白</div></div>
                       <div class="row"><span style="flex:1">导入前强制预览（推荐）</span><span class="sw on"></span></div>
                       <div class="row"><span style="flex:1">保留整批回滚点（最近 20 批）</span><span class="sw on"></span></div>
                     </div>
                   </div>
 
                   <div class="card fold" style="flex:0 0 auto">
-                    <div class="f-h"><span class="ci">◷</span><b>提醒与逾期</b><span class="sp"></span><span class="tag">本机弹窗</span></div>
+                    <div class="f-h"><span class="ci"><i class="ico i-clock"></i></span><b>提醒与逾期</b><span class="sp"></span><span class="tag">本机弹窗</span></div>
                     <div style="padding:12px 14px">
-                      <div class="formrow"><label>到期提醒</label><div class="tin sel">提前 1 天 09:00▾</div></div>
-                      <div class="formrow"><label>倒挂提醒</label><div class="tin sel">保存时立即提示▾</div></div>
-                      <div class="formrow" style="margin-bottom:10px"><label>逾期升级</label><div class="tin sel">超过 3 天标红并置顶▾</div></div>
+                      <div class="formrow"><label>到期提醒</label><div class="tin sel">提前 1 天 09:00</div></div>
+                      <div class="formrow"><label>倒挂提醒</label><div class="tin sel">保存时立即提示</div></div>
+                      <div class="formrow" style="margin-bottom:10px"><label>逾期升级</label><div class="tin sel">超过 3 天标红并置顶</div></div>
                       <div class="row"><span style="flex:1">每日 17:30 生成待办摘要</span><span class="sw on"></span></div>
                     </div>
                   </div>
 
                   <div class="card fold" style="flex:0 0 auto">
-                    <div class="f-h"><span class="ci">▣</span><b>移动端配对</b><span class="sp"></span><span class="tag ok">1 台在线</span></div>
+                    <div class="f-h"><span class="ci"><i class="ico i-photo"></i></span><b>移动端配对</b><span class="sp"></span><span class="tag ok">1 台在线</span></div>
                     <div style="padding:12px 14px;display:flex;gap:16px;align-items:flex-start">
                       <div style="flex:1;min-width:0">
                         <div class="tiny" style="line-height:1.8">手机端与桌面端共用同一份台账。配对后手机可离线记录，回到局域网自动补传；照片默认压缩到 1600px 长边。</div>
@@ -3037,7 +3142,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                   </div>
 
                   <div class="card alert" style="flex:0 0 auto">
-                    <div class="card-h" style="margin-bottom:6px"><span class="ci">⚠</span><b>危险操作</b><span class="sp"></span><span class="tag ng">不可撤销</span></div>
+                    <div class="card-h" style="margin-bottom:6px"><span class="ci"><i class="ico i-warning"></i></span><b>危险操作</b><span class="sp"></span><span class="tag ng">不可撤销</span></div>
                     <div class="row"><span class="tiny" style="flex:1">清空本机台账并重新导入：会删除 36 条问题与全部修改留痕，但保留操作日志。</span><button class="btn ghost sm" style="border-color:var(--ng);color:var(--ng)">清空台账</button></div>
                   </div>
                 </div>
@@ -3061,7 +3166,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="工号登录查本地账号副本，离线可用；没有账号单卡切换注册（直达桌面主库）。"
                data-points="品牌区占 40%，表单占 60%，拇指可达|注册需已配对桌面端，昵称与可选头像可随时在设置页改|说明离线边界，避免现场误以为必须联网">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>5G</span><span>▮▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>5G</span><span><i class="ico i-signal s3"></i></span><span>86%</span></div>
           <div class="ph-body" style="justify-content:center;gap:16px">
             <div style="margin-bottom:6px">
               <div class="ph-logo">司</div>
@@ -3072,8 +3177,8 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <div class="state-block" data-for="default" data-display="contents">
             <div class="ph-card" style="display:flex;flex-direction:column;gap:9px">
               <div class="ph-sec">工号登录</div>
-              <div class="ph-input"><span>◉</span>工号</div>
-              <div class="ph-input"><span>⌘</span>••••••••</div>
+              <div class="ph-input"><span><i class="ico i-person"></i></span>工号</div>
+              <div class="ph-input"><span><i class="ico i-lock"></i></span>••••••••</div>
               <div class="ph-row" style="justify-content:space-between">
                 <span class="ph-sub">已配对 · 192.168.1.26</span>
                 <span class="ph-badge ok">局域网</span>
@@ -3088,12 +3193,12 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <div class="ph-card" style="display:flex;flex-direction:column;gap:9px">
               <div class="ph-sec">注册新账号</div>
               <div style="display:flex;justify-content:center">
-                <div class="avatar-pick sm"><span>＋</span></div>
+                <div class="avatar-pick sm"><span><i class="ico i-plus"></i></span></div>
               </div>
-              <div class="ph-input"><span>◉</span>工号（3–32 位字母数字）</div>
-              <div class="ph-input"><span>◉</span>昵称</div>
-              <div class="ph-input"><span>⌘</span>密码（至少 6 位）</div>
-              <div class="ph-input"><span>⌘</span>确认密码</div>
+              <div class="ph-input"><span><i class="ico i-person"></i></span>工号（3–32 位字母数字）</div>
+              <div class="ph-input"><span><i class="ico i-person"></i></span>昵称</div>
+              <div class="ph-input"><span><i class="ico i-lock"></i></span>密码（至少 6 位）</div>
+              <div class="ph-input"><span><i class="ico i-lock"></i></span>确认密码</div>
               <div class="ph-row" style="justify-content:space-between">
                 <span class="ph-sub">注册写入桌面主库</span>
                 <span class="ph-badge ok">已配对</span>
@@ -3118,7 +3223,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="打开手机先看“今天该我做什么”，而不是先看 36 条全量台账。"
                data-points="首屏只放我的任务，不展示全公司统计|扫码与拍照是最高频动作，做成悬浮主按钮|离线状态常驻顶部，不让用户猜有没有联网">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
             <div>
               <div class="ph-h-title">早上好，王工</div>
@@ -3142,7 +3247,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
 
             <div class="ph-row" style="gap:8px">
-              <a class="ph-btn sm" style="flex:1" data-go="m-scan">⌗ 扫码选机台</a>
+              <a class="ph-btn sm" style="flex:1" data-go="m-scan"><i class="ico i-qrcode"></i>扫码选机台</a>
               <a class="ph-btn sm ghost" style="flex:1" data-go="m-new">📷 拍照新建</a>
             </div>
 
@@ -3151,7 +3256,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="ph-row"><span class="ph-badge ng">倒挂</span><span class="ph-sub mono">P7391106</span><span class="sp"></span><span class="ph-sub">装配 11-01</span></div>
               <div style="font-size:13px;font-weight:700">接近开关信号偶发丢失</div>
               <div class="ph-sub">打磨传感器支架后连续运行观察 · 设计 何工 11-05</div>
-              <div class="ph-row"><span class="ph-sub">距计划日已过 22 天</span><span class="sp"></span><a class="ph-sub" style="color:var(--primary);font-weight:700" data-go="m-detail">去处理 ›</a></div>
+              <div class="ph-row"><span class="ph-sub">距计划日已过 22 天</span><span class="sp"></span><a class="ph-sub" style="color:var(--primary);font-weight:700" data-go="m-detail">去处理 <i class="ico i-chevright"></i></a></div>
             </div>
             <div class="ph-card" style="display:flex;flex-direction:column;gap:5px">
               <div class="ph-row"><span class="ph-badge warn">文本</span><span class="ph-sub mono">P7391106</span><span class="sp"></span><span class="ph-sub">装配 11-07</span></div>
@@ -3164,18 +3269,18 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="ph-sub">增加张紧轮并复核节拍 · 设计 吴工 已下图</div>
             </div>
 
-            <div class="ph-sec" style="margin-top:2px"><span>最近同步</span><span class="sp"></span><a class="ph-sub" data-go="m-sync">查看 ›</a></div>
+            <div class="ph-sec" style="margin-top:2px"><span>最近同步</span><span class="sp"></span><a class="ph-sub" data-go="m-sync">查看 <i class="ico i-chevright"></i></a></div>
             <div class="ph-card flat" style="display:flex;align-items:center;gap:9px">
-              <span class="ph-badge ok">✓</span>
+              <span class="ph-badge ok"><i class="ico i-check"></i></span>
               <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700">11-23 09:41 已同步</div><div class="ph-sub">上行 3 条 · 下行 36 条 · 无冲突</div></div>
             </div>
           </div>
           <nav class="ph-tabbar">
-            <a class="ph-tab active"><span class="ic">◈</span>待办</a>
-            <a class="ph-tab" data-go="m-projects"><span class="ic">⌂</span>项目</a>
-            <a class="ph-tab" data-go="m-new"><span class="fab">＋</span></a>
-            <a class="ph-tab" data-go="m-list"><span class="ic">▤</span>台账</a>
-            <a class="ph-tab" data-go="m-sync"><span class="ic">⇅</span>同步</a>
+            <a class="ph-tab active"><span class="ic"><i class="ico i-grid"></i></span>待办</a>
+            <a class="ph-tab" data-go="m-projects"><span class="ic"><i class="ico i-home"></i></span>项目</a>
+            <a class="ph-tab" data-go="m-new"><span class="fab"><i class="ico i-plus"></i></span></a>
+            <a class="ph-tab" data-go="m-list"><span class="ic"><i class="ico i-list"></i></span>台账</a>
+            <a class="ph-tab" data-go="m-sync"><span class="ic"><i class="ico i-sync"></i></span>同步</a>
           </nav>
         </div>
       </section>
@@ -3187,9 +3292,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="按机台、责任人和倒挂快速筛，列表项只保留现场决策需要的五个字段。"
                data-points="筛选竖排两行，不做横向长滚动|列表项高度固定，标题最多两行|离线数据用角标标注“本机”">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
-            <a class="ph-back" data-go="m-home">‹</a>
+            <a class="ph-back" data-go="m-home"><i class="ico i-chevleft"></i></a>
             <div><div class="ph-h-title">问题台账</div><div class="ph-h-sub">36 条 · 本机缓存</div></div>
             <span class="sp"></span>
             <span class="ph-badge plain">筛选 2</span>
@@ -3208,7 +3313,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <span class="ph-badge plain">P7391-03 · 22</span>
               <span class="ph-badge plain">待确认 · 2</span>
             </div>
-            <div class="ph-input" style="min-height:36px"><span>⌕</span>搜索问题 / 机台号</div>
+            <div class="ph-input" style="min-height:36px"><span><i class="ico i-search"></i></span>搜索问题 / 机台号</div>
             <div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:4px">
               <a class="ph-card" style="display:block;text-decoration:none;color:var(--fg)" data-go="m-detail">
                 <div class="ph-row"><span class="ph-badge ng">倒挂</span><span class="ph-sub mono">P7391106</span><span class="sp"></span><span class="ph-badge plain">装配中</span></div>
@@ -3243,11 +3348,11 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
           </div>
           <nav class="ph-tabbar">
-            <a class="ph-tab" data-go="m-home"><span class="ic">◈</span>待办</a>
-            <a class="ph-tab" data-go="m-projects"><span class="ic">⌂</span>项目</a>
-            <a class="ph-tab" data-go="m-new"><span class="fab">＋</span></a>
-            <a class="ph-tab active"><span class="ic">▤</span>台账</a>
-            <a class="ph-tab" data-go="m-sync"><span class="ic">⇅</span>同步</a>
+            <a class="ph-tab" data-go="m-home"><span class="ic"><i class="ico i-grid"></i></span>待办</a>
+            <a class="ph-tab" data-go="m-projects"><span class="ic"><i class="ico i-home"></i></span>项目</a>
+            <a class="ph-tab" data-go="m-new"><span class="fab"><i class="ico i-plus"></i></span></a>
+            <a class="ph-tab active"><span class="ic"><i class="ico i-list"></i></span>台账</a>
+            <a class="ph-tab" data-go="m-sync"><span class="ic"><i class="ico i-sync"></i></span>同步</a>
           </nav>
         </div>
       </section>
@@ -3259,9 +3364,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="站在机台边单手看：这条问题卡在哪个阶段、下一步该谁、拍完照直接推进。"
                data-points="阶段列表压成四行，不画大时间轴|底部固定“推进阶段”，滚动时永远够得着|倒挂原因用一句话说清，不展开长文">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
-            <a class="ph-back" data-go="m-list">‹</a>
+            <a class="ph-back" data-go="m-list"><i class="ico i-chevleft"></i></a>
             <div><div class="ph-h-title">P7391-009</div><div class="ph-h-sub">P7391-01 · P7391106 · 装配中</div></div>
             <span class="sp"></span>
             <span class="ph-badge ng">倒挂 4 天</span>
@@ -3280,7 +3385,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <div class="ph-sec">四阶段</div>
             <div class="ph-card" style="padding:4px 12px">
               <div class="ph-stage na"><span class="dot">/</span><span class="nm">方案确定</span><span class="ow">未填责任人</span><span class="dd">—</span></div>
-              <div class="ph-stage cur"><span class="dot">●</span><span class="nm">设计下图</span><span class="ow">何工</span><span class="dd">11-05</span></div>
+              <div class="ph-stage cur"><span class="dot"><i class="ico i-dotfill"></i></span><span class="nm">设计下图</span><span class="ow">何工</span><span class="dd">11-05</span></div>
               <div class="ph-stage"><span class="dot"></span><span class="nm">物料准备</span><span class="ow">未填责任人</span><span class="dd">—</span></div>
               <div class="ph-stage"><span class="dot"></span><span class="nm">装配调试</span><span class="ow">王工 / 冯工</span><span class="dd">11-01</span></div>
             </div>
@@ -3292,15 +3397,15 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
             <div class="ph-sec"><span>现场记录</span><span class="sp"></span><span class="ph-sub">2 / 9 张</span></div>
             <div class="ph-photo-grid">
-              <a class="photo-thumb a" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">夹爪间隙 3.2 mm</span></a>
-              <a class="photo-thumb b" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">机器人等待位</span></a>
-              <a class="photo-thumb add" data-go="m-photo"><i style="font-style:normal;font-size:14px">＋</i><span>拍照</span></a>
+              <a class="photo-thumb a" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">夹爪间隙 3.2 mm</span></a>
+              <a class="photo-thumb b" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">机器人等待位</span></a>
+              <a class="photo-thumb add" data-go="m-photo"><i style="font-style:normal;font-size:14px"><i class="ico i-plus"></i></i><span>拍照</span></a>
             </div>
             <div class="ph-row" style="font-size:9px;color:var(--muted)">
               <span>11-22 15:52 · 王工</span><span>1600 × 1200</span><span class="sp"></span><span>原图留本机</span>
             </div>
 
-            <div class="ph-sec"><span>最近留痕</span><span class="sp"></span><a class="ph-sub" data-go="m-sync">同步详情 ›</a></div>
+            <div class="ph-sec"><span>最近留痕</span><span class="sp"></span><a class="ph-sub" data-go="m-sync">同步详情 <i class="ico i-chevright"></i></a></div>
             <div class="ph-card flat" style="padding:9px 11px">
               <div class="ph-timeline">
                 <div class="ph-tl"><span class="d"></span><div class="c"><b>修改装配计划日</b><div class="ph-sub">11-15 → 11-01 · 与线体联调窗口对齐</div><div class="t">11-22 16:08 · 王工</div></div><span class="line"></span></div>
@@ -3309,7 +3414,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
           </div>
           <div class="ph-actionbar">
-            <a class="ph-btn ghost" data-go="m-scan">⌗ 扫码</a>
+            <a class="ph-btn ghost" data-go="m-scan"><i class="ico i-qrcode"></i>扫码</a>
             <a class="ph-btn" data-open="dlg-m-note">推进阶段</a>
           </div>
         </div>
@@ -3322,9 +3427,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="现场发现新问题，三步内记完：扫机台、写一句、拍一张。"
                data-points="机台号放第一行，扫码优先于手输|问题描述只要求一句人话，不强制模板|保存后立即显示“已存本机，待同步”">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
-            <a class="ph-back" data-go="m-home">✕</a>
+            <a class="ph-back" data-go="m-home"><i class="ico i-chevleft"></i></a>
             <div><div class="ph-h-title">新建问题</div><div class="ph-h-sub">保存到本机，联网后自动上传</div></div>
             <span class="sp"></span>
             <span class="ph-badge warn">离线</span>
@@ -3332,8 +3437,8 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           <div class="ph-body" style="overflow:auto;gap:10px">
             <div class="ph-sec" style="margin:0">机台</div>
             <a class="ph-input" style="justify-content:space-between;color:var(--fg);text-decoration:none" data-go="m-scan">
-              <span class="ph-row"><span style="color:var(--primary)">⌗</span><b class="mono">P7391106</b><span class="ph-sub">已扫码</span></span>
-              <span style="color:var(--muted)">重新扫 ›</span>
+              <span class="ph-row"><span style="color:var(--primary)"><i class="ico i-qrcode"></i></span><b class="mono">P7391106</b><span class="ph-sub">已扫码</span></span>
+              <span style="color:var(--muted)">重新扫 <i class="ico i-chevright"></i></span>
             </a>
 
             <div class="ph-sec" style="margin:2px 0 0">存在问题 <span style="color:var(--ng)">*</span></div>
@@ -3343,18 +3448,18 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <div class="ph-input ph-textarea" style="min-height:64px;color:var(--fg)">更换大行程夹爪，今天下午到货</div>
 
             <div class="ph-row" style="gap:8px">
-              <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">责任阶段</div><div class="ph-input" style="min-height:38px">装配调试 ▾</div></div>
-              <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">责任人</div><div class="ph-input" style="min-height:38px">王工 ▾</div></div>
+              <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">责任阶段</div><div class="ph-input" style="min-height:38px">装配调试  <i class="ico i-chevdown"></i></div></div>
+              <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">责任人</div><div class="ph-input" style="min-height:38px">王工  <i class="ico i-chevdown"></i></div></div>
             </div>
             <div class="ph-row" style="gap:8px">
               <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">计划完成</div><div class="ph-input" style="min-height:38px">2026-11-25</div></div>
-              <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">状态</div><div class="ph-input" style="min-height:38px">装配中 ▾</div></div>
+              <div style="flex:1"><div class="ph-sec" style="margin:0 0 4px">状态</div><div class="ph-input" style="min-height:38px">装配中  <i class="ico i-chevdown"></i></div></div>
             </div>
 
             <div class="ph-sec" style="margin:2px 0 0">现场照片<span class="sp"></span><span class="ph-sub">最多 9 张</span></div>
             <div class="ph-photo-row">
-              <div class="ph-photo"><span class="pic">▣</span><span>IMG_2841.jpg</span><span class="mono" style="font-size:8px">1.2 MB · 已压缩</span></div>
-              <a class="ph-photo" style="text-decoration:none;color:var(--muted)" data-open="dlg-m-photo"><span class="pic">＋</span><span>拍照 / 从相册选</span></a>
+              <div class="ph-photo"><span class="pic"><i class="ico i-photo"></i></span><span>IMG_2841.jpg</span><span class="mono" style="font-size:8px">1.2 MB · 已压缩</span></div>
+              <a class="ph-photo" style="text-decoration:none;color:var(--muted)" data-open="dlg-m-photo"><span class="pic"><i class="ico i-plus"></i></span><span>拍照 / 从相册选</span></a>
             </div>
 
             <div class="ph-card flat" style="display:flex;gap:8px;align-items:center">
@@ -3376,9 +3481,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="扫机台铭牌上的二维码或条码，直接带出机台号与历史问题。"
                data-points="取景框占屏幕一半，暗底提高识别率|手输入口常驻，光线差时不耽误|最近扫过的 3 台机台一键回选">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
-            <a class="ph-back" data-go="m-new">‹</a>
+            <a class="ph-back" data-go="m-new"><i class="ico i-chevleft"></i></a>
             <div><div class="ph-h-title">扫码选机台</div><div class="ph-h-sub">对准铭牌二维码 / 条码</div></div>
             <span class="sp"></span>
             <span class="ph-badge info">手电筒</span>
@@ -3392,14 +3497,14 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="hint">将机台二维码放入框内，自动识别</div>
             </div>
             <div class="ph-row" style="gap:8px">
-              <div class="ph-input" style="flex:1"><span>⌨</span>手动输入机台号</div>
+              <div class="ph-input" style="flex:1"><span><i class="ico i-keyboard"></i></span>手动输入机台号</div>
               <a class="ph-btn sm" style="flex:0 0 76px" data-go="m-new">确定</a>
             </div>
             <div class="ph-sec" style="margin:2px 0 0">最近扫描<span class="sp"></span><span class="ph-sub">3 台</span></div>
             <div class="ph-list">
-              <a class="ph-li" data-go="m-new"><span class="ic">▣</span><div style="flex:1"><b class="mono" style="font-size:12px">P7391106</b><div class="ph-sub">3 条问题 · 最近 11-22</div></div><span class="ph-badge warn">倒挂 2</span></a>
-              <a class="ph-li" data-go="m-new"><span class="ic">▣</span><div style="flex:1"><b class="mono" style="font-size:12px">P7391102</b><div class="ph-sub">2 条问题 · 最近 11-21</div></div><span class="ph-badge ng">倒挂 2</span></a>
-              <a class="ph-li" data-go="m-new"><span class="ic">▣</span><div style="flex:1"><b class="mono" style="font-size:12px">P7391108</b><div class="ph-sub">1 条问题 · 最近 11-20</div></div><span class="ph-badge plain">正常</span></a>
+              <a class="ph-li" data-go="m-new"><span class="ic"><i class="ico i-photo"></i></span><div style="flex:1"><b class="mono" style="font-size:12px">P7391106</b><div class="ph-sub">3 条问题 · 最近 11-22</div></div><span class="ph-badge warn">倒挂 2</span></a>
+              <a class="ph-li" data-go="m-new"><span class="ic"><i class="ico i-photo"></i></span><div style="flex:1"><b class="mono" style="font-size:12px">P7391102</b><div class="ph-sub">2 条问题 · 最近 11-21</div></div><span class="ph-badge ng">倒挂 2</span></a>
+              <a class="ph-li" data-go="m-new"><span class="ic"><i class="ico i-photo"></i></span><div style="flex:1"><b class="mono" style="font-size:12px">P7391108</b><div class="ph-sub">1 条问题 · 最近 11-20</div></div><span class="ph-badge plain">正常</span></a>
             </div>
           </div>
           <div class="ph-actionbar">
@@ -3415,9 +3520,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="把“哪条还没传、传失败为什么、冲突怎么选”讲清楚，而不是只转圈。"
                data-points="队列逐条列出，带时间与机台|冲突提供“保留手机 / 保留桌面”二选一，不自动覆盖|同步日志可复制给技术支持">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>Wi-Fi</span><span>▮▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>Wi-Fi</span><span><i class="ico i-signal s3"></i></span><span>86%</span></div>
           <header class="ph-head">
-            <a class="ph-back" data-go="m-home">‹</a>
+            <a class="ph-back" data-go="m-home"><i class="ico i-chevleft"></i></a>
             <div><div class="ph-h-title">同步中心</div><div class="ph-h-sub">本机 3 条待传 · 0 条冲突</div></div>
             <span class="sp"></span>
             <span class="ph-badge ok">已连局域网</span>
@@ -3428,17 +3533,17 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="ph-progress"><i style="width:33%"></i></div>
               <div class="ph-sub">正在上传 1 / 3 · IMG_2841.jpg 已压缩至 1.2 MB</div>
               <div class="ph-list">
-                <div class="ph-li"><span class="ic">↑</span><div style="flex:1"><b style="font-size:11px">P7391106 · 接近开关信号偶发丢失</b><div class="ph-sub">阶段推进 · 11-23 09:38</div></div><span class="ph-badge info">上传中</span></div>
-                <div class="ph-li"><span class="ic">↑</span><div style="flex:1"><b style="font-size:11px">P7391106 · 现场照片 1 张</b><div class="ph-sub">IMG_2841.jpg · 11-23 09:39</div></div><span class="ph-badge plain">等待</span></div>
-                <div class="ph-li"><span class="ic">↑</span><div style="flex:1"><b style="font-size:11px">新问题 · P7391106 夹爪等待</b><div class="ph-sub">新建 · 11-23 09:40</div></div><span class="ph-badge plain">等待</span></div>
+                <div class="ph-li"><span class="ic"><i class="ico i-arrowup"></i></span><div style="flex:1"><b style="font-size:11px">P7391106 · 接近开关信号偶发丢失</b><div class="ph-sub">阶段推进 · 11-23 09:38</div></div><span class="ph-badge info">上传中</span></div>
+                <div class="ph-li"><span class="ic"><i class="ico i-arrowup"></i></span><div style="flex:1"><b style="font-size:11px">P7391106 · 现场照片 1 张</b><div class="ph-sub">IMG_2841.jpg · 11-23 09:39</div></div><span class="ph-badge plain">等待</span></div>
+                <div class="ph-li"><span class="ic"><i class="ico i-arrowup"></i></span><div style="flex:1"><b style="font-size:11px">新问题 · P7391106 夹爪等待</b><div class="ph-sub">新建 · 11-23 09:40</div></div><span class="ph-badge plain">等待</span></div>
               </div>
             </div>
 
             <div class="ph-sec" style="margin:0">下行</div>
             <div class="ph-card flat" style="display:flex;align-items:center;gap:9px">
-              <span class="ph-badge ok">✓</span>
+              <span class="ph-badge ok"><i class="ico i-check"></i></span>
               <div style="flex:1"><div style="font-size:11px;font-weight:700">已拉取 36 条问题</div><div class="ph-sub">11-23 09:41 · 覆盖本机缓存</div></div>
-              <span class="ph-sub">详情 ›</span>
+              <span class="ph-sub">详情 <i class="ico i-chevright"></i></span>
             </div>
 
             <div class="ph-sec" style="margin:0">同步规则</div>
@@ -3456,7 +3561,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
 
             <div class="ph-card" style="display:flex;align-items:center;gap:9px">
-              <span class="ic" style="width:28px;height:28px;border-radius:8px;background:var(--primarydim);color:var(--primary);display:grid;place-items:center">ⓘ</span>
+              <span class="ic" style="width:28px;height:28px;border-radius:8px;background:var(--primarydim);color:var(--primary);display:grid;place-items:center"><i class="ico i-info"></i></span>
               <div style="flex:1"><div style="font-size:11px;font-weight:700">上次完整同步</div><div class="ph-sub">11-23 09:41 · 用时 12 s</div></div>
               <span class="ph-badge ok">正常</span>
             </div>
@@ -3476,7 +3581,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="在手机上先看总项目 P7391，再点分项目号进入设备与问题点，适合现场班组长巡线。"
                data-points="总项目号与 31 台/36 条放首屏，不滚动|分项目 2 列卡，点卡片直接进设备问题|照片数标“演示”，历史 Excel 数据没有附件">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
             <div>
               <div class="ph-h-title">项目总览</div>
@@ -3528,22 +3633,22 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
             <div class="ph-sec" style="margin-top:2px"><span>最近现场照片</span><span class="sp"></span><span class="ph-sub">12 张 · 演示</span></div>
             <div class="ph-photo-grid">
-              <a class="photo-thumb a" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">夹爪间隙</span></a>
-              <a class="photo-thumb c" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">线体联调</span></a>
-              <a class="photo-thumb b" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">电柜接线</span></a>
+              <a class="photo-thumb a" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">夹爪间隙</span></a>
+              <a class="photo-thumb c" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">线体联调</span></a>
+              <a class="photo-thumb b" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">电柜接线</span></a>
             </div>
             <div class="ph-card flat" style="display:flex;align-items:center;gap:9px;padding:8px 10px">
-              <span class="ph-badge ok">✓</span>
+              <span class="ph-badge ok"><i class="ico i-check"></i></span>
               <div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700">11-23 09:41 已同步</div><div class="ph-sub">上行 3 条 · 下行 36 条 · 照片按需补传</div></div>
-              <a class="ph-sub" style="color:var(--primary);font-weight:700" data-go="m-sync">查看 ›</a>
+              <a class="ph-sub" style="color:var(--primary);font-weight:700" data-go="m-sync">查看 <i class="ico i-chevright"></i></a>
             </div>
           </div>
           <nav class="ph-tabbar">
-            <a class="ph-tab" data-go="m-home"><span class="ic">◈</span>待办</a>
-            <a class="ph-tab active"><span class="ic">⌂</span>项目</a>
-            <a class="ph-tab" data-go="m-new"><span class="fab">＋</span></a>
-            <a class="ph-tab" data-go="m-list"><span class="ic">▤</span>台账</a>
-            <a class="ph-tab" data-go="m-sync"><span class="ic">⇅</span>同步</a>
+            <a class="ph-tab" data-go="m-home"><span class="ic"><i class="ico i-grid"></i></span>待办</a>
+            <a class="ph-tab active"><span class="ic"><i class="ico i-home"></i></span>项目</a>
+            <a class="ph-tab" data-go="m-new"><span class="fab"><i class="ico i-plus"></i></span></a>
+            <a class="ph-tab" data-go="m-list"><span class="ic"><i class="ico i-list"></i></span>台账</a>
+            <a class="ph-tab" data-go="m-sync"><span class="ic"><i class="ico i-sync"></i></span>同步</a>
           </nav>
         </div>
       </section>
@@ -3555,9 +3660,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="选中一个分项目，按设备逐台展开问题点；机台边拍照后直接挂到具体问题上。"
                data-points="分项目 chips 横向切换，不退回总览|设备卡内直接列问题点，少一次跳转|照片缩略图贴在设备卡里，点问题进详情看大图">
         <div class="ph">
-          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <header class="ph-head">
-            <a class="ph-back" data-go="m-projects">‹</a>
+            <a class="ph-back" data-go="m-projects"><i class="ico i-chevleft"></i></a>
             <div><div class="ph-h-title">P7391-01</div><div class="ph-h-sub">10 台设备 · 15 条问题</div></div>
             <span class="sp"></span>
             <span class="ph-badge ng">倒挂 5</span>
@@ -3584,9 +3689,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 <a class="ph-qline" data-go="m-detail"><b>009</b><span>接近开关信号偶发丢失</span><span class="pt-n2">王工/冯工</span></a>
                 <a class="ph-qline" data-go="m-detail"><b>010</b><span>安全门开关安装间距不足</span><span class="pt-n2">王工/冯工</span></a>
                 <div class="photo-strip" style="margin-top:1px">
-                  <a class="photo-thumb a" style="width:96px;height:60px" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">夹爪间隙</span></a>
-                  <a class="photo-thumb b" style="width:96px;height:60px" data-open="dlg-m-view"><i class="pt-ico">▣</i><span class="pt-cap">等待位</span></a>
-                  <a class="photo-thumb add" style="width:58px;height:60px;display:flex" data-go="m-photo"><i style="font-style:normal">＋</i><span>拍照</span></a>
+                  <a class="photo-thumb a" style="width:96px;height:60px" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">夹爪间隙</span></a>
+                  <a class="photo-thumb b" style="width:96px;height:60px" data-open="dlg-m-view"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">等待位</span></a>
+                  <a class="photo-thumb add" style="width:58px;height:60px;display:flex" data-go="m-photo"><i style="font-style:normal"><i class="ico i-plus"></i></i><span>拍照</span></a>
                 </div>
               </div>
 
@@ -3614,11 +3719,11 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
           </div>
           <nav class="ph-tabbar">
-            <a class="ph-tab" data-go="m-home"><span class="ic">◈</span>待办</a>
-            <a class="ph-tab active" data-go="m-projects"><span class="ic">⌂</span>项目</a>
-            <a class="ph-tab" data-go="m-new"><span class="fab">＋</span></a>
-            <a class="ph-tab" data-go="m-list"><span class="ic">▤</span>台账</a>
-            <a class="ph-tab" data-go="m-sync"><span class="ic">⇅</span>同步</a>
+            <a class="ph-tab" data-go="m-home"><span class="ic"><i class="ico i-grid"></i></span>待办</a>
+            <a class="ph-tab active" data-go="m-projects"><span class="ic"><i class="ico i-home"></i></span>项目</a>
+            <a class="ph-tab" data-go="m-new"><span class="fab"><i class="ico i-plus"></i></span></a>
+            <a class="ph-tab" data-go="m-list"><span class="ic"><i class="ico i-list"></i></span>台账</a>
+            <a class="ph-tab" data-go="m-sync"><span class="ic"><i class="ico i-sync"></i></span>同步</a>
           </nav>
         </div>
       </section>
@@ -3631,11 +3736,11 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                data-desc="现场发现问题直接拍：取景、快门、压缩、挂到当前问题，全程不超过 5 秒。"
                data-points="取景占满屏，快门固定在拇指区，不滚动|拍完自动压缩到 1600px 并关联当前问题|相册入口放左下，不抢快门主操作">
         <div class="ph" style="background:#06090c;color:#fff">
-          <div class="ph-status" style="background:#06090c;color:rgba(255,255,255,.85);border-bottom:0"><span>9:41</span><span class="sp"></span><span>离线</span><span>▮▮</span><span>86%</span></div>
+          <div class="ph-status" style="background:#06090c;color:rgba(255,255,255,.85);border-bottom:0"><span>9:41</span><span class="sp"></span><span>离线</span><span><i class="ico i-signal s2"></i></span><span>86%</span></div>
           <div class="mcam">
             <div class="mcam-view"></div>
             <div class="mcam-top">
-              <a class="mcam-back" data-go="m-new">✕</a>
+              <a class="mcam-back" data-go="m-new"><i class="ico i-xmark"></i></a>
               <span style="font-weight:700">拍照记录</span>
               <span class="sp"></span>
               <span class="ph-badge plain" style="background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff">P7391106</span>
@@ -3646,7 +3751,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div style="font-size:9px;opacity:.62;margin-top:2px">将关联 P7391-009 接近开关信号偶发丢失</div>
             </div>
             <div class="mcam-shutterbar">
-              <a class="mcam-slot" data-go="m-new" title="相册">▣</a>
+              <a class="mcam-slot" data-go="m-new" title="相册"><i class="ico i-photo"></i></a>
               <a class="mcam-shutter" data-open="dlg-m-photo" title="快门"></a>
               <a class="mcam-slot" style="font-size:10px;font-weight:700">1×</a>
             </div>
@@ -3702,7 +3807,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
                 </div>
               </div>
               <div class="cs-notes">
-                <div class="cs-note"><b>1</b><span>玻璃边界：1px 亮边 + 顶缘内高光 + 暖色柔影；圆角 <i data-cs="r"></i>，底为半透明，能透出背景柔光斑。</span></div>
+                <div class="cs-note"><b>1</b><span>玻璃边界：1px 亮边 + 顶缘内高光 + 中性柔影；圆角 <i data-cs="r"></i>，底为半透明，能透出背景柔光斑。</span></div>
                 <div class="cs-note"><b>2</b><span>头部：图标块 20×20 + 标题 <i data-cs="hd"></i> + 副标题 10.5 次要色，右侧留给状态/动作。</span></div>
                 <div class="cs-note"><b>3</b><span>分区卡（列表/表格/网格）用 <i>.card.pad0</i> + 通栏卡头 <i>.card-h.band</i>（整宽带底）；只要一条分隔线用 <i>.card-h.line</i>；普通卡不加线。</span></div>
                 <div class="cs-note"><b>4</b><span>卡脚通栏贴底：负 margin 吃掉内边距，底色换 panel2，承载汇总/按钮。</span></div>
@@ -3713,7 +3818,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
               <div class="map" id="cardParamList"></div>
               <div class="cs-sub" style="margin-top:14px">状态矩阵</div>
               <div class="cs-state-grid">
-                <div class="cs-state"><div class="card"><b class="tiny">默认</b></div><span>玻璃边界 + 暖色柔影</span></div>
+                <div class="cs-state"><div class="card"><b class="tiny">默认</b></div><span>玻璃边界 + 中性柔影</span></div>
                 <div class="cs-state"><div class="card hoverable" style="border-color:var(--card-hover-border)"><b class="tiny">悬停</b></div><span>上移 1px + 边框提亮</span></div>
                 <div class="cs-state"><div class="card sel"><b class="tiny">选中</b></div><span>主色边 + 3px 光晕</span></div>
                 <div class="cs-state"><div class="card rail ng"><b class="tiny">告警</b></div><span>左缘 3px 红条</span></div>
@@ -3910,21 +4015,28 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- ======================== 弹窗层 ======================== -->
     <!-- ======================== 弹窗层 ======================== -->
     <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
+    <!-- ======================== 弹窗层 ======================== -->
   <div class="modal-layer" id="modalLayer">
 
     <!-- 新建问题 -->
     <div class="dlg-modal" data-dialog="dlg-new" data-title="新建问题" data-w="620" data-h="560" data-parent="issues" style="display:none">
       <div class="dlg" style="--dw:620px">
-        <div class="dlg-title"><span class="ic">＋</span>新建问题<span class="sub">手工补录 · 会写审计</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-plus"></i></span>新建问题<span class="sub">手工补录 · 会写审计</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="formrow"><label>机台号 <span style="color:var(--ng)">*</span></label><div class="tin mono">P7391106</div><button class="btn ghost sm">从台账选</button></div>
           <div class="formrow"><label>存在问题 <span style="color:var(--ng)">*</span></label><div class="tin">接近开关信号偶发丢失</div></div>
           <div class="formrow"><label>解决措施</label><div class="tin">更换大行程夹爪</div></div>
-          <div class="formrow"><label>责任阶段</label><div class="tin sel">装配调试 ▾</div><div class="tin sel" style="flex:0 0 120px">责任人 ▾</div></div>
-          <div class="formrow"><label>计划完成</label><div class="tin mono">2026-11-25</div><div class="tin sel" style="flex:0 0 110px">装配中 ▾</div></div>
+          <div class="formrow"><label>责任阶段</label><div class="tin sel">装配调试</div><div class="tin sel" style="flex:0 0 120px">责任人</div></div>
+          <div class="formrow"><label>计划完成</label><div class="tin mono">2026-11-25</div><div class="tin sel" style="flex:0 0 110px">装配中</div></div>
           <div class="formrow" style="align-items:flex-start"><label style="padding-top:6px">备注</label><div class="tin" style="height:74px;align-items:flex-start;padding:8px 9px;line-height:1.6">夹爪行程不足，需多等 1.2 s；新夹爪今天下午到货。</div></div>
           <div class="dlg-hint"><span class="tag warn">提示</span>保存后如检测到“设计计划晚于装配计划”，会立即提示倒挂，但不会阻止保存。</div>
-          <div class="dlg-check"><label class="chk on"><i>✓</i>保存后继续新建下一条</label><span class="sp"></span><span class="tiny muted">ID 将由系统生成：P7391-058</span></div>
+          <div class="dlg-check"><label class="chk on"><i><i class="ico i-check"></i></i>保存后继续新建下一条</label><span class="sp"></span><span class="tiny muted">ID 将由系统生成：P7391-058</span></div>
         </div>
         <div class="dlg-foot">
           <span class="footnote">手工新增不改变源 Excel</span><span class="sp"></span>
@@ -3937,13 +4049,13 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 更新阶段 -->
     <div class="dlg-modal" data-dialog="dlg-stage" data-title="更新阶段" data-w="560" data-h="520" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:560px">
-        <div class="dlg-title"><span class="ic">◷</span>更新阶段<span class="sub">P7391-009 · 设计下图</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-clock"></i></span>更新阶段<span class="sub">P7391-009 · 设计下图</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="segline">
             <span class="seg on">设计下图</span><span class="seg">物料准备</span><span class="seg">装配调试</span>
           </div>
           <div class="formrow"><label>阶段结果</label>
-            <label class="chk on"><i>✓</i>已完成</label>
+            <label class="chk on"><i><i class="ico i-check"></i></i>已完成</label>
             <label class="chk"><i></i>不适用（/）</label>
             <label class="chk"><i></i>未开始</label>
           </div>
@@ -3952,7 +4064,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           <div class="formrow"><label>调整计划日</label><div class="tin mono">2026-11-05</div><span class="tag">未改动</span></div>
           <div class="formrow" style="align-items:flex-start"><label style="padding-top:6px">变更原因</label><div class="tin" style="height:64px;align-items:flex-start;padding:8px 9px;color:var(--muted)">修改计划日时必填；仅推进阶段可留空。</div></div>
           <div class="dlg-hint"><span class="tag ng">仍倒挂</span>装配计划日为 11-01，早于本阶段实际完成日 11-05。保存后倒挂标记不会消失，需同时调整装配计划。</div>
-          <div class="dlg-check"><label class="chk on"><i>✓</i>同步到手机端（下次联网）</label><span class="sp"></span><span class="tiny muted">审计：修改人 + 时间 + 原因</span></div>
+          <div class="dlg-check"><label class="chk on"><i><i class="ico i-check"></i></i>同步到手机端（下次联网）</label><span class="sp"></span><span class="tiny muted">审计：修改人 + 时间 + 原因</span></div>
         </div>
         <div class="dlg-foot">
           <button class="btn ghost sm" data-open="dlg-del">删除这条问题</button><span class="sp"></span>
@@ -3965,7 +4077,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 导入确认 / 冲突 -->
     <div class="dlg-modal" data-dialog="dlg-import-conflict" data-title="确认导入" data-w="680" data-h="600" data-parent="import" style="display:none">
       <div class="dlg" style="--dw:680px">
-        <div class="dlg-title"><span class="ic">⇥</span>确认导入<span class="sub">批次 IMP-20261123-02</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-swap"></i></span>确认导入<span class="sub">批次 IMP-20261123-02</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="imp-sum">
             <div class="is-cell"><b>36</b><span>将写入</span></div>
@@ -3978,7 +4090,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           <div class="dlg-sec">重复与冲突</div>
           <div class="conflict">
             <div class="cf-h"><span class="tag warn">同 ID 已存在</span><b>3 条</b><span class="sp"></span><span class="tiny muted">来自上次导入 IMP-20261123-01</span></div>
-            <div class="cf-row"><span class="mono">P7391-009</span><span>装配计划 11-15</span><span style="color:var(--muted)">→ 原表 11-01</span><span class="sp"></span><label class="chk on"><i>✓</i>用原表覆盖</label></div>
+            <div class="cf-row"><span class="mono">P7391-009</span><span>装配计划 11-15</span><span style="color:var(--muted)">→ 原表 11-01</span><span class="sp"></span><label class="chk on"><i><i class="ico i-check"></i></i>用原表覆盖</label></div>
             <div class="cf-row"><span class="mono">P7391-013</span><span>设计计划 11-07</span><span style="color:var(--muted)">→ 原表 已下图</span><span class="sp"></span><label class="chk"><i></i>保留系统值</label></div>
             <div class="cf-row"><span class="mono">P7391-034</span><span>设计计划 11-05</span><span style="color:var(--muted)">→ 原表 已下图</span><span class="sp"></span><label class="chk"><i></i>保留系统值</label></div>
             <div class="tiny muted" style="margin-top:6px">默认策略：以 Excel 原表为准；若系统内已有手工修改，勾选“保留系统值”。</div>
@@ -4004,19 +4116,19 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 导出确认 -->
     <div class="dlg-modal" data-dialog="dlg-export" data-title="开始导出" data-w="560" data-h="440" data-parent="export" style="display:none">
       <div class="dlg" style="--dw:560px">
-        <div class="dlg-title"><span class="ic">⇤</span>开始导出<span class="sub">原表版式 · 36 条</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-import"></i></span>开始导出<span class="sub">原表版式 · 36 条</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="formrow"><label>文件名</label><div class="tin mono" style="font-size:10.5px">P7391安装调试问题_20261123.xlsx</div></div>
           <div class="formrow"><label>保存到</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\outbox\</div><button class="btn ghost sm">浏览…</button></div>
-          <div class="formrow"><label>工作表</label><div class="tin sel">问题台账 / 修改留痕 / 字段说明 ▾</div></div>
+          <div class="formrow"><label>工作表</label><div class="tin sel">问题台账 / 修改留痕 / 字段说明</div></div>
           <div class="dlg-sec">将包含</div>
           <div class="exp-list">
-            <div class="el"><span class="tag ok">✓</span>36 条问题，列序与原表一致</div>
-            <div class="el"><span class="tag ok">✓</span>5 条倒挂行标红，4 处“已下图”标黄</div>
-            <div class="el"><span class="tag ok">✓</span>“/”与空白分别保留，不统一成空</div>
-            <div class="el"><span class="tag">○</span>不包含：人员权限、操作日志明细</div>
+            <div class="el"><span class="tag ok"><i class="ico i-check"></i></span>36 条问题，列序与原表一致</div>
+            <div class="el"><span class="tag ok"><i class="ico i-check"></i></span>5 条倒挂行标红，4 处“已下图”标黄</div>
+            <div class="el"><span class="tag ok"><i class="ico i-check"></i></span>“/”与空白分别保留，不统一成空</div>
+            <div class="el"><span class="tag"><i class="ico i-dotline"></i></span>不包含：人员权限、操作日志明细</div>
           </div>
-          <div class="dlg-check" style="margin-top:10px"><label class="chk on"><i>✓</i>导出完成后打开文件夹</label><span class="sp"></span><span class="tiny muted">预计 2 秒</span></div>
+          <div class="dlg-check" style="margin-top:10px"><label class="chk on"><i><i class="ico i-check"></i></i>导出完成后打开文件夹</label><span class="sp"></span><span class="tiny muted">预计 2 秒</span></div>
         </div>
         <div class="dlg-foot">
           <span class="footnote">不会修改数据库</span><span class="sp"></span>
@@ -4029,7 +4141,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 修改密码（顶栏账号菜单） -->
     <div class="dlg-modal" data-dialog="dlg-password" data-title="修改密码" data-w="470" data-h="430" data-parent="settings" style="display:none">
       <div class="dlg" style="--dw:470px">
-        <div class="dlg-title"><span class="ic">◈</span>修改密码<span class="sub">修改后手机端随同步拿到新哈希</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-grid"></i></span>修改密码<span class="sub">修改后手机端随同步拿到新哈希</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="formrow"><label>当前账号</label><div class="tin mono" style="font-size:11px">admin（管理员）</div></div>
           <div class="formrow"><label>旧密码</label><div class="tin">••••••••</div></div>
@@ -4048,7 +4160,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 编辑资料（昵称 / 头像，顶栏账号菜单） -->
     <div class="dlg-modal" data-dialog="dlg-profile" data-title="编辑资料" data-w="470" data-h="470" data-parent="settings" style="display:none">
       <div class="dlg" style="--dw:470px">
-        <div class="dlg-title"><span class="ic">◈</span>编辑资料<span class="sub">昵称与头像可随时修改</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-grid"></i></span>编辑资料<span class="sub">昵称与头像可随时修改</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div style="display:flex;justify-content:center;margin-bottom:12px">
             <div class="avatar-pick" style="--ap:84px"><span style="width:34px;height:34px;font-size:20px">王</span><i>更换头像</i></div>
@@ -4068,7 +4180,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 删除确认 -->
     <div class="dlg-modal" data-dialog="dlg-del" data-title="删除问题" data-w="480" data-h="300" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:480px">
-        <div class="dlg-title"><span class="ic">⚠</span>删除问题<span class="sub">不可撤销</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-warning"></i></span>删除问题<span class="sub">不可撤销</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="del-warn">
             <div style="font-size:12.5px;line-height:1.8">确定删除 <b class="mono">P7391-009</b>「接近开关信号偶发丢失」？</div>
@@ -4089,7 +4201,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 移动端配对 -->
     <div class="dlg-modal" data-dialog="dlg-bind" data-title="移动端配对" data-w="620" data-h="520" data-parent="settings" style="display:none">
       <div class="dlg" style="--dw:620px">
-        <div class="dlg-title"><span class="ic">⌗</span>移动端配对<span class="sub">一次性二维码 · 10 分钟有效</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-qrcode"></i></span>移动端配对<span class="sub">一次性二维码 · 10 分钟有效</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="display:flex;gap:18px">
           <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
             <div class="qrbox" style="width:172px;height:172px" title="演示二维码">
@@ -4118,12 +4230,12 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             </div>
             <div class="dlg-sec">已配对设备</div>
             <div class="dev">
-              <span class="dv-ic">📱</span>
+              <span class="dv-ic"><i class="ico i-phone"></i></span>
               <div style="flex:1;min-width:0"><b>王工的手机</b><div class="tiny muted">Pixel 7 · 11-22 18:02 配对 · 最近同步 09:41</div></div>
               <span class="tag ok">在线</span>
             </div>
             <div class="dev">
-              <span class="dv-ic">📱</span>
+              <span class="dv-ic"><i class="ico i-phone"></i></span>
               <div style="flex:1;min-width:0"><b>冯工的手机</b><div class="tiny muted">Redmi Note · 11-20 08:15 配对 · 最近同步 昨天</div></div>
               <span class="tag">离线</span>
             </div>
@@ -4141,7 +4253,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 手机端：推进阶段 -->
     <div class="dlg-modal" data-dialog="dlg-m-note" data-title="推进阶段" data-w="366" data-h="560" data-parent="m-detail" style="display:none">
       <div class="dlg" style="--dw:366px">
-        <div class="dlg-title"><span class="ic">◷</span>推进阶段<span class="sub">P7391-009</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-clock"></i></span>推进阶段<span class="sub">P7391-009</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:12px">
           <div class="mseg">
             <span class="ms">方案</span><span class="ms">设计</span><span class="ms on">物料</span><span class="ms">装配</span>
@@ -4151,13 +4263,13 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <span class="mopt on">已完成</span><span class="mopt">不适用 /</span><span class="mopt">未开始</span>
           </div>
           <div class="ph-sec" style="margin:10px 0 0">实际完成</div>
-          <div class="ph-input" style="min-height:38px"><span>◷</span>2026-11-23</div>
+          <div class="ph-input" style="min-height:38px"><span><i class="ico i-clock"></i></span>2026-11-23</div>
           <div class="ph-sec" style="margin:10px 0 0">备注</div>
           <div class="ph-input ph-textarea" style="min-height:70px;color:var(--fg)">夹爪已换，复测节拍 6.6 s，满足要求。</div>
           <div class="ph-sec" style="margin:10px 0 0">现场照片</div>
           <div class="ph-row" style="gap:7px">
-            <div class="ph-photo" style="flex:1;height:62px"><span class="pic">▣</span><span>IMG_2842</span></div>
-            <a class="ph-photo" style="flex:1;height:62px;text-decoration:none;color:var(--muted)" data-open="dlg-m-photo"><span class="pic">＋</span><span>拍照</span></a>
+            <div class="ph-photo" style="flex:1;height:62px"><span class="pic"><i class="ico i-photo"></i></span><span>IMG_2842</span></div>
+            <a class="ph-photo" style="flex:1;height:62px;text-decoration:none;color:var(--muted)" data-open="dlg-m-photo"><span class="pic"><i class="ico i-plus"></i></span><span>拍照</span></a>
           </div>
           <div class="dlg-hint" style="margin-top:10px"><span class="tag warn">离线</span>先存本机，联网后补传；若桌面端已改同一阶段，将转成冲突由你选择。</div>
         </div>
@@ -4171,7 +4283,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 手机端：拍照 -->
     <div class="dlg-modal" data-dialog="dlg-m-photo" data-title="添加照片" data-w="366" data-h="470" data-parent="m-new" style="display:none">
       <div class="dlg" style="--dw:366px">
-        <div class="dlg-title"><span class="ic">📷</span>添加照片<span class="sub">自动压缩到 1600px</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-camera"></i></span>添加照片<span class="sub">自动压缩到 1600px</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:12px;gap:9px">
           <div class="cam-preview">
             <div class="cam-frame"><span class="c1"></span><span class="c3"></span><span class="c4"></span></div>
@@ -4195,11 +4307,11 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 桌面端：查看现场照片 -->
     <div class="dlg-modal" data-dialog="dlg-photo" data-title="查看现场照片" data-w="860" data-h="560" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:860px">
-        <div class="dlg-title"><span class="ic">▣</span>现场照片<span class="sub">P7391-009 · P7391106 · 1 / 2</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-photo"></i></span>现场照片<span class="sub">P7391-009 · P7391106 · 1 / 2</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:14px 16px;gap:10px">
           <div class="shot-view">
             <div class="photo-thumb a shot-main">
-              <i class="pt-ico">▣</i><span class="pt-n">IMG_2841</span>
+              <i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">IMG_2841</span>
               <span class="pt-cap">夹爪与工件间隙 · 3.2 mm</span>
             </div>
             <div class="shot-side">
@@ -4231,8 +4343,8 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
             <span class="tag">演示照片（CSS 示意）</span>
             <span class="tiny muted">实际部署时读取附件表与缩略图文件，不把图片二进制塞进数据库。</span>
             <span class="sp"></span>
-            <button class="btn ghost sm">‹ 上一张</button>
-            <button class="btn ghost sm">下一张 ›</button>
+            <button class="btn ghost sm"><i class="ico i-chevleft"></i>上一张</button>
+            <button class="btn ghost sm">下一张 <i class="ico i-chevright"></i></button>
           </div>
         </div>
         <div class="dlg-foot">
@@ -4247,7 +4359,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 桌面端：新建 / 编辑分项目 -->
     <div class="dlg-modal" data-dialog="dlg-subproject" data-title="新建分项目" data-w="620" data-h="560" data-parent="projects" style="display:none">
       <div class="dlg" style="--dw:620px">
-        <div class="dlg-title"><span class="ic">◱</span>新建分项目<span class="sub">P7391 · 总项目下挂分项目</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-copy"></i></span>新建分项目<span class="sub">P7391 · 总项目下挂分项目</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="segline"><span class="seg on">新建分项目</span><span class="seg">编辑现有</span></div>
           <div class="formrow"><label>总项目</label><div class="tin mono">P7391</div><span class="tiny muted">不可改</span></div>
@@ -4259,9 +4371,9 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           <div class="row" style="gap:6px;margin-top:9px;flex-wrap:wrap">
             <span class="chip">P7391101 ×</span><span class="chip">P7391102 ×</span><span class="chip">P7391103 ×</span>
             <span class="chip">P7391104 ×</span><span class="chip">P7391106 ×</span>
-            <span class="chip on">＋ 选择设备</span>
+            <span class="chip on"><i class="ico i-plus"></i>选择设备</span>
           </div>
-          <div class="dlg-check"><label class="chk on"><i>✓</i>保存后同步到手机端项目列表</label><span class="sp"></span><span class="tiny muted">审计：创建人 + 时间</span></div>
+          <div class="dlg-check"><label class="chk on"><i><i class="ico i-check"></i></i>保存后同步到手机端项目列表</label><span class="sp"></span><span class="tiny muted">审计：创建人 + 时间</span></div>
         </div>
         <div class="dlg-foot">
           <span class="footnote">分项目号示例：P7391-01 / P7391-02</span>
@@ -4275,10 +4387,10 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     <!-- 手机端：查看现场照片 -->
     <div class="dlg-modal" data-dialog="dlg-m-view" data-title="查看照片" data-w="366" data-h="520" data-parent="m-detail" style="display:none">
       <div class="dlg" style="--dw:366px">
-        <div class="dlg-title"><span class="ic">▣</span>现场照片<span class="sub">P7391-009 · 1 / 2</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-photo"></i></span>现场照片<span class="sub">P7391-009 · 1 / 2</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:12px;gap:8px">
           <div class="photo-thumb a" style="height:236px">
-            <i class="pt-ico">▣</i><span class="pt-n">IMG_2841</span><span class="pt-cap">夹爪与工件间隙 · 3.2 mm</span>
+            <i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">IMG_2841</span><span class="pt-cap">夹爪与工件间隙 · 3.2 mm</span>
           </div>
           <div class="ph-row" style="gap:6px;flex-wrap:wrap">
             <span class="ph-badge plain">P7391-01</span><span class="ph-badge plain">P7391106</span><span class="ph-badge info">P7391-009</span>
@@ -4290,7 +4402,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
           <div class="ph-sub">缩略图 320px，原图按需下载；离线时先存本机。</div>
         </div>
         <div class="dlg-foot">
-          <button class="btn ghost sm">‹ 上一张</button><button class="btn ghost sm">下一张 ›</button>
+          <button class="btn ghost sm"><i class="ico i-chevleft"></i>上一张</button><button class="btn ghost sm">下一张 <i class="ico i-chevright"></i></button>
           <span class="sp"></span><button class="btn primary sm" data-close>关闭</button>
         </div>
       </div>
@@ -4328,7 +4440,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
 
   // 方案默认明暗：A/E 天生深色，B/C/D 天生浅色
   var VAR_SCHEME = { c: 'light' };
-  var VAR_NAME = { c: 'C 晨光现场' };
+  var VAR_NAME = { c: 'C 清透系统' };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -4801,7 +4913,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
       ['头部', '图标块 20×20 · 标题 12.5/700 · 副标题 10.5'],
       ['正文', fs + 'px · 行高 1.6 · 数字等宽 tabular-nums'],
       ['高光', '顶缘 inset 0 1px 0 ' + v('--glass-hi')],
-      ['投影', '暖色三层柔影（近 / 中 / 远）'],
+      ['投影', '中性三层柔影（近 / 中 / 远）'],
       ['卡脚', '负 margin 通栏 · panel2 底 · 11px'],
       ['语义条', '左缘 3px（.rail）/ 顶线 3px（.top）']
     ];
@@ -4819,7 +4931,7 @@ html[data-scheme="dark"] .page ::-webkit-scrollbar-thumb:hover{background:rgba(2
     var vid = html.dataset.variant || 'a';
     document.getElementById('cardMood').innerHTML =
       '<b>' + VAR_NAME[vid] + '</b> · ' + (CARD_MOOD[vid] || '') +
-      '<br>卡片结构规则全稿统一（三段结构、6/9/14 三档间距、单一语义色）；本稿只保留 C 晨光现场一套方案，配色 / 质感 / 壳层均以玻璃态为准。';
+      '<br>卡片结构规则全稿统一（三段结构、6/9/14 三档间距、单一语义色）；本稿只保留 C 清透系统一套方案，配色 / 质感 / 壳层均以玻璃态为准。';
   }
 
   /* ---------------------------------------------------------------- 落地映射（两栈）

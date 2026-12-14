@@ -119,7 +119,8 @@ desktop/
 ## 4. 界面规范（来自设计稿 C）
 
 - 桌面基准 `1440×900`；窗口最小 `1280×800`，内容可伸缩。
-- 主色 `#D97706` / `#F59E0B`；强调青 `#0F766E`；浅底 `#FBF6EE`；暗底 `#1C140D`。
+- 2026-12 主色重设计：Apple 式中性灰 + 系统蓝。亮主色 `#0071E3` / `#0A84FF`，暗主色 `#0A84FF` / `#409CFF`；
+  强调靛紫 `#5E5CE6`（暗 `#7D7AFF`）；浅底 `#F5F5F7`；暗底 `#0B0B0D`。色值唯一真源仍是 `Themes/Sinan.Light/Dark.xaml`。
 - 圆角三档：卡片 20（`Radius.Card`）、卡内 16（`Radius.CardInset`，同心=外半径−边距 4）、
   胶囊（设计稿 `--btnradius:99`，WPF 用库内 `KxCapsuleBorder`，一行标签自动半高）。
 - 字体：`Microsoft YaHei UI`；数字用 `Consolas`。
@@ -137,9 +138,9 @@ desktop/
 **玻璃态落地口径**：WPF 没有 CSS `backdrop-filter`，用三层近似，禁止用 `BlurEffect`
 直接糊卡片内容（会把文字一起糊掉）：
 
-1. 页面底层铺 3 个 `RadialGradientBrush` 柔光斑（琥珀 / 深青 / 暖橙）；
+1. 页面底层铺 3 个 `RadialGradientBrush` 柔光斑（系统蓝 / 靛紫 / 天蓝）；
 2. 卡片用半透明渐变底 + 1px 亮边 + 顶缘内高光；
-3. 外层 `DropShadowEffect` 做暖色柔影；暗色主题换深棕半透明底 + 18% 白边。
+3. 外层 `DropShadowEffect` 做中性黑柔影；暗色主题换深灰半透明底 + 12% 白边。
 
 `.card.inset`（卡套卡）与表格内部保持不透明，保证可读性。
 

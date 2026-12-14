@@ -1,14 +1,18 @@
+using System.Windows.Media;
 using Sinan.App.Mvvm;
 
 namespace Sinan.App.ViewModels;
 
-/// <summary>侧栏导航项。图标用设计稿的 Unicode 符号（⌂ ◈ ▤ ⇥ ▦ ⚙），不引入图标字体依赖。</summary>
+/// <summary>
+/// 侧栏导航项。图标是 24×24 矢量 Geometry（资源键 Ico.*，见 Themes/Sinan.Icons.xaml），
+/// 由 Controls/GlyphIcon 按描边渲染（2026-12 主色重设计：替换原 Unicode 字符 ⌂ ◈ ▤ ⇥ ▦ ⚙）。
+/// </summary>
 public sealed class NavItem : ObservableObject
 {
     private bool _isActive;
     private int _badge;
 
-    public NavItem(string key, string icon, string label)
+    public NavItem(string key, Geometry icon, string label)
     {
         Key = key;
         Icon = icon;
@@ -16,7 +20,7 @@ public sealed class NavItem : ObservableObject
     }
 
     public string Key { get; }
-    public string Icon { get; }
+    public Geometry Icon { get; }
     public string Label { get; }
 
     public bool IsActive

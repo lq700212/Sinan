@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 夜间启动画面底色：与 Flutter 深色主题背景（#0B0B0D）同色。
+         之前缺本文件，夜间会回落到浅色 #F5F5F7，冷启动先闪一下白。
+         只覆盖 splash_background；图标底色 ic_launcher_background 保持品牌蓝。 -->
+    <color name="splash_background">#0B0B0D</color>
+</resources>

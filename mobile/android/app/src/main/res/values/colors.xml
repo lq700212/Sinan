@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 与 app.ico 图标边缘同色，用于自适应图标背景层 -->
-    <color name="ic_launcher_background">#C5540A</color>
+    <!-- 与 app.ico 图标边缘同色，用于自适应图标背景层（Apple 系统蓝） -->
+    <color name="ic_launcher_background">#0071E3</color>
 
-    <!-- 启动画面底色：与 Flutter 浅色主题背景 Brush.Bg 同色（#FBF6EE）。
+    <!-- 启动画面底色：与 Flutter 浅色主题背景（#F5F5F7）同色。
          之前用 ?android:colorBackground，深色模式下就是纯黑，现场看到"黑屏"。
-         夜间取 values-night/colors.xml 的 #1C140D（深棕），不跟系统纯黑。 -->
-    <color name="splash_background">#FBF6EE</color>
+         夜间取 values-night/colors.xml 的 #0B0B0D（近黑），不跟系统纯黑。 -->
+    <color name="splash_background">#F5F5F7</color>
 </resources>

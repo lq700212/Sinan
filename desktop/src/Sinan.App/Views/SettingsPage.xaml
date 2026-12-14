@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="Sinan.App.Views.SettingsPage"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Sinan.App.Controls"
         xmlns:views="clr-namespace:Kaleidoscope.UI.Views;assembly=Kaleidoscope.UI"
         FontFamily="{DynamicResource Font.Ui}"
         FontSize="{DynamicResource Text.Size.Body}">
@@ -168,8 +169,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="▤" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.List}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="数据源" Style="{StaticResource Set.Title}"/>
@@ -305,8 +306,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="◈" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Grid}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="演示数据" Style="{StaticResource Set.Title}"/>
@@ -363,8 +364,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="⇥" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Swap}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="导入规则" Style="{StaticResource Set.Title}"/>
@@ -443,8 +444,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="◷" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Clock}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="提醒与逾期" Style="{StaticResource Set.Title}"/>
@@ -504,8 +505,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="◉" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.People}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="人员与角色" Style="{StaticResource Set.Title}"/>
@@ -595,8 +596,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="▣" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Photo}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="移动端配对" Style="{StaticResource Set.Title}"/>
@@ -667,8 +668,8 @@
 
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                                 Visibility="{Binding HasPairCode, Converter={StaticResource InverseBoolToVisibility}}">
-                                        <TextBlock Text="▣" FontSize="30"
-                                                   Foreground="{DynamicResource Brush.Faint}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.QrCode}" Size="30"
+                                                   TextElement.Foreground="{DynamicResource Brush.Faint}"
                                                    HorizontalAlignment="Center"/>
                                         <TextBlock Text="点击左侧「生成配对二维码」" FontSize="10"
                                                    Foreground="{DynamicResource Brush.Muted}"
@@ -769,8 +770,8 @@
                             <Border Style="{StaticResource Set.CardHead}" CornerRadius="0,19,0,0">
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="⚠" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Ng}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Warning}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Ng}"
                                                    VerticalAlignment="Center"/>
                                         <TextBlock Text="危险操作" Style="{StaticResource Set.Title}"/>
                                     </StackPanel>
@@ -808,8 +809,8 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource Set.Icon}">
-                                        <TextBlock Text="ⓘ" FontSize="12"
-                                                   Foreground="{DynamicResource Brush.Primary}"
+                                        <controls:GlyphIcon Data="{StaticResource Ico.Info}" Size="12"
+                                                   TextElement.Foreground="{DynamicResource Brush.Primary}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="关于与许可" Style="{StaticResource Set.Title}"/>

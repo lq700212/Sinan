@@ -6,22 +6,22 @@
                data-points="筛选一行放完，只有“搜索”是主操作|倒挂与文本异常用行内徽标，不整行染色|表格纵向滚动，表头与分页条固定">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">▤</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">问题台账<span>P7391 · 36 条 · 分项目可筛</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
               <button class="btn ghost sm" data-go="export">导出</button>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i active"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i active"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:10px">
               <!-- 筛选卡 -->
@@ -32,11 +32,11 @@
                   <span class="tiny muted">共 36 条 · 5 条倒挂</span>
                 </div>
                 <div class="row" style="gap:8px;flex-wrap:nowrap">
-                  <div class="tin" style="flex:1 1 210px"><span class="mag">⌕</span><span class="ph">搜索问题 / 机台号 / 责任人…</span></div>
-                  <div class="tin sel" style="flex:0 0 126px">P7391 总项目 ▾</div>
-                  <div class="tin sel" style="flex:0 0 122px">全部责任人 ▾</div>
-                  <div class="tin sel" style="flex:0 0 104px">全部状态 ▾</div>
-                  <button class="btn ghost sm" title="设备、阶段、照片、完成情况">更多筛选 ▾</button>
+                  <div class="tin" style="flex:1 1 210px"><span class="mag"><i class="ico i-search"></i></span><span class="ph">搜索问题 / 机台号 / 责任人…</span></div>
+                  <div class="tin sel" style="flex:0 0 126px">P7391 总项目</div>
+                  <div class="tin sel" style="flex:0 0 122px">全部责任人</div>
+                  <div class="tin sel" style="flex:0 0 104px">全部状态</div>
+                  <button class="btn ghost sm" title="设备、阶段、照片、完成情况">更多筛选  <i class="ico i-chevdown"></i></button>
                   <button class="btn ghost sm">重置</button>
                 </div>
                 <div class="row" style="gap:6px;margin-top:8px">
@@ -52,7 +52,7 @@
                 <!-- 表格卡 -->
                 <div class="card pad0" style="flex:1;min-height:0;display:flex;flex-direction:column">
                   <div class="card-h band" style="margin:0">
-                    <span class="ci">▤</span><b>问题清单</b>
+                    <span class="ci"><i class="ico i-list"></i></span><b>问题清单</b>
                     <span class="tag">36 条</span>
                     <span class="tag warn">13 倒挂</span>
                     <span class="sp"></span>
@@ -213,9 +213,9 @@
                     <span class="tiny muted">共 36 条 · 每页 15 条</span>
                     <span class="sp"></span>
                     <div class="pager">
-                      <button class="pg" disabled>‹</button>
+                      <button class="pg" disabled><i class="ico i-chevleft"></i></button>
                       <button class="pg on">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">4</button>
-                      <button class="pg">›</button>
+                      <button class="pg"><i class="ico i-chevright"></i></button>
                       <span class="tiny muted">1–15 / 36</span>
                     </div>
                   </div>
@@ -225,7 +225,7 @@
               <!-- 空态 -->
               <div class="state-block" data-for="empty" data-display="contents">
                 <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
-                  <div class="empty-ico">▤</div>
+                  <div class="empty-ico"><i class="ico i-list"></i></div>
                   <div style="font-size:14px;font-weight:700">没有匹配的问题</div>
                   <div class="tiny muted">试试清空关键词，或把“计划倒挂”快捷视图关掉。</div>
                   <button class="btn ghost">清空筛选</button>
@@ -260,7 +260,7 @@
                data-points="顶部摘要卡固定机台/问题/措施，滚动时不丢上下文|阶段卡按业务顺序排，不按数据库字段排|右侧只放“会改变决策”的信息：倒挂、机台、审计">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">▤</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">P7391-009<span>问题详情 · P7391106</span></div>
             <div class="app-status">
               <span class="st info"><i class="dot"></i>装配中</span>
@@ -274,12 +274,12 @@
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i active" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i active" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <!-- 摘要卡 -->
@@ -299,7 +299,7 @@
               <div class="grid-detail" style="flex:1;min-height:0">
                 <!-- 左：四阶段 -->
                 <div class="card col" style="min-height:0;overflow:hidden">
-                  <div class="card-h"><span class="ci">◷</span><b>四阶段推进</b><span class="sp"></span><span class="tiny muted">空白 ≠ 不适用；“/”才是跳过</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-clock"></i></span><b>四阶段推进</b><span class="sp"></span><span class="tiny muted">空白 ≠ 不适用；“/”才是跳过</span></div>
                   <div class="card-b" style="gap:0;overflow:auto">
                     <div class="stageitem">
                       <span class="sd"></span><span class="sn">方案确定</span>
@@ -307,7 +307,7 @@
                       <span class="sdd">—</span><span class="muted">未填</span><span class="tag">空白</span>
                     </div>
                     <div class="stageitem done">
-                      <span class="sd">✓</span><span class="sn">设计下图</span>
+                      <span class="sd"><i class="ico i-check"></i></span><span class="sn">设计下图</span>
                       <span class="so">何工</span>
                       <span class="sdd">2026-11-05</span><span class="muted">已完成</span><span class="tag ok">完成</span>
                     </div>
@@ -317,7 +317,7 @@
                       <span class="sdd">—</span><span class="muted">未填</span><span class="tag">空白</span>
                     </div>
                     <div class="stageitem cur">
-                      <span class="sd">●</span><span class="sn">装配调试</span>
+                      <span class="sd"><i class="ico i-dotfill"></i></span><span class="sn">装配调试</span>
                       <span class="so">王工 / 冯工</span>
                       <span class="sdd">2026-11-01</span><span class="muted">进行中</span><span class="tag ng">逾期</span>
                     </div>
@@ -327,8 +327,8 @@
                       <div class="sn-flex">
                         <div class="sn-b">夹爪行程不足，机器人需多等 1.2 s 才能夹稳。已确认改大行程夹爪，不影响其他工位。</div>
                         <div class="sn-photos">
-                          <a class="photo-thumb a" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-cap">夹爪间隙</span></a>
-                          <a class="photo-thumb b" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-cap">等待位</span></a>
+                          <a class="photo-thumb a" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">夹爪间隙</span></a>
+                          <a class="photo-thumb b" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-cap">等待位</span></a>
                         </div>
                       </div>
                       <div class="sn-meta"><span>记录人 王工</span><span>11-22 16:08</span><span class="tag">含现场照片 2 张</span></div>
@@ -351,13 +351,13 @@
                 <!-- 右：风险 / 机台 / 审计 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
                   <div class="card alert" style="flex:0 0 auto">
-                    <div class="card-h" style="margin-bottom:8px"><span class="ci">⚠</span><b>计划倒挂</b><span class="sp"></span><span class="tag ng">4 天</span></div>
+                    <div class="card-h" style="margin-bottom:8px"><span class="ci"><i class="ico i-warning"></i></span><b>计划倒挂</b><span class="sp"></span><span class="tag ng">4 天</span></div>
                     <div class="tiny" style="line-height:1.75">设计下图计划 <b class="mono">11-05</b>，装配调试计划 <b class="mono">11-01</b>。<br>按现计划，装配开始时设计图尚未下发。</div>
                     <div class="card-f" style="margin:10px -12px -12px;padding:8px 12px"><button class="btn ghost sm" data-open="dlg-stage">调整计划日</button><span class="sp"></span><span class="tiny muted">5 条之一</span></div>
                   </div>
 
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">▣</span><b>机台档案</b><span class="sp"></span><span class="tag">P7391106</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-photo"></i></span><b>机台档案</b><span class="sp"></span><span class="tag">P7391106</span></div>
                     <div class="kv">
                       <span class="k">机台号</span><span class="v mono">P7391106</span>
                       <span class="k">所属分项目</span><span class="v mono">P7391-01</span>
@@ -368,7 +368,7 @@
                   </div>
 
                   <div class="card col" style="flex:1;min-height:0">
-                    <div class="card-h"><span class="ci">◷</span><b>修改留痕</b><span class="sp"></span><span class="mono tiny">4 条</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-clock"></i></span><b>修改留痕</b><span class="sp"></span><span class="mono tiny">4 条</span></div>
                     <div class="card-b" style="overflow:auto">
                       <div class="audit">
                         <div class="au"><span class="ad"></span><div><b>修改装配计划日</b><div class="tiny muted">11-15 → 11-01 · 原因：与线体联调窗口对齐</div><div class="at mono">11-22 16:08 · 王工</div></div></div>

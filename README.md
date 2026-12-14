@@ -9,7 +9,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-Dart%203.14-02569B?logo=flutter&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
 ![Excel](https://img.shields.io/badge/Excel-.xls%20%2B%20.xlsx-217346?logo=microsoftexcel&logoColor=white)
-![Version](https://img.shields.io/badge/version-v0.1.11-D97706)
+![Version](https://img.shields.io/badge/version-v0.1.12-0071E3)
 
 </div>
 
@@ -29,10 +29,14 @@
 
 | 端 | 面向谁 | 技术栈 | 当前状态 |
 | --- | --- | --- | --- |
-| **桌面端** | 办公室：排期、追踪、Excel 导入导出 | WPF · .NET 10 · SQLite 主库 | 可用：10 个业务页面 + 7 个弹窗 |
+| **桌面端** | 办公室：排期、追踪、Excel 导入导出 | WPF · .NET 10 · SQLite 主库 | 可用：10 个业务页面 + 13 个弹窗 |
 | **手机端（现场端）** | 现场：拍照记录、推进阶段、离线待传 | Flutter · Android 7.0+ | Android 可构建可用；iOS 仅设计支持 |
 
 两端共用同一份数据模型与种子数据，桌面端是唯一主库，手机端是离线副本 + 待传队列。
+
+界面统一采用 Apple 式「**C 清透系统 · 精致玻璃态**」单方案：中性灰阶 + 系统蓝（亮 `#0071E3` / 暗 `#0A84FF`），
+全量 24×24 线性图标（`GlyphIcon` / `Sinan.Icons.xaml`，手机端 Material 图标走同一套 Token），
+弹窗标题栏系统蓝渐变 + 白色填充图标，品牌标为系统蓝磁勺（`docs/branding/logo-2-ladle.svg` 同源）；明暗双主题齐全。
 
 ## 界面速览
 
@@ -158,7 +162,7 @@
 
 **明暗双主题**
 
-与桌面端同一套语义 Token（晨光现场 · 精致玻璃态），现场强光与夜间都能看清。
+与桌面端同一套语义 Token（清透系统 · 精致玻璃态：Apple 式中性灰 + 系统蓝），现场强光与夜间都能看清。
 
 ## 账号与权限
 
@@ -242,9 +246,10 @@ Sinan/
 ├── shared/                    ← 双端共享契约（唯一真源）
 │   ├── db/schema.sql          ← SQLite DDL（15 张表）
 │   └── db/seed/               ← 36 条脱敏演示种子
-├── docs/                      ← 设计稿、调研方案、截图
+├── docs/                      ← 设计稿、调研方案、品牌标、截图
 │   ├── ui_design_mockups.html ← 双端设计稿（单文件、离线可开）
 │   ├── 调研与方案.md
+│   ├── branding/              ← 系统蓝磁勺品牌标源文件（SVG + 多尺寸图标）
 │   └── images/                ← README 截图：桌面端平铺 + mobile/ 手机端
 └── tools/
     ├── build_release.py       ← 一键发版：同步版本 → 测试 → 安装包/APK → 校验 → 中文命名
@@ -262,7 +267,7 @@ Sinan/
 | --- | --- |
 | 桌面端 | .NET 10 + WPF（`net10.0-windows`），MVVM，自写最小 `ObservableObject` / `RelayCommand` |
 | 手机端 | Flutter + Dart 3.14，MVVM，`sqflite` + `shared_preferences`（Android 可构建，iOS 仅设计支持） |
-| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.1.1 |
+| 手机端兼容 | Android 7.0+（`minSdk` 24 / `targetSdk` 36）、iOS 15.0+；手机端版本 v0.1.2 |
 | 数据库 | SQLite（WAL，单文件），`Microsoft.Data.Sqlite` 10.0；15 张表 |
 | Excel | NPOI 2.7.3，同时支持 `.xls`（BIFF8）与 `.xlsx` |
 | 复用库 | `Kaleidoscope.UI`：窗基类、标题栏、胶囊圆角控件、圆角自检 |
@@ -279,10 +284,10 @@ python tools/build_release.py --desktop-only   # 只打桌面安装包 + 绿色�
 python tools/build_release.py                  # 双端一起出包（先同步版本、跑两端测试）
 ```
 
-主交付是 `dist/司南_0.1.11_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
+主交付是 `dist/司南_0.1.12_安装包.exe`——向导式安装（Inno Setup 6）：左侧品牌欢迎图、
 可自选安装目录（默认 `Program Files\司南`）、默认勾选创建桌面快捷方式与开始菜单项，
 装完可直接勾选运行司南；卸载会保留 `%LOCALAPPDATA%\Sinan` 下的现场数据。
-同时产出 `dist/司南_0.1.11_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
+同时产出 `dist/司南_0.1.12_win-x64.zip` 绿色版（自包含 .NET 运行时，解压即用、免安装，
 约 80.7MB），现场排障或临时机器更方便。脚本同时刷新 `dist/SHA256SUMS.txt`。
 直接拷贝 `bin\Debug` 目录是不行的：目标机器没装 .NET Desktop Runtime 时会弹
 "You must install or update .NET to run this application"。
@@ -304,7 +309,7 @@ dotnet build desktop/Sinan.sln -c Debug
 # 运行
 dotnet run --project desktop/src/Sinan.App/Sinan.App.csproj
 
-# 回归（251 条）
+# 回归（256 条）
 dotnet test desktop/tests/Sinan.Tests/Sinan.Tests.csproj -c Debug
 
 # 后台静默 UI 冒烟：登录 → 逐页/弹窗截图 → 圆角自检，不抢焦点
@@ -323,7 +328,7 @@ dotnet run --project tools/ui_smoke/UiSmoke.csproj -c Debug -- --launch --restar
 ```powershell
 cd mobile
 flutter pub get
-flutter test          # 规则回归 52 条
+flutter test          # 规则回归 58 条
 flutter analyze       # 应为 0 issue
 
 # 开发调试包（体积大，不用于分发）
@@ -341,9 +346,9 @@ python tools/build_release.py                 # 双端一起出包
 
 | 文件 | 说明 |
 |---|---|
-| `司南_0.1.1.apk` | universal 单包（约 32.7MB）：一个包覆盖所有机型，微信/U 盘分享首选 |
-| `司南_0.1.1_arm64-v8a.apk` | 现场首选（约 12.5MB）：Android 7+ 主流 64 位手机 |
-| `司南_0.1.1_armeabi-v7a.apk` | 32 位老机型兜底（约 11.9MB） |
+| `司南_0.1.2.apk` | universal 单包（约 32.7MB）：一个包覆盖所有机型，微信/U 盘分享首选 |
+| `司南_0.1.2_arm64-v8a.apk` | 现场首选（约 12.5MB）：Android 7+ 主流 64 位手机 |
+| `司南_0.1.2_armeabi-v7a.apk` | 32 位老机型兜底（约 11.9MB） |
 | `SHA256SUMS.txt` | 上述产物的 SHA-256，便于传输后校验 |
 
 脚本会先跑 `flutter test`，再依次构建 universal 与 split 包，并自动用 `aapt` 复核
@@ -403,22 +408,28 @@ python tools/mobile_e2e/run.py --cold --module smoke  # 冷启动：有会话自
 ## 当前进度
 
 - [x] 需求澄清与方案调研：总项目 → 分项目 → 机台 → 问题 → 四阶段闭环
-- [x] 双端 UI 设计稿：桌面 10 页 + 安卓 10 页 + 11 个弹窗（桌面 8 / 移动 3），单方案「晨光现场 · 精致玻璃态」× 明暗双主题
+- [x] 双端 UI 设计稿：桌面 10 页 + 安卓 10 页 + 11 个弹窗（桌面 8 / 移动 3），单方案「清透系统 · 精致玻璃态」× 明暗双主题
 - [x] 桌面端工程骨架：`Sinan.Core` / `Sinan.Data` / `Sinan.App`，`Kaleidoscope.UI` 子模块接入
 - [x] 数据层：SQLite DDL（15 张表）、脱敏种子（36 条 / 31 台）、仓储、统计口径
-- [x] 桌面端 9 个业务页面：登录 / 项目总览 / 分项目设备预览 / 工作台 / 问题台账 / 问题详情 / 数据交换 / 统计报表 / 系统设置
-- [x] 桌面端 7 个独立弹窗：新建问题 / 推进阶段 / 删除确认 / 查看照片 / 导入确认 / 导出确认 / 手机扫码配对
-      （配对弹窗直接显示当前监听地址与一次性 6 位码，手机扫码即完成配对；分项目预览改为独立页面）
+- [x] 桌面端 10 个业务页面：登录 / 项目总览 / 分项目设备预览 / 工作台 / 问题台账 / 问题详情 / 数据交换 / 统计报表 / 系统设置 / 设备清单
+- [x] 桌面端 13 个独立弹窗：新建问题 / 推进阶段 / 删除确认 / 查看照片 / 导入确认 / 导出确认 / 手机扫码配对 /
+      新建项目 / 切换项目 / 修改密码 / 编辑资料 / 头像裁剪 / 提示确认
+      （配对弹窗直接显示当前监听地址与一次性 6 位码，手机扫码即完成配对；分项目预览与设备清单为独立页面）
+- [x] 界面视觉重设计（v0.1.12）：Apple 式「清透系统 · 精致玻璃态」单方案，中性灰阶 + 系统蓝（亮 `#0071E3` / 暗 `#0A84FF`）；
+      全量 24×24 线性图标（桌面 `GlyphIcon` + `Sinan.Icons.xaml`，手机 Material 图标走同一套 Token），
+      13 个弹窗标题栏系统蓝渐变 + 白色填充图标；品牌标改为系统蓝磁勺（桌面 `app.ico`、Android/iOS 图标、安装向导图同步）；
+      README 界面速览全部截图与设计稿同步刷新，明暗双主题覆盖两端全部页面
 - [x] Excel 无损通道：`.xls` + `.xlsx`，36 条往返 0 新增 0 更新，冲突逐条决策
 - [x] 附件与演示照片：上传 / 查看 / 导出 ZIP + `manifest.csv`
 - [x] 手机端全部页面：登录 / 待办 / 项目 / 分项目 / 台账 / 详情 / 新建 / 选机台 / 同步 / 拍照 / 照片查看 / 设置，
       五槽底栏 + 离线 SQLite + outbox 记账；拍照与相册已接入 `image_picker`
 - [x] 手机端 Android 模拟器实机截图（10 张，`docs/images/mobile/`）：登录 / 待办 / 项目 / 台账 / 详情 / 新建 / 同步 / 扫码选机台 / 设置 / 待办暗色
-- [x] 桌面端自动化回归 214 条（`desktop/tests/Sinan.Tests`：仓储 / 统计口径 / 日期解析 /
+- [x] 桌面端自动化回归 256 条（`desktop/tests/Sinan.Tests`：仓储 / 统计口径 / 日期解析 /
       Excel 三种版式往返 / 导入冲突 / 局域网同步配对与冲突 / 权限 + 6 页 × 明暗双主题离屏渲染）
 - [x] 桌面端后台静默 UI 冒烟（`tools/ui_smoke`）：不抢焦点地登录、逐页截图、弹窗截图、圆角自检
 - [x] 手机端真机 UI 回归（`tools/mobile_e2e`）：adb + 无障碍树，15 条只读用例覆盖登录 / 四页 /
       待办 / 多总项目与切换 / 台账搜索筛选详情 / 同步 / 设置 / 刷新 / 新建表单，按模块几十秒跑完
+- [x] 手机端规则回归 58 条（`mobile/test`：日期 / 状态 / 归组 / 风险口径 / 本地账号与同步）
 - [x] **局域网同步**：桌面端内嵌 Kestrel 配对服务（端口 5180，仅局域网），
       手机端扫桌面端生成的配对二维码（手输 6 位码保留兜底）+ Bearer 令牌；
       手机端按 outbox 上行（问题 / 阶段 / 状态 / 评论 / 照片）、按游标下行快照，

@@ -1,15 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<!-- 司南磁勺：地盘圆环 + 中央磁勺（勺头圆、柄细长），名字本义直译，文化辨识度最高；深暖渐变呼应「晨光现场」色调。 -->
+<!-- 司南磁勺：地盘圆盘 + 中央磁勺（勺头圆、柄细长），名字本义直译，文化辨识度最高；
+     渐变改用 Apple 系统蓝（#3FA2FF → #0061D5），与界面主色（primary）同族，
+     白色符号 + 50% 白圆环保证 16px 下仍有对比。 -->
   <defs>
     <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#B45309"/>
-      <stop offset="1" stop-color="#EA580C"/>
+      <stop offset="0" stop-color="#3FA2FF"/>
+      <stop offset="1" stop-color="#0061D5"/>
+    </linearGradient>
+    <linearGradient id="sheen2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.52" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="30" fill="url(#g2)"/>
-  <circle cx="64" cy="64" r="42" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0.5"/>
+  <rect width="128" height="128" rx="30" fill="url(#sheen2)"/>
+  <circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity="0.45"/>
   <g transform="rotate(-38 64 64)">
-    <circle cx="64" cy="45" r="14" fill="#FFFFFF"/>
-    <path d="M58 52 L70 52 L66 92 L64 99 L62 92 Z" fill="#FFFFFF"/>
+    <circle cx="64" cy="43" r="17" fill="#FFFFFF"/>
+    <path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/>
   </g>
 </svg>

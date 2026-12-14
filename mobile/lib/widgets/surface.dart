@@ -149,7 +149,7 @@ class SinanSurface extends StatelessWidget {
           BoxShadow(
             color: p.isDark
                 ? Colors.black.withValues(alpha: 0.18)
-                : const Color(0xFF8A5A2B).withValues(alpha: 0.05),
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: p.isDark ? 10 : 8,
             offset: const Offset(0, 2),
           ),
@@ -158,7 +158,7 @@ class SinanSurface extends StatelessWidget {
           BoxShadow(
             color: p.isDark
                 ? Colors.black.withValues(alpha: 0.26)
-                : const Color(0xFF8A5A2B).withValues(alpha: 0.08),
+                : Colors.black.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

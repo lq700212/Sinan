@@ -111,8 +111,8 @@ public class UiRenderTests
             //
             // 注意：必须重建窗口与内容树。被 DetachContent 摘出来的 Border 已经不在
             // Window 树里，Application.Resources 的字典替换（ThemeManager.Apply）不会
-            // 通知游离元素，实测 root.Background 仍是浅色 #FBF6EE（资源字典本身已是
-            // 深色 #1C140D），暗色截图会得到"深底 + 浅卡片"的假象。新建的树会按当前
+            // 通知游离元素，实测 root.Background 仍是浅色 #F5F5F7（资源字典本身已是
+            // 深色 #0B0B0D），暗色截图会得到"深底 + 浅卡片"的假象。新建的树会按当前
             // 字典解析 DynamicResource，才是真实窗口切换主题后的样子。
             ThemeManager.Apply(ThemeKind.Dark);
             var darkWindow = new MainWindow();

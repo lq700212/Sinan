@@ -4,7 +4,7 @@ import '../models/issue.dart';
 import '../theme/tokens.dart';
 import 'surface.dart';
 
-/// 页面底层柔光斑：琥珀 / 深青 / 暖橙三团，替代桌面端 XAML 的 RadialGradientBrush。
+/// 页面底层柔光斑：系统蓝 / 靛紫 / 天蓝三团，替代桌面端 XAML 的 RadialGradientBrush。
 /// 玻璃态只作用于内容卡片，侧栏/底栏保持不透明，避免整屏糊成一片。
 class AmbientBackground extends StatelessWidget {
   const AmbientBackground({super.key, required this.child});
@@ -102,7 +102,7 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// 状态/优先级小标签。color 语义：ok 绿、warn 黄、ng 红、info 青、primary 琥珀。
+/// 状态/优先级小标签。color 语义：ok 绿、warn 橙、ng 红、info 蓝、primary 系统蓝。
 class SinanChip extends StatelessWidget {
   const SinanChip({
     super.key,

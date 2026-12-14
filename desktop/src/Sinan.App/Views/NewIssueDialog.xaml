@@ -5,7 +5,8 @@
         xmlns:controls="clr-namespace:Sinan.App.Controls"
         Title="新建问题"
         Subtitle="{Binding ProjectCode, StringFormat={}{0} · 现场问题录入}"
-        TitleIconChar="＋"
+        TitleIcon="{StaticResource Ico.Fill.Plus}"
+        TitleBackground="{DynamicResource Brush.TitleGrad}"
         Width="820" Height="780"
         Resizeable="False"
         CaptionHeight="40"
@@ -16,6 +17,12 @@
         FontSize="{DynamicResource Text.Size.Body}"
         Foreground="{DynamicResource Brush.Fg}">
 
+
+    <ui:ChromeDialogWindow.Resources>
+        <!-- 弹窗标题条按设计稿 .dlg-title：系统蓝渐变底 + 白字（配合 22% 白图标胶囊） -->
+        <SolidColorBrush x:Key="Brush.TopbarFg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Brush.Shell.TitleSubFg" Color="#D9FFFFFF"/>
+    </ui:ChromeDialogWindow.Resources>
     <Grid Margin="24,14,24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>

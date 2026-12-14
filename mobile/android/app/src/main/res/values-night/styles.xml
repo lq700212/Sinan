@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 夜间启动主题（Android 12 以下）：底色取 values-night/colors.xml 的深棕 #1C140D -->
+    <!-- 夜间启动主题（Android 12 以下）：底色取 values-night/colors.xml 的近黑 #0B0B0D -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>

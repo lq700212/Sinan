@@ -936,7 +936,7 @@ public sealed class StageEditor : ObservableObject
         _ => "plain"
     };
 
-    /// <summary>行尾标签（设计稿 .tag）：逾期优先于阶段状态，绿=完成、琥珀=空白。</summary>
+    /// <summary>行尾标签（设计稿 .tag）：逾期优先于阶段状态，绿=完成、橙=空白。</summary>
     public string TagText => IsOverdue
         ? "逾期"
         : State switch

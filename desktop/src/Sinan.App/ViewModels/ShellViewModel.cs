@@ -39,6 +39,10 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
     private string _projectCode = "P7391";
     private bool _canGoBack;
 
+    /// <summary>从图标资源字典取 24×24 矢量几何（Themes/Sinan.Icons.xaml 已在 App.xaml 合并）。</summary>
+    private static Geometry FindIcon(string key)
+        => System.Windows.Application.Current?.TryFindResource(key) as Geometry ?? Geometry.Empty;
+
     public ShellViewModel(App app)
     {
         _app = app;
@@ -57,12 +61,12 @@ public sealed class ShellViewModel : ObservableObject, INavigationService
 
         NavItems = new ObservableCollection<NavItem>
         {
-            new(PageOverview, "⌂", "项目总览"),
-            new(PageDashboard, "◈", "工作台"),
-            new(PageIssues, "▤", "问题台账") { Badge = _issueTotal },
-            new(PageExchange, "⇥", "数据交换"),
-            new(PageReport, "▦", "统计报表"),
-            new(PageSettings, "⚙", "系统设置")
+            new(PageOverview, FindIcon("Ico.Home"), "项目总览"),
+            new(PageDashboard, FindIcon("Ico.Grid"), "工作台"),
+            new(PageIssues, FindIcon("Ico.List"), "问题台账") { Badge = _issueTotal },
+            new(PageExchange, FindIcon("Ico.Swap"), "数据交换"),
+            new(PageReport, FindIcon("Ico.Chart"), "统计报表"),
+            new(PageSettings, FindIcon("Ico.Gear"), "系统设置")
         };
 
         _projectCode = app.ProjectsContext.Current?.Code ?? "P7391";

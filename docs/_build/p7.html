@@ -6,7 +6,7 @@
                data-points="总项目号放最显眼的位置，分项目号用等宽字体逐个列出|分项目卡片直接带设备/问题/倒挂/照片四个数，点卡片进预览|照片数单独标注“演示值”，不把历史 Excel 数据说成有照片">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⌂</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">总项目总览<span>P7391 · Program Overview</span></div>
             <div class="app-status">
               <span class="st info"><i class="dot"></i>3 个分项目</span>
@@ -15,19 +15,19 @@
             </div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
-              <button class="btn ghost sm" data-open="dlg-subproject">＋ 新建分项目</button>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
+              <button class="btn ghost sm" data-open="dlg-subproject"><i class="ico i-plus"></i>新建分项目</button>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
               <div class="user-chip"><span class="av">刘</span>王工</div>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i active"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i active"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <!-- 总项目头卡 -->
@@ -110,7 +110,7 @@
               <!-- 图表区：问题分布（SVG 分段，悬停浮起 + 气泡） + 阶段填写率 -->
               <div class="viz-grid" style="flex:1;min-height:0">
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◔</span><b>问题分布</b><span class="sp"></span><span class="tag">36 条</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-pie"></i></span><b>问题分布</b><span class="sp"></span><span class="tag">36 条</span></div>
                   <div class="card-b" style="gap:13px;justify-content:center">
                     <div class="donut-wrap">
                       <!-- SVG 分段（原 conic-gradient 无法分段 hover）：12 点起顺时针，
@@ -119,7 +119,7 @@
                       <svg class="donut-svg" viewBox="0 0 170 170">
                         <path class="dseg d1" d="M 85 21 A 64 64 0 0 1 116.9 140.5" stroke="var(--primary)"/>
                         <path class="dseg d2" d="M 116.9 140.5 A 64 64 0 0 1 35.9 126.1" stroke="var(--primary2)"/>
-                        <path class="dseg d3" d="M 35.9 126.1 A 64 64 0 0 1 73.8 22.0" stroke="var(--warn)"/>
+                        <path class="dseg d3" d="M 35.9 126.1 A 64 64 0 0 1 73.8 22.0" stroke="var(--chart3)"/>
                         <path class="dseg d4" d="M 73.8 22.0 A 64 64 0 0 1 85 21" stroke="var(--muted)"/>
                       </svg>
                       <div class="donut-c"><b>36</b><span>条问题</span></div>
@@ -132,7 +132,7 @@
                     <div class="viz-legend">
                       <div class="vl-row"><i class="vl-dot" style="background:var(--primary)"></i><span class="vl-n">P7391-01</span><span>10 台 · 15 条</span><b>41.7%</b></div>
                       <div class="vl-row"><i class="vl-dot" style="background:var(--primary2)"></i><span class="vl-n">P7391-02</span><span>8 台 · 8 条</span><b>22.2%</b></div>
-                      <div class="vl-row"><i class="vl-dot" style="background:var(--warn)"></i><span class="vl-n">P7391-03</span><span>12 台 · 12 条</span><b>33.3%</b></div>
+                      <div class="vl-row"><i class="vl-dot" style="background:var(--chart3)"></i><span class="vl-n">P7391-03</span><span>12 台 · 12 条</span><b>33.3%</b></div>
                       <div class="vl-row"><i class="vl-dot" style="background:var(--muted)"></i><span class="vl-n">待确认</span><span>1 台 · 1 条</span><b>2.8%</b></div>
                     </div>
                   </div>
@@ -140,7 +140,7 @@
                 </div>
 
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">▥</span><b>阶段填写率</b><span class="sp"></span><span class="tiny muted">责任人填写 / 36</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-bars"></i></span><b>阶段填写率</b><span class="sp"></span><span class="tiny muted">责任人填写 / 36</span></div>
                   <div class="card-b" style="gap:14px;justify-content:space-evenly">
                     <div class="rate lg" style="flex:1;justify-content:center">
                       <div class="rate-row"><span class="rn">方案确定</span><div class="bar"><i style="width:91.7%"></i></div><span class="rv">33 / 36</span><span class="rs part">部分</span></div>
@@ -180,7 +180,7 @@
                data-points="设备清单与问题预览同屏，不来回跳页|选中行高亮，右侧固定展示这台设备的全部问题|照片缩略图直接贴在问题点旁，点“查看”进台账">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">◱</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">P7391-01<span>分项目预览 · 10 台设备</span></div>
             <div class="app-status">
               <span class="st info"><i class="dot"></i>15 条问题</span>
@@ -190,18 +190,18 @@
             <div class="app-right">
               <button class="btn ghost sm" data-go="projects">← 总项目</button>
               <button class="btn ghost sm" data-go="export">导出本分项目</button>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
               <div class="user-chip"><span class="av">刘</span>王工</div>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i active" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i active" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:11px">
               <div class="crumbbar">
@@ -228,7 +228,7 @@
                 <!-- 左：设备清单 -->
                 <div class="card pad0 col" style="min-height:0">
                   <div class="card-h band" style="margin:0">
-                    <span class="ci">▤</span><b>设备清单</b><span class="tag">10 台</span>
+                    <span class="ci"><i class="ico i-list"></i></span><b>设备清单</b><span class="tag">10 台</span>
                     <span class="sp"></span>
                     <span class="tiny muted">点行查看该设备问题点</span>
                   </div>
@@ -267,7 +267,7 @@
                 <!-- 右：选中设备的问题点 -->
                 <div class="card pad0 qpanel" style="min-height:0">
                   <div class="card-h band" style="margin:0">
-                    <span class="ci">◉</span><b class="mono">P7391106</b>
+                    <span class="ci"><i class="ico i-chip"></i></span><b class="mono">P7391106</b>
                     <span class="tag">3 条问题</span>
                     <span class="sp"></span>
                     <span class="tag warn">倒挂 1</span>
@@ -297,9 +297,9 @@
 
                     <div class="ph-sec" style="margin:2px 0 0;font-size:10px">现场照片<span class="sp"></span><span class="tiny muted">11-22 上传 · 演示</span></div>
                     <div class="photo-strip" style="margin-top:0">
-                      <a class="photo-thumb a" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-n">1/6</span><span class="pt-cap">夹爪间隙 3.2 mm</span></a>
-                      <a class="photo-thumb b" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico">▣</i><span class="pt-n">2/6</span><span class="pt-cap">机器人等待位</span></a>
-                      <a class="photo-thumb add" data-open="dlg-photo" style="width:70px;height:84px;display:flex"><i style="font-style:normal;font-size:11px">⋯</i><span>全部 6 张</span></a>
+                      <a class="photo-thumb a" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">1/6</span><span class="pt-cap">夹爪间隙 3.2 mm</span></a>
+                      <a class="photo-thumb b" style="width:104px;height:84px" data-open="dlg-photo"><i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">2/6</span><span class="pt-cap">机器人等待位</span></a>
+                      <a class="photo-thumb add" data-open="dlg-photo" style="width:70px;height:84px;display:flex"><i style="font-style:normal;font-size:11px"><i class="ico i-ellipsis"></i></i><span>全部 6 张</span></a>
                     </div>
                   </div>
                   <div class="card-f" style="margin:0;border-radius:0">

@@ -80,7 +80,8 @@ public sealed class OverviewViewModel : ObservableObject
     {
         get
         {
-            var keys = new[] { "Brush.Primary", "Brush.Primary2", "Brush.Warn", "Brush.Muted" };
+            // 第三段用系统绿（对齐设计稿 --chart3）；不再用 Warn 橙，避免环形图里出现大块橙色
+            var keys = new[] { "Brush.Primary", "Brush.Primary2", "Brush.Ok", "Brush.Muted" };
             var rows = new List<DistributionRow>();
             for (int i = 0; i < _data.Cards.Count; i++)
             {

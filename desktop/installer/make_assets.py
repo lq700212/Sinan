@@ -5,7 +5,7 @@ Inno Setup 的现代向导（WizardStyle=modern）支持 PNG：
 - WizardImageFile      164×314，欢迎/完成页左侧大图；
 - WizardSmallImageFile 55×55，内页右上角小图。
 图片用 4 倍超采样再缩放，保证圆角与文字边缘干净；色板与桌面端主题一致
-（主色 #D97706 / #F59E0B，深棕 #7C2D12）。改完运行本脚本重新生成即可：
+（主色 #0071E3，渐变 #3FA2FF → #0061D5，与品牌磁勺图标同源）。改完运行本脚本重新生成即可：
 
     python desktop/installer/make_assets.py
 """
@@ -22,10 +22,10 @@ FONT_BOLD = Path(r"C:\Windows\Fonts\msyhbd.ttc")
 FONT_REGULAR = Path(r"C:\Windows\Fonts\msyh.ttc")
 
 SS = 4  # 超采样倍数
-ORANGE = (217, 119, 6)
-AMBER = (245, 158, 11)
-BROWN = (124, 45, 18)
-CREAM = (255, 247, 237)
+BLUE = (0, 113, 227)      # #0071E3 系统蓝（主色）
+SKY = (63, 162, 255)      # #3FA2FF 渐变亮端
+DEEP = (0, 97, 213)       # #0061D5 渐变深端
+CREAM = (245, 245, 247)   # #F5F5F7 中性底（保留给后续扩展）
 
 
 def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
@@ -92,10 +92,10 @@ def draw_ladle(image: Image.Image, cx: float, cy: float, scale: float,
 
 
 def make_large() -> Image.Image:
-    """欢迎页左侧大图：164×314，品牌橙渐变 + 磁勺 + 司南。"""
+    """欢迎页左侧大图：164×314，系统蓝渐变 + 磁勺 + 司南。"""
     target = (164, 314)
     size = (target[0] * SS, target[1] * SS)
-    image = vertical_gradient(size, AMBER, BROWN).convert("RGBA")
+    image = vertical_gradient(size, SKY, DEEP).convert("RGBA")
 
     # 柔光与同心环：呼应"司南"转盘，也避免大图看起来只是纯色块。
     add_glow(image, (size[0] * 0.22, size[1] * 0.20), size[0] * 0.55, 92)
@@ -135,9 +135,9 @@ def make_large() -> Image.Image:
     draw.text((cx - (box[2] - box[0]) / 2, size[1] * 0.62), hint,
               font=caption_font, fill=(255, 255, 255, 150))
 
-    # 底部一条金色细线，收住大图下沿
+    # 底部一条白色细线，收住大图下沿（中性，不再用暖金）
     draw.line([(0, size[1] - 3 * SS), (size[0], size[1] - 3 * SS)],
-              fill=(255, 200, 120, 160), width=2 * SS)
+              fill=(255, 255, 255, 90), width=2 * SS)
 
     # 圆角裁切（与安装器卡片观感一致）
     mask = Image.new("L", size, 0)
@@ -148,13 +148,13 @@ def make_large() -> Image.Image:
 
 
 def make_small() -> Image.Image:
-    """右上角小图：55×55，橙底圆角 + 白色磁勺。"""
+    """右上角小图：55×55，系统蓝底圆角 + 白色磁勺。"""
     target = (55, 55)
     size = (target[0] * SS, target[1] * SS)
     image = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle([0, 0, size[0] - 1, size[1] - 1],
-                           radius=13 * SS, fill=(*ORANGE, 255))
+                           radius=13 * SS, fill=(*BLUE, 255))
     add_glow(image, (size[0] * 0.28, size[1] * 0.22), size[0] * 0.55, 110)
     draw_ladle(image, size[0] / 2, size[1] / 2, SS * 0.78, (255, 255, 255, 255))
 

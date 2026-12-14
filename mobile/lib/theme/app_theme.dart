@@ -17,8 +17,18 @@ ThemeData buildSinanTheme(Brightness brightness) {
     onSecondary: Colors.white,
     surface: p.panel,
     onSurface: p.fg,
+    onSurfaceVariant: p.muted,
+    surfaceContainerLowest: p.panel,
+    surfaceContainerLow: p.panel,
+    surfaceContainer: p.panel,
+    surfaceContainerHigh: p.panel,
+    surfaceContainerHighest: p.well,
+    primaryContainer: p.primaryDim,
+    onPrimaryContainer: p.primary,
+    secondaryContainer: p.accentSoft,
+    onSecondaryContainer: p.accent,
     error: p.ng,
-    onError: Colors.white,
+    onError: p.onPrimary,
     outline: p.cardBorder,
     outlineVariant: p.sepLine,
   );
@@ -118,8 +128,9 @@ ThemeData buildSinanTheme(Brightness brightness) {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: p.isDark ? const Color(0xFF3A2A1B) : const Color(0xFF3B2F22),
-      contentTextStyle: const TextStyle(fontSize: 13, color: Color(0xFFFFF7EA)),
+      // 2026-12 主色重设计：原深棕底 + 暖白字换成中性炭黑底 + 浅灰字（苹果式提示条）
+      backgroundColor: p.isDark ? const Color(0xFF2C2C2E) : const Color(0xFF1D1D1F),
+      contentTextStyle: const TextStyle(fontSize: 13, color: Color(0xFFF5F5F7)),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
   );

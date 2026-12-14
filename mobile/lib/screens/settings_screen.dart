@@ -54,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _ThemeOption(
-                          label: '晨光浅色',
+                          label: '浅色',
                           icon: Icons.light_mode_outlined,
                           selected: state.themeMode == ThemeMode.light,
                           onTap: () => state.setThemeMode(ThemeMode.light),
@@ -63,7 +63,7 @@ class SettingsScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _ThemeOption(
-                          label: '现场暗色',
+                          label: '暗色',
                           icon: Icons.dark_mode_outlined,
                           selected: state.themeMode == ThemeMode.dark,
                           onTap: () => state.setThemeMode(ThemeMode.dark),

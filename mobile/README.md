@@ -13,7 +13,7 @@
 
 | 项 | 值 | 口径 |
 |---|---|---|
-| 手机端版本 | `0.1.1+18` | 与桌面端各自独立升版，默认只动第三位；唯一真源是根 `version.props`，`pubspec.yaml` / `lib/app_info.dart` 由 `tools/sync_version.py` 生成 |
+| 手机端版本 | `0.1.2+19` | 与桌面端各自独立升版，默认只动第三位；唯一真源是根 `version.props`，`pubspec.yaml` / `lib/app_info.dart` 由 `tools/sync_version.py` 生成 |
 | Android 最低 | API 24 / Android 7.0 | `minSdk`，Flutter 3.50 引擎下限，主流现场手机都能装 |
 | Android 目标 | API 36 / Android 16 | `targetSdk`，行为适配目标，**不是装机上限** |
 | Android 编译 | API 36 | `compileSdk`，与 Flutter 引擎一致 |
@@ -37,7 +37,7 @@ $env:FLUTTER_STORAGE_BASE_URL = 'https://storage.flutter-io.cn'
 $env:PUB_HOSTED_URL = 'https://pub.flutter-io.cn'
 
 flutter pub get
-flutter test          # 纯规则回归，52 条
+flutter test          # 纯规则回归，58 条
 flutter analyze       # 应为 0 issue
 
 # 开发调试包（体积大，不用于分发）
@@ -50,8 +50,8 @@ flutter build apk --debug
 python tools/build_release.py --mobile-only
 ```
 
-输出 `dist/司南_0.1.1.apk`（universal）、`dist/司南_0.1.1_arm64-v8a.apk`、
-`dist/司南_0.1.1_armeabi-v7a.apk` 与 `dist/SHA256SUMS.txt`。脚本会跑 `flutter test`、
+输出 `dist/司南_0.1.2.apk`（universal）、`dist/司南_0.1.2_arm64-v8a.apk`、
+`dist/司南_0.1.2_armeabi-v7a.apk` 与 `dist/SHA256SUMS.txt`。脚本会跑 `flutter test`、
 用 `aapt dump badging` 核对 versionName/versionCode、用 `apksigner` 核对 v2+v3 签名；
 任何一项不符直接失败，不会留下错包。Android Studio 手动构建仍可用
 `flutter build apk --release --split-per-abi`。
@@ -86,7 +86,8 @@ iOS 工程保留但本机无法构建（需 macOS）。
 ## 图标
 
 启动器图标与 App 内 splash / 顶栏的 `BrandMark` **同一枚图形、同一套几何**：
-圆形橙色地盘 `#C5540A` + 白色 50% 地盘环（半径 36 / 线宽 4）+ 绕中心 −38° 的磁勺。
+圆形系统蓝地盘 `#0071E3` + 白色 45% 地盘环（半径 36 / 线宽 5）+ 绕中心 −38° 的磁勺
+（勺头 r15 + 上宽下尖柄，与 `docs/branding/logo-2-ladle.svg` 同源）。
 - 五档 legacy 位图 `android/app/src/main/res/mipmap-*/ic_launcher.png`
   （48/72/96/144/192，圆外透明），给 Android 7.x 与部分启动器兜底；
 - 自适应图标 `mipmap-anydpi-v26/ic_launcher.xml`：橙色底 + 矢量前景

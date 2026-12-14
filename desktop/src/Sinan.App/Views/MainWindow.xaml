@@ -285,15 +285,21 @@
                         <Border Width="1" Height="18" Background="{DynamicResource Brush.SepLine}"
                                 Margin="6,0,4,0"/>
 
-                        <Button Content="—" Style="{StaticResource Btn.Icon}" Width="26" Height="26"
+                        <Button Style="{StaticResource Btn.Icon}" Width="26" Height="26"
                                 ToolTip="最小化" Click="OnMinimizeClick"
-                                shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
-                        <Button Content="▢" Style="{StaticResource Btn.Icon}" Width="26" Height="26"
-                                FontSize="11" ToolTip="最大化/还原" Click="OnMaximizeClick"
-                                shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
-                        <Button Content="✕" Style="{StaticResource Btn.Icon}" Width="26" Height="26"
-                                FontSize="11" ToolTip="关闭" Click="OnCloseClick"
-                                shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                            <controls:GlyphIcon Data="{StaticResource Ico.Minus}" Size="12"/>
+                        </Button>
+                        <Button Style="{StaticResource Btn.Icon}" Width="26" Height="26"
+                                ToolTip="最大化/还原" Click="OnMaximizeClick"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                            <controls:GlyphIcon Data="{StaticResource Ico.Square}" Size="11"/>
+                        </Button>
+                        <Button Style="{StaticResource Btn.Icon}" Width="26" Height="26"
+                                ToolTip="关闭" Click="OnCloseClick"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                            <controls:GlyphIcon Data="{StaticResource Ico.Xmark}" Size="12"/>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -349,7 +355,7 @@
                                  浮在内容上的导航条需要"看得见背后字形的轮廓"，
                                  再叠一层白雾就只剩白板了。
                                  整体提亮改由 GlassFill（~30% 白）负责，两者分工：
-                                   磨砂 = 模糊内容，玻璃填充 = 提亮 + 暖色偏。 -->
+                                   磨砂 = 模糊内容，玻璃填充 = 提亮 + 系统蓝偏。 -->
                             <ui:KxLiquidGlassBar ContentInset="9,7" ItemSpacing="4"
                                     FrostOpacity="1"
                                     GlassFill="{DynamicResource Brush.NavGlass}"
@@ -404,8 +410,8 @@
                                             </Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-                                    <TextBlock Text="{Binding Icon}" FontSize="13"
-                                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <controls:GlyphIcon Data="{Binding Icon}" Size="14"
+                                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
                                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
                                     <ui:KxCapsuleBorder Margin="6,0,0,0" Padding="5,0" MinHeight="16"
                                             Background="{DynamicResource Brush.CardWell}"

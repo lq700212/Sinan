@@ -709,7 +709,7 @@
 
     <!-- ==================== 底部悬浮 Dock 导航项 ====================
          设计稿 .page .nav-i：padding 8px 17px / 圆角 99 / 字号 12 / gap 7；
-         选中态为琥珀渐变胶囊 + 白字 + 主色柔光（不是左侧条）。
+         选中态为系统蓝渐变胶囊 + 白字 + 主色柔光（不是左侧条）。
          控件本体已沉淀到 Kaleidoscope.UI（KxNavButton：胶囊壳 + 悬停/选中状态机），
          本样式只负责把库控件的四个颜色口接到司南主题键，不再手写 ControlTemplate。 -->
     <Style x:Key="Nav.Item" TargetType="views:KxNavButton"
@@ -720,11 +720,10 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}"/>
         <Setter Property="HoverBackground" Value="{DynamicResource Brush.PrimaryDim}"/>
         <Setter Property="HoverForeground" Value="{DynamicResource Brush.Fg}"/>
-        <!-- 选中底色走导航专用渐变（设计稿三段：亮 → 主色 → 深棕）。
-             文字用深棕 `Brush.NavActiveForeground` 而不是白字：白字在 #F59E0B 上只有
-             2.2~3:1，实机看就是"糊在橙底里"（2026-11-30 两次实机反馈）。
-             亮橙底 + 深棕字约 6:1，既保住设计稿的暖色高亮，又一眼读清；
-             字重固定 Bold（设计稿 font-weight:700）。 -->
+        <!-- 选中底色走导航专用系统蓝渐变（Brush.NavActive），文字用白色
+              Brush.NavActiveForeground（2026-12 主色重设计：蓝底白字对比度 ≥4.5:1，
+              不再需要旧暖色时期"亮橙底 + 深棕字"的降对比方案）。
+              字重固定 Bold（设计稿 font-weight:700）。 -->
         <Setter Property="ActiveBackground" Value="{DynamicResource Brush.NavActive}"/>
         <Setter Property="ActiveForeground" Value="{DynamicResource Brush.NavActiveForeground}"/>
         <Setter Property="ActiveFontWeight" Value="Bold"/>

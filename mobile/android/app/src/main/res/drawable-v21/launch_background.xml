@@ -2,7 +2,7 @@
 <!--
   API 21+ 启动底色。
   原模板是 ?android:colorBackground：深色模式下解析为纯黑，Flutter 首帧前就是一块黑屏。
-  改成显式色值 @color/splash_background（明 #FBF6EE / 暗 #1C140D），
+  改成显式色值 @color/splash_background（明 #F5F5F7 / 暗 #0B0B0D），
   与 Flutter 首帧背景同色，启动过程不再闪黑。
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">

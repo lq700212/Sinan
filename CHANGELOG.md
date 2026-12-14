@@ -1,3 +1,48 @@
+## v0.1.12（2026-12-14）主色重设计：Apple 式「清透系统」+ 线性图标体系 + 系统蓝磁勺品牌标（桌面 v0.1.12 / 手机 v0.1.2）
+
+### 设计稿（唯一视觉真源：docs/ui_design_mockups.html + docs/_build/extra.css）
+- **方案更名「C 清透系统 · 精致玻璃态」**（仍是单方案 C），明暗 Token 全量替换：
+  - 主色：亮 `#0071E3` / `#0A84FF`；暗 `#0A84FF` / `#409CFF`；强调靛紫 `#5E5CE6`（暗 `#7D7AFF`）。
+  - 表面：亮底 `#F5F5F7` + 白卡 + 边框 `#D2D2D7`；暗底 `#0B0B0D` + 卡片 `#1C1C1E` + 边框 `#2C2C2E`。
+  - 语义色：绿 `#248A3D` / 橙 `#B25000` / 红 `#D70015`（暗：`#30D158` / `#FF9F0A` / `#FF453A`）。
+  - 阴影一律中性黑（card-lift / glass-shadow / nav-shadow 不再带暖棕偏色）；玻璃态保留但降低染色。
+- 清理 `extra.css` 与 `p1..p9` 里残留的全部暖色/棕色值；`callout` 改中性低对比底；滚动条改中性灰。
+- 环形图第三段由 `--warn` 橙改 `--chart3` 绿（`p7.html`），报表页「现场照片」KPI 去掉 `ok` 绿色（`p4.html`）。
+- **线性图标体系**：新增 `docs/_build/make_icons.py` 生成 45 个 24×24 SF Symbols 风格图标（CSS mask + currentColor，尺寸跟随字号）；并批量替换 p1..p9 共 200+ 处几何字符（⌂ ◈ ▤ ⇥ ▦ ⚙ …）与 emoji（📷 📱），图标颜色随状态/主题自动继承。
+- 顶栏 `app-logo` 统一为品牌磁勺 SVG（原来是「司」/▤/⇤/◱ 字符）；`.sel::after` 下拉箭头由 `content:"▾"` 改线性 chevron，并去掉 HTML 内重复的 ▾；手机返回键改 chevron；手机状态栏信号格改线性信号图标。
+
+### 品牌图标与安装包
+- `docs/branding/logo-2-ladle.svg` 重新设计：Apple 系统蓝渐变 `#3FA2FF → #0061D5` + 顶部高光，磁勺几何加大加饱满（勺头 r17 / cy43，柄 55-73 / 50-87），圆环线宽 6、45% 白。
+- 桌面 `Assets/app.ico` 由新 SVG 重新生成（16–256 八帧）。
+- 手机：`tools/make_mobile_icons.py` 同步系统蓝 + 新几何并重新生成五档 legacy 圆形 mipmap；`ic_launcher_foreground.xml` 矢量与 `colors.xml`（背景 `#0071E3`）同步；iOS AppIcon 全尺寸重生成；`values-night/colors.xml` 新增夜间启动底色 `#0B0B0D`，浅色启动底色改 `#F5F5F7`。
+- `BrandMark` 地盘色改 `#0071E3`，几何与 SVG/矢量前景同步（勺头 r15 / cy44、圆环线宽 5 / 45%）。
+- `desktop/installer/make_assets.py` 色板改系统蓝并重新生成向导大图/小图。
+
+### 桌面端（WPF）
+- `Sinan.Light.xaml` / `Sinan.Dark.xaml` 全量替换为「清透系统」Token（含 GlassBg / NavGlass / Mesh / NavActive / 柔影 / Kaleidoscope 别名键）；导航选中改系统蓝渐变 + 白字（压深半档保 12px 白字 ≥4.5:1）。
+- 新增 `Controls/GlyphIcon.cs`（24×24 矢量 Geometry 描边渲染，颜色继承 `TextElement.Foreground`，与 TextBlock 同一条继承链）与 `Themes/Sinan.Icons.xaml`（45 个线性 Geometry + 12 个 `Ico.Fill.*` 填充 Geometry，由 `tools/gen_icons_xaml.py` 从设计稿图标同源生成，App.xaml 合并索引 2）。
+- 导航 6 项（`NavItem.Icon` 改 `Geometry`）与 9 个页面共 34 处字符图标（◷ ▥ ▤ ✓ ◫ ⚙ ▣ ◉ ▾ ◔ ✎ ◈ ⇥ ⓘ）全部换成 `GlyphIcon` 矢量。
+- **全部页面二次排查（残留字符图标清零）**：`DashboardPage` / `ReportPage` 的 ◍ → `Ico.People`，`DashboardPage` / `ExchangePage` / `IssueDetailPage` / `SettingsPage` 的 ⚠ → `Ico.Warning`，`IssueListPage` 搜索 ⌕ → `Ico.Search`，问题台账/分项目面包屑 › → `Ico.ChevRight`；导入步骤条完成态 ✓ 改 `GlyphIcon` + 触发器；问题详情阶段圆点（✓ / ● / 商）改 `GlyphIcon` + 白点 `Ellipse`；`MainWindow` 最小化/最大化/关闭与 `LoginWindow` 关闭按钮改 `Ico.Minus` / `Ico.Square` / `Ico.Xmark`（新增 2 个线性图标，`make_icons.py` 重跑幂等并带上品牌/下拉箭头段）。
+- **13 个弹窗标题栏对齐设计稿 `.dlg-title`**：根节点 `TitleBackground` 改 `Brush.TitleGrad`（系统蓝渐变），对话框级资源覆盖 `Brush.TopbarFg` / `Brush.Shell.TitleSubFg` 为白/85% 白，`TitleIconChar` 全部换成 `TitleIcon="{StaticResource Ico.Fill.*}"`（新增 12 个 24×24 填充几何 `Ico.Fill.*`），白色标题图标胶囊终于可见、与设计稿一致。
+- `PhotoViewerDialog` 大图区冷蓝黑 `#06121A` / `#3A4A54` / `#8FA3AE` 改中性 `#111113` / `#71717A` / `#98989D`；`SubprojectPage` 演示照片占位保持设计稿 `.photo-thumb.a` 冷灰蓝（非暖色）。`PairQrDialog` 过期提示红改 `Brush.Ng`。
+- 总览环形图第三段由 `Brush.Warn` 改 `Brush.Ok`（`OverviewViewModel`）。
+
+### 手机端（Flutter）
+- `SinanPalette` 明/暗 Token 全量换新（含 `onPrimary` 暗色改白、`well` 明色改 `#F2F2F7`）；`app_theme.dart` SnackBar 改中性炭黑底 + 浅灰字；`ColorScheme` 补齐 `surfaceContainer*` / `primaryContainer` / `secondaryContainer` / `onSurfaceVariant`，避免 Material 组件退回种子派生杂色。
+- `widgets/surface.dart` 的 `SinanShadow.card` / `floating` 阴影去掉残留的暖棕 `#8A5A2B`，改中性黑（5% / 8%）；`AmbientBackground` 注释口径同步为系统蓝 / 靛紫 / 天蓝。
+- 设置页主题选项文案旧方案名残留 `晨光浅色` / `现场暗色` → `浅色` / `暗色`（与右侧当前主题状态文案一致）。
+
+### 版本与文档
+- `version.props`：桌面 `0.1.12`、手机 `0.1.2+19`；`sync_version.py` 徽章色改 `0071E3` 并刷新 README/手机 README。
+- 根 `AGENTS.md`、`desktop/AGENTS.md`、`README.md`、`mobile/README.md`、`docs/调研与方案.md`、`docs/branding/preview.html` 的口径同步为新方案名与色值；README 的页面/弹窗数量（10 个业务页面 + 13 个弹窗）与测试条数（桌面 256 / 手机 58）同步，目录结构补 `docs/branding/`。
+- 注释与文档里残留的旧背景描述（登录页「暖色渐变 / 琥珀主光」、侧栏「琥珀胶囊」、Dock「暖色偏」、调研文档三层柔光斑「琥珀 / 深青 / 暖橙」）改为系统蓝 / 靛紫 / 天蓝与中性柔影。
+- **README 界面速览截图全部重截**：桌面 16 张取自新主题 `ui_smoke` 截图（含登录 / 总览明暗 / 工作台 / 台账明暗 / 详情明暗 / 报表 / 数据交换 / 分项目明暗 / 设置 / 三个弹窗），手机 10 张由 Android 模拟器（1080×2400）安装 v0.1.2 release 包后实机重截（登录 / 待办浅色 / 项目 / 台账 / 详情 / 新建 / 扫码或手输机台号 / 同步 / 设置 / 待办暗色）；删除不再引用的旧方案孤立截图 `docs/_build/shots/01b_login.png`。
+
+### 验证
+- 桌面：`dotnet build` 0 error / 0 warning；`dotnet test` 256 通过；`tools/ui_smoke` 明暗各页 + 弹窗截图目检，圆角自检 0 WARN。
+- 手机：`flutter analyze` 0 issue；`flutter test` 58 通过；`flutter build apk --release` 成功（32.9 MB）并在 Android 模拟器覆盖安装逐页截图复核。
+- 设计稿：`assemble.py` 重拼后截图目检总览/台账/报表/设置/弹窗/手机页/暗色页；`tools/desensitize_scan.py` PASS。
+
 ## v0.1.11（2026-12-10）底部导航改真悬浮：覆盖式 Dock + 半透明磨砂透出页面内容 + 修选中文字看不清（桌面 v0.1.11 / 手机 v0.1.1）
 ### 桌面端
 - **问题一：Dock 是"单独一块遮挡栏"，不是悬浮**。v0.1.9/v0.1.10 的布局是

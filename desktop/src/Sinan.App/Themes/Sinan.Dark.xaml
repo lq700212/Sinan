@@ -1,9 +1,10 @@
 ﻿<!--
   ============================================================================
-  司南 · 晨光现场 · 精致玻璃态 —— 暗主题键板
+  司南 · 清透系统 · 精致玻璃态 —— 暗主题键板
   ············································································
   与 Sinan.Light.xaml 键集完全一致（同键异值）；新增键必须两板同步，
   否则切到暗色会出现"某处仍用浅色默认值"的假象（desktop/AGENTS.md 第 4 节）。
+  色值来源：docs/_build/extra.css 的 html[data-scheme="dark"]（Apple 深色灰 + 系统蓝 #0A84FF）。
   ============================================================================
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -11,170 +12,168 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <!-- ==================== 基础色 ==================== -->
-    <Color x:Key="Color.Bg">#1C140D</Color>
-    <Color x:Key="Color.Panel">#261B12</Color>
-    <Color x:Key="Color.Fg">#F6EBDD</Color>
-    <Color x:Key="Color.Muted">#B7A18C</Color>
-    <Color x:Key="Color.Border">#463322</Color>
-    <Color x:Key="Color.Primary">#F59E0B</Color>
-    <Color x:Key="Color.Primary2">#FBBF24</Color>
-    <Color x:Key="Color.Accent">#2DD4BF</Color>
-    <Color x:Key="Color.Ok">#4ADE80</Color>
-    <Color x:Key="Color.Warn">#FBBF24</Color>
-    <Color x:Key="Color.Ng">#F87171</Color>
+    <Color x:Key="Color.Bg">#0B0B0D</Color>
+    <Color x:Key="Color.Panel">#1C1C1E</Color>
+    <Color x:Key="Color.Fg">#F5F5F7</Color>
+    <Color x:Key="Color.Muted">#98989D</Color>
+    <Color x:Key="Color.Border">#2C2C2E</Color>
+    <Color x:Key="Color.Primary">#0A84FF</Color>
+    <Color x:Key="Color.Primary2">#409CFF</Color>
+    <Color x:Key="Color.Accent">#7D7AFF</Color>
+    <Color x:Key="Color.Ok">#30D158</Color>
+    <Color x:Key="Color.Warn">#FF9F0A</Color>
+    <Color x:Key="Color.Ng">#FF453A</Color>
 
     <!-- ==================== 表面 ==================== -->
-    <SolidColorBrush x:Key="Brush.Bg" Color="#1C140D"/>
-    <SolidColorBrush x:Key="Brush.Panel" Color="#261B12"/>
-    <SolidColorBrush x:Key="Brush.PanelSoft" Color="#942E2116"/>
-    <SolidColorBrush x:Key="Brush.Bar" Color="#A8261B12"/>
-    <SolidColorBrush x:Key="Brush.Side" Color="#B32A1E13"/>
-    <SolidColorBrush x:Key="Brush.Footer" Color="#9924170E"/>
-    <SolidColorBrush x:Key="Brush.Border" Color="#463322"/>
-    <SolidColorBrush x:Key="Brush.SepLine" Color="#B3463322"/>
-    <SolidColorBrush x:Key="Brush.Input" Color="#1F160E"/>
+    <SolidColorBrush x:Key="Brush.Bg" Color="#0B0B0D"/>
+    <SolidColorBrush x:Key="Brush.Panel" Color="#1C1C1E"/>
+    <!-- 设计稿 dark panel2: rgba(28,28,30,.72) → #B81C1C1E -->
+    <SolidColorBrush x:Key="Brush.PanelSoft" Color="#B81C1C1E"/>
+    <SolidColorBrush x:Key="Brush.Bar" Color="#C7161618"/>
+    <SolidColorBrush x:Key="Brush.Side" Color="#B3161618"/>
+    <SolidColorBrush x:Key="Brush.Footer" Color="#99161618"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#2C2C2E"/>
+    <SolidColorBrush x:Key="Brush.SepLine" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.Input" Color="#1C1C1E"/>
     <SolidColorBrush x:Key="Brush.RowAlt" Color="#0AFFFFFF"/>
     <SolidColorBrush x:Key="Brush.RowHover" Color="#12FFFFFF"/>
-    <SolidColorBrush x:Key="Brush.RowSelect" Color="#26F59E0B"/>
+    <SolidColorBrush x:Key="Brush.RowSelect" Color="#330A84FF"/>
     <SolidColorBrush x:Key="Brush.TheadBg" Color="#0DFFFFFF"/>
-    <SolidColorBrush x:Key="Brush.TheadFg" Color="#C6AF95"/>
-    <SolidColorBrush x:Key="Brush.CardWell" Color="#2E2218"/>
+    <SolidColorBrush x:Key="Brush.TheadFg" Color="#A1A1A6"/>
+    <!-- CardWell 必须完全不透明（4.3-5：阅读密集内容走 ClearType）；
+         按设计稿 dark card-well rgba(255,255,255,.04) 在 #1C1C1E 上的合成色取 #252527 -->
+    <SolidColorBrush x:Key="Brush.CardWell" Color="#252527"/>
 
     <LinearGradientBrush x:Key="Brush.BrandPanel" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#59D97706" Offset="0"/>
-        <GradientStop Color="#942E2116" Offset="0.55"/>
-        <GradientStop Color="#942E2116" Offset="1"/>
+        <GradientStop Color="#330A84FF" Offset="0"/>
+        <GradientStop Color="#B81C1C1E" Offset="0.55"/>
+        <GradientStop Color="#B81C1C1E" Offset="1"/>
     </LinearGradientBrush>
 
     <!-- ==================== 前景 ==================== -->
-    <SolidColorBrush x:Key="Brush.Fg" Color="#F6EBDD"/>
-    <SolidColorBrush x:Key="Brush.Muted" Color="#B7A18C"/>
-    <SolidColorBrush x:Key="Brush.Faint" Color="#8A7561"/>
-    <!-- 主色/徽章上的文字：明暗主题都固定白色（设计稿 oncolor 变量 = #fff）。
-         2026-11-30 修正：暗色曾写成 #1C140D 深棕，导致底部导航选中项、主按钮、
-         项目印章的文字在橙色底上发暗发脏，与设计稿不一致。 -->
+    <SolidColorBrush x:Key="Brush.Fg" Color="#F5F5F7"/>
+    <SolidColorBrush x:Key="Brush.Muted" Color="#98989D"/>
+    <SolidColorBrush x:Key="Brush.Faint" Color="#7E7E84"/>
+    <!-- 主色/徽章上的文字：明暗主题都固定白色（设计稿 oncolor 变量 = #fff）。 -->
     <SolidColorBrush x:Key="Brush.OnPrimary" Color="#FFFFFF"/>
 
     <!-- ==================== 主色 / 强调 ==================== -->
-    <SolidColorBrush x:Key="Brush.Primary" Color="#F59E0B"/>
-    <SolidColorBrush x:Key="Brush.Primary2" Color="#FBBF24"/>
-    <SolidColorBrush x:Key="Brush.PrimaryDim" Color="#33F59E0B"/>
-    <SolidColorBrush x:Key="Brush.PrimaryLine" Color="#66F59E0B"/>
-    <LinearGradientBrush x:Key="Brush.PrimaryGrad" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#D97706" Offset="0"/>
-        <GradientStop Color="#FBBF24" Offset="1"/>
+    <SolidColorBrush x:Key="Brush.Primary" Color="#0A84FF"/>
+    <SolidColorBrush x:Key="Brush.Primary2" Color="#409CFF"/>
+    <SolidColorBrush x:Key="Brush.PrimaryDim" Color="#330A84FF"/>
+    <SolidColorBrush x:Key="Brush.PrimaryLine" Color="#590A84FF"/>
+    <!-- 主按钮渐变：设计稿 dark badgegrad = linear-gradient(180deg,#0A84FF,#0071E3) -->
+    <LinearGradientBrush x:Key="Brush.PrimaryGrad" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#0A84FF" Offset="0"/>
+        <GradientStop Color="#0071E3" Offset="1"/>
     </LinearGradientBrush>
-    <!-- 底部导航选中胶囊：与浅色同一块亮橙渐变（暗底上更跳）。
-         文字用深棕 Brush.NavActiveForeground（≈6:1），不用白字——
-         白字在 #F59E0B 上只有 2.2:1，实机看就是糊。 -->
-    <LinearGradientBrush x:Key="Brush.NavActive" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FBBF24" Offset="0"/>
-        <GradientStop Color="#F59E0B" Offset="0.45"/>
-        <GradientStop Color="#D97706" Offset="1"/>
+    <!-- 底部导航选中胶囊：与浅色同一块压深半档的系统蓝渐变 + 白字，
+         暗底上看仍是亮蓝胶囊，且 12px 粗体白字对比度 ≥4.5:1。 -->
+    <LinearGradientBrush x:Key="Brush.NavActive" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#0A78F0" Offset="0"/>
+        <GradientStop Color="#0062CC" Offset="1"/>
     </LinearGradientBrush>
-    <!-- 导航选中态文字/图标：深棕（与浅色同值，因为两套主题的胶囊底都是亮橙）。 -->
-    <SolidColorBrush x:Key="Brush.NavActiveForeground" Color="#451A03"/>
-    <!-- 主按钮 hover 提亮档（2026-11-25 文本清晰度整改：替代原 Fx.PrimaryGlow 的 Effect 反馈） -->
-    <LinearGradientBrush x:Key="Brush.PrimaryGradHover" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#E8890C" Offset="0"/>
-        <GradientStop Color="#FCD34D" Offset="1"/>
+    <!-- 导航选中态文字/图标：白 -->
+    <SolidColorBrush x:Key="Brush.NavActiveForeground" Color="#FFFFFF"/>
+    <!-- 主按钮 hover 提亮档（替代原 Fx.PrimaryGlow 的 Effect 反馈，保 ClearType） -->
+    <LinearGradientBrush x:Key="Brush.PrimaryGradHover" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1A93FF" Offset="0"/>
+        <GradientStop Color="#0A84FF" Offset="1"/>
     </LinearGradientBrush>
+    <!-- 弹窗标题栏渐变：白字压深一档保证可读 -->
     <LinearGradientBrush x:Key="Brush.TitleGrad" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#F59E0B" Offset="0"/>
-        <GradientStop Color="#FDE68A" Offset="1"/>
+        <GradientStop Color="#0062CC" Offset="0"/>
+        <GradientStop Color="#0A78F0" Offset="1"/>
     </LinearGradientBrush>
 
-    <SolidColorBrush x:Key="Brush.Accent" Color="#2DD4BF"/>
-    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#262DD4BF"/>
-    <SolidColorBrush x:Key="Brush.AccentLine" Color="#592DD4BF"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="#7D7AFF"/>
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#267D7AFF"/>
+    <SolidColorBrush x:Key="Brush.AccentLine" Color="#597D7AFF"/>
 
     <!-- ==================== 语义色 ==================== -->
-    <SolidColorBrush x:Key="Brush.Ok" Color="#4ADE80"/>
-    <SolidColorBrush x:Key="Brush.OkSoft" Color="#264ADE80"/>
-    <SolidColorBrush x:Key="Brush.OkLine" Color="#594ADE80"/>
+    <SolidColorBrush x:Key="Brush.Ok" Color="#30D158"/>
+    <SolidColorBrush x:Key="Brush.OkSoft" Color="#2630D158"/>
+    <SolidColorBrush x:Key="Brush.OkLine" Color="#5930D158"/>
 
-    <SolidColorBrush x:Key="Brush.Warn" Color="#FBBF24"/>
-    <SolidColorBrush x:Key="Brush.WarnSoft" Color="#26FBBF24"/>
-    <SolidColorBrush x:Key="Brush.WarnLine" Color="#59FBBF24"/>
+    <SolidColorBrush x:Key="Brush.Warn" Color="#FF9F0A"/>
+    <SolidColorBrush x:Key="Brush.WarnSoft" Color="#26FF9F0A"/>
+    <SolidColorBrush x:Key="Brush.WarnLine" Color="#59FF9F0A"/>
 
-    <SolidColorBrush x:Key="Brush.Ng" Color="#F87171"/>
-    <SolidColorBrush x:Key="Brush.NgSoft" Color="#26F87171"/>
-    <SolidColorBrush x:Key="Brush.NgLine" Color="#59F87171"/>
+    <SolidColorBrush x:Key="Brush.Ng" Color="#FF453A"/>
+    <SolidColorBrush x:Key="Brush.NgSoft" Color="#26FF453A"/>
+    <SolidColorBrush x:Key="Brush.NgLine" Color="#59FF453A"/>
 
-    <SolidColorBrush x:Key="Brush.Info" Color="#2DD4BF"/>
-    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#262DD4BF"/>
+    <SolidColorBrush x:Key="Brush.Info" Color="#0A84FF"/>
+    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#330A84FF"/>
 
     <!-- ==================== 玻璃态 ==================== -->
     <LinearGradientBrush x:Key="Brush.GlassBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#8C3A2A1C" Offset="0"/>
-        <GradientStop Color="#6B281C12" Offset="1"/>
+        <GradientStop Color="#9E1C1C1E" Offset="0"/>
+        <GradientStop Color="#80121214" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="Brush.GlassBgStrong" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#A8563E28" Offset="0"/>
-        <GradientStop Color="#8C342318" Offset="1"/>
+        <GradientStop Color="#C72C2C2E" Offset="0"/>
+        <GradientStop Color="#B81C1C1E" Offset="1"/>
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="Brush.GlassBg2" Color="#A8563E28"/>
-    <SolidColorBrush x:Key="Brush.GlassLine" Color="#2EFFFFFF"/>
-    <SolidColorBrush x:Key="Brush.GlassHi" Color="#2EFFFFFF"/>
-    <SolidColorBrush x:Key="Brush.GlassSheen" Color="#17FFFFFF"/>
-    <SolidColorBrush x:Key="Brush.GlassRing" Color="#0FFFFFFF"/>
-    <!-- 底部玻璃 Dock 专用填充（暗主题，v0.1.11 改为真半透明）。
-         与明主题同理：上一版 A=B8/A=A8（约 70% 不透明）几乎盖死磨砂层，
-         玻璃看不出透。这里降到 ~35% 不透明，让深色页面内容能透出轮廓，
-         同时保留"比底色亮一档"的分离感（玻璃在暗底上仍是一块更亮的板）。 -->
+    <SolidColorBrush x:Key="Brush.GlassBg2" Color="#B82C2C2E"/>
+    <SolidColorBrush x:Key="Brush.GlassLine" Color="#1FFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.GlassHi" Color="#1FFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.GlassSheen" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.GlassRing" Color="#14FFFFFF"/>
+    <!-- 底部玻璃 Dock 专用填充（暗主题，v0.1.11 真半透明；2026-12 去暖棕偏改为中性灰）。
+         约 35% 不透明：能透出深色页面内容轮廓，又保留"比底色亮一档"的分离感。 -->
     <LinearGradientBrush x:Key="Brush.NavGlass" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#5C624A32" Offset="0"/>
-        <GradientStop Color="#52503B26" Offset="0.55"/>
-        <GradientStop Color="#48422F1E" Offset="1"/>
+        <GradientStop Color="#5C2C2C2E" Offset="0"/>
+        <GradientStop Color="#52262628" Offset="0.55"/>
+        <GradientStop Color="#48202022" Offset="1"/>
     </LinearGradientBrush>
-    <!-- 底部玻璃 Dock 的下沉柔影（暗主题加深、加浓：玻璃浮在深棕底上需要更强的分离感）。
-         手绘多层圆角矩形，不挂 DropShadowEffect（保 ClearType，见 desktop/AGENTS.md 4.3-3）。 -->
+    <!-- 底部玻璃 Dock 的下沉柔影：手绘多层圆角矩形，不挂 DropShadowEffect（保 ClearType）。 -->
     <SolidColorBrush x:Key="Brush.NavShadow" Color="#66000000"/>
 
     <!-- 画布柔光：与明主题同几何、同四层，只换暗色透明度（设计稿 dark token：
-         mesh-a 24% / mesh-b 20% / mesh-c 14% / tint 9%）。 -->
+         mesh-a 20% / mesh-b 16% / mesh-c 10% / tint 7% 与 6%）。 -->
     <RadialGradientBrush x:Key="Brush.MeshA" GradientOrigin="-0.04,-0.10" Center="-0.04,-0.10"
                          RadiusX="0.764" RadiusY="0.778">
-        <GradientStop Color="#3DD97706" Offset="0"/>
-        <GradientStop Color="#00D97706" Offset="0.62"/>
+        <GradientStop Color="#330A84FF" Offset="0"/>
+        <GradientStop Color="#000A84FF" Offset="0.62"/>
     </RadialGradientBrush>
     <RadialGradientBrush x:Key="Brush.MeshB" GradientOrigin="1.04,0.06" Center="1.04,0.06"
                          RadiusX="0.625" RadiusY="0.711">
-        <GradientStop Color="#330F766E" Offset="0"/>
-        <GradientStop Color="#000F766E" Offset="0.58"/>
+        <GradientStop Color="#297D7AFF" Offset="0"/>
+        <GradientStop Color="#007D7AFF" Offset="0.58"/>
     </RadialGradientBrush>
     <RadialGradientBrush x:Key="Brush.MeshC" GradientOrigin="0.56,1.12" Center="0.56,1.12"
                          RadiusX="0.694" RadiusY="0.8">
-        <GradientStop Color="#24FB923C" Offset="0"/>
-        <GradientStop Color="#00FB923C" Offset="0.64"/>
+        <GradientStop Color="#1A64D2FF" Offset="0"/>
+        <GradientStop Color="#0064D2FF" Offset="0.64"/>
     </RadialGradientBrush>
     <LinearGradientBrush x:Key="Brush.MeshTint" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#17D97706" Offset="0"/>
-        <GradientStop Color="#00D97706" Offset="0.46"/>
-        <GradientStop Color="#170F766E" Offset="1"/>
+        <GradientStop Color="#120A84FF" Offset="0"/>
+        <GradientStop Color="#000A84FF" Offset="0.46"/>
+        <GradientStop Color="#0F7D7AFF" Offset="1"/>
     </LinearGradientBrush>
 
     <!-- ==================== Kaleidoscope 弹窗基类别名键（暗色版） ==================== -->
-    <SolidColorBrush x:Key="Brush.TopbarFg" Color="#F6EBDD"/>
-    <SolidColorBrush x:Key="Brush.TopbarBorder" Color="#463322"/>
-    <SolidColorBrush x:Key="Brush.Fresh.Border" Color="#463322"/>
-    <SolidColorBrush x:Key="Brush.Fresh.FgStrong" Color="#F6EBDD"/>
-    <SolidColorBrush x:Key="Brush.Fresh.CloseHoverBg" Color="#B91C1C"/>
+    <SolidColorBrush x:Key="Brush.TopbarFg" Color="#F5F5F7"/>
+    <SolidColorBrush x:Key="Brush.TopbarBorder" Color="#2C2C2E"/>
+    <SolidColorBrush x:Key="Brush.Fresh.Border" Color="#2C2C2E"/>
+    <SolidColorBrush x:Key="Brush.Fresh.FgStrong" Color="#F5F5F7"/>
+    <SolidColorBrush x:Key="Brush.Fresh.CloseHoverBg" Color="#FF453A"/>
     <SolidColorBrush x:Key="Brush.Shell.SysBtnHover" Color="#1AFFFFFF"/>
     <LinearGradientBrush x:Key="Brush.HeaderGrad" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#2E2014" Offset="0"/>
-        <GradientStop Color="#1F150D" Offset="1"/>
+        <GradientStop Color="#2C2C2E" Offset="0"/>
+        <GradientStop Color="#1C1C1E" Offset="1"/>
     </LinearGradientBrush>
     <!-- 标题条副题：深色标题条上用 72% 白（与库缺省同观感，但走键便于宿主统一调）。 -->
-    <SolidColorBrush x:Key="Brush.Shell.TitleSubFg" Color="#B8F6EBDD"/>
+    <SolidColorBrush x:Key="Brush.Shell.TitleSubFg" Color="#B8F5F5F7"/>
     <!-- 日期选择弹层：系统 Calendar 模板只有浅色族，这里也保持浅底深字，
          否则会出现黑字压深底不可读。浮层只作为"选择面板"，不参与页面玻璃态。 -->
-    <SolidColorBrush x:Key="Brush.Calendar.Bg" Color="#FFFFFCF6"/>
-    <SolidColorBrush x:Key="Brush.Calendar.Fg" Color="#2A2118"/>
-    <SolidColorBrush x:Key="Brush.Calendar.Line" Color="#463322"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Bg" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Fg" Color="#1D1D1F"/>
+    <SolidColorBrush x:Key="Brush.Calendar.Line" Color="#D2D2D7"/>
     <LinearGradientBrush x:Key="Brush.Fresh.WinBg" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#3A2A1C" Offset="0"/>
-        <GradientStop Color="#281C12" Offset="1"/>
+        <GradientStop Color="#FF1C1C1E" Offset="0"/>
+        <GradientStop Color="#FF141416" Offset="1"/>
     </LinearGradientBrush>
     <CornerRadius x:Key="Fn.ShellRadius">18</CornerRadius>
     <CornerRadius x:Key="Fn.ShellRadiusTop">18,18,0,0</CornerRadius>
@@ -199,12 +198,12 @@
     <Thickness x:Key="Pad.Card">20</Thickness>
     <Thickness x:Key="Pad.Page">20,20,20,20</Thickness>
 
-    <!-- ==================== 柔影（暗色用黑，避免琥珀色悬浮） ==================== -->
+    <!-- ==================== 中性柔影（暗色黑底深影） ==================== -->
     <DropShadowEffect x:Key="Fx.CardShadow" Color="#000000" BlurRadius="40"
                       ShadowDepth="8" Direction="270" Opacity="0.50"/>
     <DropShadowEffect x:Key="Fx.CardShadowSoft" Color="#000000" BlurRadius="20"
                       ShadowDepth="4" Direction="270" Opacity="0.34"/>
-    <DropShadowEffect x:Key="Fx.PrimaryGlow" Color="#F59E0B" BlurRadius="18"
+    <DropShadowEffect x:Key="Fx.PrimaryGlow" Color="#0A84FF" BlurRadius="18"
                       ShadowDepth="3" Direction="270" Opacity="0.28"/>
     <DropShadowEffect x:Key="Fx.WindowShadow" Color="#000000" BlurRadius="52"
                       ShadowDepth="14" Direction="270" Opacity="0.62"/>

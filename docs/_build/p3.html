@@ -6,30 +6,30 @@
                data-points="四步固定，当前步高亮，已完成的步骤可回看|校验结果按“会阻断 / 仅提示”分开，不吓人|导入前必须看到将写入的条数与批次号">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⇥</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">数据交换<span>导入 · 原表双向通道</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
-              <button class="btn ghost sm" data-go="export">导出 ›</button>
+              <button class="btn ghost sm" data-go="export">导出 <i class="ico i-chevright"></i></button>
               <button class="btn ghost sm">下载模板</button>
               <button class="btn primary sm" data-open="dlg-import-conflict">确认导入</button>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i active" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i active" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <!-- 步骤条 -->
               <div class="card" style="padding:12px 16px;flex:0 0 auto">
                 <div class="steps">
-                  <div class="step done"><span class="n">✓</span>选择文件</div><div class="step-line"></div>
-                  <div class="step done"><span class="n">✓</span>列映射</div><div class="step-line"></div>
+                  <div class="step done"><span class="n"><i class="ico i-check"></i></span>选择文件</div><div class="step-line"></div>
+                  <div class="step done"><span class="n"><i class="ico i-check"></i></span>列映射</div><div class="step-line"></div>
                   <div class="step cur"><span class="n">3</span>校验预览</div><div class="step-line"></div>
                   <div class="step"><span class="n">4</span>确认导入</div>
                   <span class="sp" style="flex:1"></span>
@@ -41,7 +41,7 @@
                 <!-- 左：源文件与摘要 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">▤</span><b>源文件</b><span class="sp"></span><span class="tag ok">已读取</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-list"></i></span><b>源文件</b><span class="sp"></span><span class="tag ok">已读取</span></div>
                     <div class="card-b">
                       <div class="filebox">
                         <div class="fb-ico">XLS</div>
@@ -61,7 +61,7 @@
                   </div>
 
                   <div class="card col" style="flex:1;min-height:0">
-                    <div class="card-h"><span class="ci">▥</span><b>列映射</b><span class="sp"></span><span class="tag ok">12 / 12 已识别</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-bars"></i></span><b>列映射</b><span class="sp"></span><span class="tag ok">12 / 12 已识别</span></div>
                     <div class="card-b" style="overflow:auto;gap:0">
                       <table class="tbl map-tbl">
                         <thead><tr><th>原表列</th><th>系统字段</th><th>说明</th></tr></thead>
@@ -86,7 +86,7 @@
 
                 <!-- 右：校验结果 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">⚠</span><b>校验结果</b><span class="tag warn">2 类提示</span><span class="tag ok">0 条阻断</span><span class="sp"></span><span class="mono tiny">36 条</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-warning"></i></span><b>校验结果</b><span class="tag warn">2 类提示</span><span class="tag ok">0 条阻断</span><span class="sp"></span><span class="mono tiny">36 条</span></div>
                   <div class="card-b" style="overflow:auto;gap:9px">
                     <div class="valbox warn">
                       <div class="vb-h"><span class="tag warn">提示</span><b>5 条计划倒挂</b><span class="sp"></span><span class="mono tiny">P7391-018 等</span></div>
@@ -103,7 +103,7 @@
                       <div class="vb-h"><span class="tag warn">提示</span><b>4 处计划列是文字“已下图”</b><span class="sp"></span><span class="mono tiny">010 / 013 / 034 / 048</span></div>
                       <div class="vb-b">无法参与日期比较。可选：原样保留并在界面标黄，或统一转换为“设计已完成”状态（不改写原表）。</div>
                       <div class="vb-opts">
-                        <label class="chk on"><i>✓</i>原样保留 + 标黄</label>
+                        <label class="chk on"><i><i class="ico i-check"></i></i>原样保留 + 标黄</label>
                         <label class="chk"><i></i>转成完成状态</label>
                       </div>
                     </div>
@@ -161,30 +161,30 @@
                data-points="版式三选一，右侧实时预览列序|危险选项（覆盖原文件）默认关闭并单独确认|导出完成后给出文件路径与“打开所在文件夹”">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">⇤</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">数据交换<span>导出 · 原表版式</span></div>
             <div class="app-right">
               <button class="btn ghost sm" data-go="main">← 工作台</button>
-              <button class="btn ghost sm" data-go="import">‹ 导入</button>
+              <button class="btn ghost sm" data-go="import"><i class="ico i-chevleft"></i>导入</button>
               <button class="btn ghost sm" data-go="report">统计报表</button>
               <button class="btn primary sm" data-open="dlg-export">开始导出</button>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i" data-go="main"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i active" data-go="export"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i" data-go="main"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i active" data-go="export"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main" style="gap:12px">
               <div class="grid-export" style="flex:1;min-height:0">
                 <!-- 左：选项 -->
                 <div style="display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto">
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">◫</span><b>导出范围</b><span class="sp"></span><span class="tag on">当前筛选</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-split"></i></span><b>导出范围</b><span class="sp"></span><span class="tag on">当前筛选</span></div>
                     <div class="card-b" style="gap:8px">
                       <label class="opt on"><span class="rd"></span><div><b>当前筛选结果</b><div class="tiny muted">36 条 · 与台账当前条件一致</div></div></label>
                       <label class="opt"><span class="rd"></span><div><b>全部问题</b><div class="tiny muted">36 条 · 忽略筛选</div></div></label>
@@ -195,7 +195,7 @@
                   </div>
 
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">▤</span><b>输出格式</b><span class="sp"></span><span class="tag">xlsx</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-list"></i></span><b>输出格式</b><span class="sp"></span><span class="tag">xlsx</span></div>
                     <div class="card-b" style="gap:8px">
                       <label class="opt on"><span class="rd"></span><div><b>客户原表版式</b><div class="tiny muted">保留合并表头、四阶段分组、列序与列宽</div></div><span class="tag ok">推荐</span></label>
                       <label class="opt"><span class="rd"></span><div><b>标准明细表</b><div class="tiny muted">一行一条，阶段拆成独立列，便于二次分析</div></div></label>
@@ -205,7 +205,7 @@
                   </div>
 
                   <div class="card" style="flex:0 0 auto">
-                    <div class="card-h"><span class="ci">⚙</span><b>选项</b><span class="sp"></span><span class="mono tiny">默认值已按现场习惯</span></div>
+                    <div class="card-h"><span class="ci"><i class="ico i-gear"></i></span><b>选项</b><span class="sp"></span><span class="mono tiny">默认值已按现场习惯</span></div>
                     <div class="card-b" style="gap:9px">
                       <div class="row"><span style="flex:1">倒挂 / 逾期行标红</span><span class="sw on"></span></div>
                       <div class="row"><span style="flex:1">保留“/”与空白差异</span><span class="sw on"></span></div>
@@ -220,7 +220,7 @@
 
                 <!-- 右：预览 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◉</span><b>版式预览</b><span class="sp"></span><span class="tag">前 4 行</span><span class="tiny muted">列宽按原表比例</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-doc"></i></span><b>版式预览</b><span class="sp"></span><span class="tag">前 4 行</span><span class="tiny muted">列宽按原表比例</span></div>
                   <div class="card-b" style="overflow:auto;gap:10px">
                     <div class="mini-sheet">
                       <table>

@@ -4,16 +4,16 @@
     <!-- 新建问题 -->
     <div class="dlg-modal" data-dialog="dlg-new" data-title="新建问题" data-w="620" data-h="560" data-parent="issues" style="display:none">
       <div class="dlg" style="--dw:620px">
-        <div class="dlg-title"><span class="ic">＋</span>新建问题<span class="sub">手工补录 · 会写审计</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-plus"></i></span>新建问题<span class="sub">手工补录 · 会写审计</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="formrow"><label>机台号 <span style="color:var(--ng)">*</span></label><div class="tin mono">P7391106</div><button class="btn ghost sm">从台账选</button></div>
           <div class="formrow"><label>存在问题 <span style="color:var(--ng)">*</span></label><div class="tin">接近开关信号偶发丢失</div></div>
           <div class="formrow"><label>解决措施</label><div class="tin">更换大行程夹爪</div></div>
-          <div class="formrow"><label>责任阶段</label><div class="tin sel">装配调试 ▾</div><div class="tin sel" style="flex:0 0 120px">责任人 ▾</div></div>
-          <div class="formrow"><label>计划完成</label><div class="tin mono">2026-11-25</div><div class="tin sel" style="flex:0 0 110px">装配中 ▾</div></div>
+          <div class="formrow"><label>责任阶段</label><div class="tin sel">装配调试</div><div class="tin sel" style="flex:0 0 120px">责任人</div></div>
+          <div class="formrow"><label>计划完成</label><div class="tin mono">2026-11-25</div><div class="tin sel" style="flex:0 0 110px">装配中</div></div>
           <div class="formrow" style="align-items:flex-start"><label style="padding-top:6px">备注</label><div class="tin" style="height:74px;align-items:flex-start;padding:8px 9px;line-height:1.6">夹爪行程不足，需多等 1.2 s；新夹爪今天下午到货。</div></div>
           <div class="dlg-hint"><span class="tag warn">提示</span>保存后如检测到“设计计划晚于装配计划”，会立即提示倒挂，但不会阻止保存。</div>
-          <div class="dlg-check"><label class="chk on"><i>✓</i>保存后继续新建下一条</label><span class="sp"></span><span class="tiny muted">ID 将由系统生成：P7391-058</span></div>
+          <div class="dlg-check"><label class="chk on"><i><i class="ico i-check"></i></i>保存后继续新建下一条</label><span class="sp"></span><span class="tiny muted">ID 将由系统生成：P7391-058</span></div>
         </div>
         <div class="dlg-foot">
           <span class="footnote">手工新增不改变源 Excel</span><span class="sp"></span>
@@ -26,13 +26,13 @@
     <!-- 更新阶段 -->
     <div class="dlg-modal" data-dialog="dlg-stage" data-title="更新阶段" data-w="560" data-h="520" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:560px">
-        <div class="dlg-title"><span class="ic">◷</span>更新阶段<span class="sub">P7391-009 · 设计下图</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-clock"></i></span>更新阶段<span class="sub">P7391-009 · 设计下图</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="segline">
             <span class="seg on">设计下图</span><span class="seg">物料准备</span><span class="seg">装配调试</span>
           </div>
           <div class="formrow"><label>阶段结果</label>
-            <label class="chk on"><i>✓</i>已完成</label>
+            <label class="chk on"><i><i class="ico i-check"></i></i>已完成</label>
             <label class="chk"><i></i>不适用（/）</label>
             <label class="chk"><i></i>未开始</label>
           </div>
@@ -41,7 +41,7 @@
           <div class="formrow"><label>调整计划日</label><div class="tin mono">2026-11-05</div><span class="tag">未改动</span></div>
           <div class="formrow" style="align-items:flex-start"><label style="padding-top:6px">变更原因</label><div class="tin" style="height:64px;align-items:flex-start;padding:8px 9px;color:var(--muted)">修改计划日时必填；仅推进阶段可留空。</div></div>
           <div class="dlg-hint"><span class="tag ng">仍倒挂</span>装配计划日为 11-01，早于本阶段实际完成日 11-05。保存后倒挂标记不会消失，需同时调整装配计划。</div>
-          <div class="dlg-check"><label class="chk on"><i>✓</i>同步到手机端（下次联网）</label><span class="sp"></span><span class="tiny muted">审计：修改人 + 时间 + 原因</span></div>
+          <div class="dlg-check"><label class="chk on"><i><i class="ico i-check"></i></i>同步到手机端（下次联网）</label><span class="sp"></span><span class="tiny muted">审计：修改人 + 时间 + 原因</span></div>
         </div>
         <div class="dlg-foot">
           <button class="btn ghost sm" data-open="dlg-del">删除这条问题</button><span class="sp"></span>
@@ -54,7 +54,7 @@
     <!-- 导入确认 / 冲突 -->
     <div class="dlg-modal" data-dialog="dlg-import-conflict" data-title="确认导入" data-w="680" data-h="600" data-parent="import" style="display:none">
       <div class="dlg" style="--dw:680px">
-        <div class="dlg-title"><span class="ic">⇥</span>确认导入<span class="sub">批次 IMP-20261123-02</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-swap"></i></span>确认导入<span class="sub">批次 IMP-20261123-02</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="imp-sum">
             <div class="is-cell"><b>36</b><span>将写入</span></div>
@@ -67,7 +67,7 @@
           <div class="dlg-sec">重复与冲突</div>
           <div class="conflict">
             <div class="cf-h"><span class="tag warn">同 ID 已存在</span><b>3 条</b><span class="sp"></span><span class="tiny muted">来自上次导入 IMP-20261123-01</span></div>
-            <div class="cf-row"><span class="mono">P7391-009</span><span>装配计划 11-15</span><span style="color:var(--muted)">→ 原表 11-01</span><span class="sp"></span><label class="chk on"><i>✓</i>用原表覆盖</label></div>
+            <div class="cf-row"><span class="mono">P7391-009</span><span>装配计划 11-15</span><span style="color:var(--muted)">→ 原表 11-01</span><span class="sp"></span><label class="chk on"><i><i class="ico i-check"></i></i>用原表覆盖</label></div>
             <div class="cf-row"><span class="mono">P7391-013</span><span>设计计划 11-07</span><span style="color:var(--muted)">→ 原表 已下图</span><span class="sp"></span><label class="chk"><i></i>保留系统值</label></div>
             <div class="cf-row"><span class="mono">P7391-034</span><span>设计计划 11-05</span><span style="color:var(--muted)">→ 原表 已下图</span><span class="sp"></span><label class="chk"><i></i>保留系统值</label></div>
             <div class="tiny muted" style="margin-top:6px">默认策略：以 Excel 原表为准；若系统内已有手工修改，勾选“保留系统值”。</div>
@@ -93,19 +93,19 @@
     <!-- 导出确认 -->
     <div class="dlg-modal" data-dialog="dlg-export" data-title="开始导出" data-w="560" data-h="440" data-parent="export" style="display:none">
       <div class="dlg" style="--dw:560px">
-        <div class="dlg-title"><span class="ic">⇤</span>开始导出<span class="sub">原表版式 · 36 条</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-import"></i></span>开始导出<span class="sub">原表版式 · 36 条</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="formrow"><label>文件名</label><div class="tin mono" style="font-size:10.5px">P7391安装调试问题_20261123.xlsx</div></div>
           <div class="formrow"><label>保存到</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\outbox\</div><button class="btn ghost sm">浏览…</button></div>
-          <div class="formrow"><label>工作表</label><div class="tin sel">问题台账 / 修改留痕 / 字段说明 ▾</div></div>
+          <div class="formrow"><label>工作表</label><div class="tin sel">问题台账 / 修改留痕 / 字段说明</div></div>
           <div class="dlg-sec">将包含</div>
           <div class="exp-list">
-            <div class="el"><span class="tag ok">✓</span>36 条问题，列序与原表一致</div>
-            <div class="el"><span class="tag ok">✓</span>5 条倒挂行标红，4 处“已下图”标黄</div>
-            <div class="el"><span class="tag ok">✓</span>“/”与空白分别保留，不统一成空</div>
-            <div class="el"><span class="tag">○</span>不包含：人员权限、操作日志明细</div>
+            <div class="el"><span class="tag ok"><i class="ico i-check"></i></span>36 条问题，列序与原表一致</div>
+            <div class="el"><span class="tag ok"><i class="ico i-check"></i></span>5 条倒挂行标红，4 处“已下图”标黄</div>
+            <div class="el"><span class="tag ok"><i class="ico i-check"></i></span>“/”与空白分别保留，不统一成空</div>
+            <div class="el"><span class="tag"><i class="ico i-dotline"></i></span>不包含：人员权限、操作日志明细</div>
           </div>
-          <div class="dlg-check" style="margin-top:10px"><label class="chk on"><i>✓</i>导出完成后打开文件夹</label><span class="sp"></span><span class="tiny muted">预计 2 秒</span></div>
+          <div class="dlg-check" style="margin-top:10px"><label class="chk on"><i><i class="ico i-check"></i></i>导出完成后打开文件夹</label><span class="sp"></span><span class="tiny muted">预计 2 秒</span></div>
         </div>
         <div class="dlg-foot">
           <span class="footnote">不会修改数据库</span><span class="sp"></span>
@@ -118,7 +118,7 @@
     <!-- 修改密码（顶栏账号菜单） -->
     <div class="dlg-modal" data-dialog="dlg-password" data-title="修改密码" data-w="470" data-h="430" data-parent="settings" style="display:none">
       <div class="dlg" style="--dw:470px">
-        <div class="dlg-title"><span class="ic">◈</span>修改密码<span class="sub">修改后手机端随同步拿到新哈希</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-grid"></i></span>修改密码<span class="sub">修改后手机端随同步拿到新哈希</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="formrow"><label>当前账号</label><div class="tin mono" style="font-size:11px">admin（管理员）</div></div>
           <div class="formrow"><label>旧密码</label><div class="tin">••••••••</div></div>
@@ -137,7 +137,7 @@
     <!-- 编辑资料（昵称 / 头像，顶栏账号菜单） -->
     <div class="dlg-modal" data-dialog="dlg-profile" data-title="编辑资料" data-w="470" data-h="470" data-parent="settings" style="display:none">
       <div class="dlg" style="--dw:470px">
-        <div class="dlg-title"><span class="ic">◈</span>编辑资料<span class="sub">昵称与头像可随时修改</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-grid"></i></span>编辑资料<span class="sub">昵称与头像可随时修改</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div style="display:flex;justify-content:center;margin-bottom:12px">
             <div class="avatar-pick" style="--ap:84px"><span style="width:34px;height:34px;font-size:20px">王</span><i>更换头像</i></div>
@@ -157,7 +157,7 @@
     <!-- 删除确认 -->
     <div class="dlg-modal" data-dialog="dlg-del" data-title="删除问题" data-w="480" data-h="300" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:480px">
-        <div class="dlg-title"><span class="ic">⚠</span>删除问题<span class="sub">不可撤销</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-warning"></i></span>删除问题<span class="sub">不可撤销</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="del-warn">
             <div style="font-size:12.5px;line-height:1.8">确定删除 <b class="mono">P7391-009</b>「接近开关信号偶发丢失」？</div>
@@ -178,7 +178,7 @@
     <!-- 移动端配对 -->
     <div class="dlg-modal" data-dialog="dlg-bind" data-title="移动端配对" data-w="620" data-h="520" data-parent="settings" style="display:none">
       <div class="dlg" style="--dw:620px">
-        <div class="dlg-title"><span class="ic">⌗</span>移动端配对<span class="sub">一次性二维码 · 10 分钟有效</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-qrcode"></i></span>移动端配对<span class="sub">一次性二维码 · 10 分钟有效</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="display:flex;gap:18px">
           <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
             <div class="qrbox" style="width:172px;height:172px" title="演示二维码">
@@ -207,12 +207,12 @@
             </div>
             <div class="dlg-sec">已配对设备</div>
             <div class="dev">
-              <span class="dv-ic">📱</span>
+              <span class="dv-ic"><i class="ico i-phone"></i></span>
               <div style="flex:1;min-width:0"><b>王工的手机</b><div class="tiny muted">Pixel 7 · 11-22 18:02 配对 · 最近同步 09:41</div></div>
               <span class="tag ok">在线</span>
             </div>
             <div class="dev">
-              <span class="dv-ic">📱</span>
+              <span class="dv-ic"><i class="ico i-phone"></i></span>
               <div style="flex:1;min-width:0"><b>冯工的手机</b><div class="tiny muted">Redmi Note · 11-20 08:15 配对 · 最近同步 昨天</div></div>
               <span class="tag">离线</span>
             </div>
@@ -230,7 +230,7 @@
     <!-- 手机端：推进阶段 -->
     <div class="dlg-modal" data-dialog="dlg-m-note" data-title="推进阶段" data-w="366" data-h="560" data-parent="m-detail" style="display:none">
       <div class="dlg" style="--dw:366px">
-        <div class="dlg-title"><span class="ic">◷</span>推进阶段<span class="sub">P7391-009</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-clock"></i></span>推进阶段<span class="sub">P7391-009</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:12px">
           <div class="mseg">
             <span class="ms">方案</span><span class="ms">设计</span><span class="ms on">物料</span><span class="ms">装配</span>
@@ -240,13 +240,13 @@
             <span class="mopt on">已完成</span><span class="mopt">不适用 /</span><span class="mopt">未开始</span>
           </div>
           <div class="ph-sec" style="margin:10px 0 0">实际完成</div>
-          <div class="ph-input" style="min-height:38px"><span>◷</span>2026-11-23</div>
+          <div class="ph-input" style="min-height:38px"><span><i class="ico i-clock"></i></span>2026-11-23</div>
           <div class="ph-sec" style="margin:10px 0 0">备注</div>
           <div class="ph-input ph-textarea" style="min-height:70px;color:var(--fg)">夹爪已换，复测节拍 6.6 s，满足要求。</div>
           <div class="ph-sec" style="margin:10px 0 0">现场照片</div>
           <div class="ph-row" style="gap:7px">
-            <div class="ph-photo" style="flex:1;height:62px"><span class="pic">▣</span><span>IMG_2842</span></div>
-            <a class="ph-photo" style="flex:1;height:62px;text-decoration:none;color:var(--muted)" data-open="dlg-m-photo"><span class="pic">＋</span><span>拍照</span></a>
+            <div class="ph-photo" style="flex:1;height:62px"><span class="pic"><i class="ico i-photo"></i></span><span>IMG_2842</span></div>
+            <a class="ph-photo" style="flex:1;height:62px;text-decoration:none;color:var(--muted)" data-open="dlg-m-photo"><span class="pic"><i class="ico i-plus"></i></span><span>拍照</span></a>
           </div>
           <div class="dlg-hint" style="margin-top:10px"><span class="tag warn">离线</span>先存本机，联网后补传；若桌面端已改同一阶段，将转成冲突由你选择。</div>
         </div>
@@ -260,7 +260,7 @@
     <!-- 手机端：拍照 -->
     <div class="dlg-modal" data-dialog="dlg-m-photo" data-title="添加照片" data-w="366" data-h="470" data-parent="m-new" style="display:none">
       <div class="dlg" style="--dw:366px">
-        <div class="dlg-title"><span class="ic">📷</span>添加照片<span class="sub">自动压缩到 1600px</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-camera"></i></span>添加照片<span class="sub">自动压缩到 1600px</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:12px;gap:9px">
           <div class="cam-preview">
             <div class="cam-frame"><span class="c1"></span><span class="c3"></span><span class="c4"></span></div>
@@ -284,11 +284,11 @@
     <!-- 桌面端：查看现场照片 -->
     <div class="dlg-modal" data-dialog="dlg-photo" data-title="查看现场照片" data-w="860" data-h="560" data-parent="detail" style="display:none">
       <div class="dlg" style="--dw:860px">
-        <div class="dlg-title"><span class="ic">▣</span>现场照片<span class="sub">P7391-009 · P7391106 · 1 / 2</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-photo"></i></span>现场照片<span class="sub">P7391-009 · P7391106 · 1 / 2</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:14px 16px;gap:10px">
           <div class="shot-view">
             <div class="photo-thumb a shot-main">
-              <i class="pt-ico">▣</i><span class="pt-n">IMG_2841</span>
+              <i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">IMG_2841</span>
               <span class="pt-cap">夹爪与工件间隙 · 3.2 mm</span>
             </div>
             <div class="shot-side">
@@ -320,8 +320,8 @@
             <span class="tag">演示照片（CSS 示意）</span>
             <span class="tiny muted">实际部署时读取附件表与缩略图文件，不把图片二进制塞进数据库。</span>
             <span class="sp"></span>
-            <button class="btn ghost sm">‹ 上一张</button>
-            <button class="btn ghost sm">下一张 ›</button>
+            <button class="btn ghost sm"><i class="ico i-chevleft"></i>上一张</button>
+            <button class="btn ghost sm">下一张 <i class="ico i-chevright"></i></button>
           </div>
         </div>
         <div class="dlg-foot">
@@ -336,7 +336,7 @@
     <!-- 桌面端：新建 / 编辑分项目 -->
     <div class="dlg-modal" data-dialog="dlg-subproject" data-title="新建分项目" data-w="620" data-h="560" data-parent="projects" style="display:none">
       <div class="dlg" style="--dw:620px">
-        <div class="dlg-title"><span class="ic">◱</span>新建分项目<span class="sub">P7391 · 总项目下挂分项目</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-copy"></i></span>新建分项目<span class="sub">P7391 · 总项目下挂分项目</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body">
           <div class="segline"><span class="seg on">新建分项目</span><span class="seg">编辑现有</span></div>
           <div class="formrow"><label>总项目</label><div class="tin mono">P7391</div><span class="tiny muted">不可改</span></div>
@@ -348,9 +348,9 @@
           <div class="row" style="gap:6px;margin-top:9px;flex-wrap:wrap">
             <span class="chip">P7391101 ×</span><span class="chip">P7391102 ×</span><span class="chip">P7391103 ×</span>
             <span class="chip">P7391104 ×</span><span class="chip">P7391106 ×</span>
-            <span class="chip on">＋ 选择设备</span>
+            <span class="chip on"><i class="ico i-plus"></i>选择设备</span>
           </div>
-          <div class="dlg-check"><label class="chk on"><i>✓</i>保存后同步到手机端项目列表</label><span class="sp"></span><span class="tiny muted">审计：创建人 + 时间</span></div>
+          <div class="dlg-check"><label class="chk on"><i><i class="ico i-check"></i></i>保存后同步到手机端项目列表</label><span class="sp"></span><span class="tiny muted">审计：创建人 + 时间</span></div>
         </div>
         <div class="dlg-foot">
           <span class="footnote">分项目号示例：P7391-01 / P7391-02</span>
@@ -364,10 +364,10 @@
     <!-- 手机端：查看现场照片 -->
     <div class="dlg-modal" data-dialog="dlg-m-view" data-title="查看照片" data-w="366" data-h="520" data-parent="m-detail" style="display:none">
       <div class="dlg" style="--dw:366px">
-        <div class="dlg-title"><span class="ic">▣</span>现场照片<span class="sub">P7391-009 · 1 / 2</span><span class="winbtns"><i class="cl" data-close>✕</i></span></div>
+        <div class="dlg-title"><span class="ic"><i class="ico i-photo"></i></span>现场照片<span class="sub">P7391-009 · 1 / 2</span><span class="winbtns"><i class="cl" data-close><i class="ico i-xmark"></i></i></span></div>
         <div class="dlg-body" style="padding:12px;gap:8px">
           <div class="photo-thumb a" style="height:236px">
-            <i class="pt-ico">▣</i><span class="pt-n">IMG_2841</span><span class="pt-cap">夹爪与工件间隙 · 3.2 mm</span>
+            <i class="pt-ico"><i class="ico i-photo"></i></i><span class="pt-n">IMG_2841</span><span class="pt-cap">夹爪与工件间隙 · 3.2 mm</span>
           </div>
           <div class="ph-row" style="gap:6px;flex-wrap:wrap">
             <span class="ph-badge plain">P7391-01</span><span class="ph-badge plain">P7391106</span><span class="ph-badge info">P7391-009</span>
@@ -379,7 +379,7 @@
           <div class="ph-sub">缩略图 320px，原图按需下载；离线时先存本机。</div>
         </div>
         <div class="dlg-foot">
-          <button class="btn ghost sm">‹ 上一张</button><button class="btn ghost sm">下一张 ›</button>
+          <button class="btn ghost sm"><i class="ico i-chevleft"></i>上一张</button><button class="btn ghost sm">下一张 <i class="ico i-chevright"></i></button>
           <span class="sp"></span><button class="btn primary sm" data-close>关闭</button>
         </div>
       </div>

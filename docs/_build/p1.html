@@ -39,7 +39,7 @@
                 <div class="formrow"><label>密码</label><div class="tin">••••••••</div></div>
                 <div class="formrow"><label>数据文件</label><div class="tin mono" style="font-size:10.5px">D:\Sinan\data\sinan.db</div></div>
                 <div class="formrow" style="margin-bottom:12px"><label></label>
-                  <label class="chk"><i>✓</i>记住工号</label>
+                  <label class="chk"><i><i class="ico i-check"></i></i>记住工号</label>
                   <span class="sp"></span>
                   <span class="tiny muted">首次登录后请修改默认密码</span>
                 </div>
@@ -64,7 +64,7 @@
                   <div class="login-s">注册后即可登录本机工作台，账号保存于桌面数据库</div>
                 </div>
                 <div style="display:flex;justify-content:center;margin:2px 0 12px">
-                  <div class="avatar-pick"><span>＋</span><i>头像（可选）</i></div>
+                  <div class="avatar-pick"><span><i class="ico i-plus"></i></span><i>头像（可选）</i></div>
                 </div>
                 <div class="formrow"><label>工号</label><div class="tin mono" style="font-size:10.5px;color:var(--muted)">3–32 位字母 / 数字 / 下划线</div></div>
                 <div class="formrow"><label>昵称</label><div class="tin">王工</div></div>
@@ -90,7 +90,7 @@
                data-points="顶部焦点卡只放“今天必须看的一件事”|KPI 用真实体检数字，不做无来源图表|右侧风险清单逐条可点，直接进对应问题">
         <div class="app">
           <header class="app-bar">
-            <div class="app-logo">司</div>
+            <div class="app-logo"><svg class="app-brand" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#0071E3"/><circle cx="64" cy="64" r="41" fill="none" stroke="#FFFFFF" stroke-width="6" opacity=".45"/><g transform="rotate(-38 64 64)"><circle cx="64" cy="43" r="17" fill="#FFFFFF"/><path d="M55 50 L73 50 L68 78 L64 87 L60 78 Z" fill="#FFFFFF"/></g></svg></div>
             <div class="app-title">工作台总览<span>P7391 · 3 个分项目</span></div>
             <div class="app-status">
               <span class="st ok"><i class="dot"></i>本地库正常</span>
@@ -98,26 +98,26 @@
               <span class="st warn"><i class="dot"></i>5 条计划倒挂</span>
             </div>
             <div class="app-right">
-              <span class="plno" data-go="projects" style="cursor:pointer" title="返回总项目总览">P7391 ›</span>
-              <button class="btn primary sm" data-open="dlg-new">＋ 新建问题</button>
-              <button class="icon-btn" title="系统设置" data-go="settings">⚙</button>
+              <span class="plno" data-go="projects" style="cursor:pointer" title="返回总项目总览">P7391 <i class="ico i-chevright"></i></span>
+              <button class="btn primary sm" data-open="dlg-new"><i class="ico i-plus"></i>新建问题</button>
+              <button class="icon-btn" title="系统设置" data-go="settings"><i class="ico i-gear"></i></button>
               <div class="user-chip"><span class="av">刘</span>王工</div>
             </div>
           </header>
           <div class="app-body">
             <nav class="app-nav">
-              <a class="nav-i" data-go="projects"><span>⌂</span>项目总览</a>
-              <a class="nav-i active"><span>◈</span>工作台</a>
-              <a class="nav-i" data-go="issues"><span>▤</span>问题台账<span class="n">36</span></a>
-              <a class="nav-i" data-go="import"><span>⇥</span>数据交换</a>
-              <a class="nav-i" data-go="report"><span>▦</span>统计报表</a>
-              <a class="nav-i" style="margin-top:auto" data-go="settings"><span>⚙</span>系统设置</a>
+              <a class="nav-i" data-go="projects"><span><i class="ico i-home"></i></span>项目总览</a>
+              <a class="nav-i active"><span><i class="ico i-grid"></i></span>工作台</a>
+              <a class="nav-i" data-go="issues"><span><i class="ico i-list"></i></span>问题台账<span class="n">36</span></a>
+              <a class="nav-i" data-go="import"><span><i class="ico i-swap"></i></span>数据交换</a>
+              <a class="nav-i" data-go="report"><span><i class="ico i-chart"></i></span>统计报表</a>
+              <a class="nav-i" style="margin-top:auto" data-go="settings"><span><i class="ico i-gear"></i></span>系统设置</a>
             </nav>
             <main class="app-main">
               <div class="state-block" data-for="default" data-display="contents">
               <!-- 焦点卡：一屏只允许一张 -->
               <div class="card top" style="display:flex;align-items:center;gap:16px;padding:13px 16px">
-                <div class="focus-ico">◷</div>
+                <div class="focus-ico"><i class="ico i-clock"></i></div>
                 <div style="min-width:0">
                   <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px">
                     计划倒挂 5 条
@@ -140,7 +140,7 @@
               <div class="grid-2" style="flex:1;min-height:0">
                 <!-- 左：阶段填写率 + 负载 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">▥</span><b>四阶段填写率</b><span class="sp"></span><span class="mono tiny">n = 36</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-bars"></i></span><b>四阶段填写率</b><span class="sp"></span><span class="mono tiny">n = 36</span></div>
                   <div class="card-b" style="gap:11px;justify-content:center">
                     <div class="stage-grid" style="flex:1;align-content:center">
                       <div class="stage-tile">
@@ -173,7 +173,7 @@
 
                 <!-- 右：责任人负载 -->
                 <div class="card col" style="min-height:0">
-                  <div class="card-h"><span class="ci">◍</span><b>责任人任务量</b><span class="sp"></span><span class="tag on">按阶段计数</span></div>
+                  <div class="card-h"><span class="ci"><i class="ico i-people"></i></span><b>责任人任务量</b><span class="sp"></span><span class="tag on">按阶段计数</span></div>
                   <div class="card-b" style="gap:8px">
                     <div class="barrow"><span class="nm">王工</span><div class="bar"><i style="width:100%"></i></div><span class="vv">6</span></div>
                     <div class="barrow"><span class="nm">陈工</span><div class="bar"><i style="width:83.3%"></i></div><span class="vv">5</span></div>
@@ -194,7 +194,7 @@
 
               <!-- 底部：风险清单 -->
               <div class="card pad0" style="flex:0 0 auto">
-                <div class="card-h band"><span class="ci">⚠</span><b>数据待处理</b><span class="sp"></span><span class="tiny muted">来自本次导入体检，处理一条少一条</span></div>
+                <div class="card-h band"><span class="ci"><i class="ico i-warning"></i></span><b>数据待处理</b><span class="sp"></span><span class="tiny muted">来自本次导入体检，处理一条少一条</span></div>
                 <div class="rows">
                   <div class="r"><span class="tag ng">倒挂</span><span style="font-weight:600">5 条计划时间倒挂</span><span class="sp"></span><span class="mono tiny">018 / 024 / 030 …</span><button class="btn ghost sm" data-go="issues">去校正</button></div>
                   <div class="r"><span class="tag warn">文本</span><span style="font-weight:600">4 处计划列写成“已下图”</span><span class="sp"></span><span class="mono tiny">010 / 013 / 034 / 048</span><button class="btn ghost sm" data-go="import">去转换</button></div>
@@ -208,7 +208,7 @@
               <!-- 空态：只有当台账为空时显示（演示用状态切换） -->
               <div class="state-block" data-for="empty" data-display="contents">
                 <div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
-                  <div class="empty-ico">⇥</div>
+                  <div class="empty-ico"><i class="ico i-swap"></i></div>
                   <div style="font-size:14px;font-weight:700">台账还是空的</div>
                   <div class="tiny muted" style="max-width:360px;line-height:1.7">第一次使用请导入客户原表。系统会自动探测表头、预览 36 条问题与 5 条倒挂，确认后才写库。</div>
                   <button class="btn primary" data-go="import">导入 Excel 原表</button>
