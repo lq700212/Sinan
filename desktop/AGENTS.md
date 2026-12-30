@@ -76,7 +76,8 @@ desktop/
     点击瞬间（第 0 拍）翻转写回；图标 `SunMoonGlyph` 连续形变共 0.64s——深→浅=光芒外扩缩短 +
     太阳圆放大成满月并行 0.46s → 满月收出缺口成月牙 0.18s；浅→深严格倒放（月牙铺满 0.18s →
     满月缩回太阳圆 + 光芒外端向内聚拢 0.46s），全程纯描边线描无填充（V2.11.14）；
-    图标位 20px 与 `KxIconButton.IconSize` 默认值一致，和同组手机/刷新图标视觉等大（V2.11.15）；
+    图标位在司南顶栏显式设 `IconSize="20"`（库 V2.11.17 起 `KxThemeSwitchButton` 默认回到 14px，
+    `KxIconButton` 其它按钮仍默认 20），与同组手机 / 刷新图标视觉等大；
   - **整窗换色的圆形揭示过渡收在 `ThemeManager.Apply` 一处**（V2.11.14 适配）：
     `KxThemeRevealTransition.TryPlayForApplication(() => ApplyCore(kind), ResolveRevealAccent, converge: dark)`
     ——切浅色从顶栏按钮向外扩散、切深色从四周向按钮圆心收缩（560ms，按钮形变在揭示后继续收尾）；
@@ -398,8 +399,8 @@ python desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/tools/kx_ui_audit.py 
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxRadiusAudit.cs` | 圆角体检器（椭圆化圆角运行时报告） |
 | `desktop/src/Sinan.App/Services/ThemeManager.cs` | 明暗主题唯一换肤入口：字典替换 + `KxThemeRevealTransition` 双向揭示 + 偏好持久化 |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeSwitchButton.cs` | 主题切换按钮（太阳↔月亮 `SunMoonGlyph` 连续形变，点击瞬间换肤，图标位 20px，V2.11.15） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeRevealTransition.cs` | 主题切换双向圆形揭示过渡（扩散/收缩 + 按钮投影镜像，图标镜像尺寸跟随 20px，V2.11.15） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeSwitchButton.cs` | 主题切换按钮（太阳↔月亮 `SunMoonGlyph` 连续形变，点击瞬间换肤；库默认图标位 14px，司南实例显式 `IconSize="20"`，V2.11.17） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeRevealTransition.cs` | 主题切换双向圆形揭示过渡（V2.11.16 原生分层覆盖窗位图合成重写；扩散/收缩 + 按钮投影镜像尺寸读真实图标 / 兜底 `button.IconSize`） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxLiquidGlassBar.cs` | 液态玻璃导航条（玻璃底 + 弹簧滑动选中胶囊 + V2.7.1 真磨砂/暖棕外圈/下沉柔影） |

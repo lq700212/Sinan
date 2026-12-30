@@ -184,7 +184,10 @@
                              浅→深（月亮→太阳）月牙铺满 0.18s → 满月缩成太阳圆 + 光芒外端向内聚拢 0.46s；
                              深→浅（太阳→月亮）光芒外扩缩短 + 太阳圆放大成满月并行 0.46s → 满月收出缺口变月牙 0.18s。
                              整窗换色的圆形揭示过渡由 ThemeManager.Apply 接 KxThemeRevealTransition：
-                             切浅色从按钮向外扩散、切深色从四周向按钮圆心收缩（560ms），按钮形变在揭示后继续收尾。 -->
+                             切浅色从按钮向外扩散、切深色从四周向按钮圆心收缩（560ms），按钮形变在揭示后继续收尾。
+                             【图标位】库 V2.11.17 起 KxThemeSwitchButton 默认 14px（KxIconButton 其它按钮仍 20px），
+                             司南顶栏显式 IconSize="20" 保持与同组手机 / 刷新图标视觉等大；SunMoonGlyph 尺寸、
+                             模板 PART_Glyph 与揭示镜像层均跟随该属性。 -->
                         <ui:KxToolGroup Margin="4,0,0,0" Padding="2" Spacing="1"
                                         Background="{DynamicResource Brush.PanelSoft}"
                                         BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
@@ -212,6 +215,7 @@
                                  （第 0 拍换肤，双向绑定写回 ShellViewModel.IsDarkTheme → ThemeManager.Apply），
                                  宿主再切一次会互相覆盖，表现为"闪一下又变回去"。 -->
                             <ui:KxThemeSwitchButton IsDarkTheme="{Binding IsDarkTheme, Mode=TwoWay}"
+                                                    IconSize="20"
                                                     Foreground="{DynamicResource Brush.Muted}"
                                                     HoverForeground="{DynamicResource Brush.Primary}"
                                                     GlowBrush="{DynamicResource Brush.PrimaryDim}"

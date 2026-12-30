@@ -1,3 +1,23 @@
+## v0.1.14（2026-12-30）Kaleidoscope.UI 升 V2.11.17：主题按钮图标位改由司南宿主显式 IconSize=20（库默认恢复 14px）
+
+### 复用库升级
+- **Kaleidoscope 子模块升到最新 `eadc33a`（`a4215dc → eadc33a`，Kaleidoscope.UI V2.11.15 → V2.11.17）**；
+  司南只升子模块指针（库提交在 Kaleidoscope 仓库）：
+  - 带入 V2.11.16：主题揭示过渡重写为双快照位图合成 + 原生分层覆盖窗（消除软件渲染换肤卡顿）；
+  - V2.11.17 纠正 V2.11.15 默认值方向：`KxThemeSwitchButton` 图标位**库默认恢复 14px**
+    （V2.11.15 的 20px 是司南单项目诉求，不应成为所有宿主默认）；`KxIconButton` 其它图标按钮仍默认 20px。
+- **司南顶栏 `KxThemeSwitchButton` 显式 `IconSize="20"`**（`desktop/src/Sinan.App/Views/MainWindow.xaml`）：
+  保持与同组手机 / 刷新按钮视觉等大；`SunMoonGlyph` 尺寸、模板 `PART_Glyph` 与揭示按钮镜像层均跟随该属性。
+  `MainWindow.xaml` 注释、`desktop/AGENTS.md` 控件口径与文件导航同步更新。
+
+### 验证
+- `version.props` 桌面端 `0.1.13 → 0.1.14`（手机端保持 `0.1.2+19`），`python tools/sync_version.py --check` 一致（README 徽章与产物名同步）。
+- `dotnet build desktop/Sinan.sln -c Debug` 0 error（仅既有 NuGet ImageSharp 与库内 nullable 警告）；`dotnet test` 256 / 256 通过。
+- `tools/ui_smoke --launch --restart`：登录 / 6 页 / 弹窗 + 明暗双主题截图全部生成，圆角自检 108 行 warn=0。
+- 顶栏三按钮放大目检（浅色 `00-main.png` 深色像素包围盒）：手机 14×18、刷新 18×16、主题月牙 16×16，视觉等大；
+  深色 `01-overview-dark.png` 太阳 20px 图标居中不碰圆框——`IconSize="20"` 生效且与库 V2.11.15 时期的观感一致。
+- `python tools/desensitize_scan.py` PASS（未命中敏感词）。
+
 ## v0.1.13（2026-12-30）Kaleidoscope.UI 升 V2.11.15：主题按钮连续形变 + 整窗双向圆形揭示 + 图标等大修复（桌面 v0.1.13 / 手机 v0.1.2）
 
 ### 复用库升级
