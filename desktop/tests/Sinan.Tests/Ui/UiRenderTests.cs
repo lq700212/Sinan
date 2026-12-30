@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Kaleidoscope.UI.Views;
 using Sinan.App;
 using SinanApp = Sinan.App.App;
 using Sinan.App.Services;
@@ -115,6 +116,9 @@ public class UiRenderTests
             // 深色 #0B0B0D），暗色截图会得到"深底 + 浅卡片"的假象。新建的树会按当前
             // 字典解析 DynamicResource，才是真实窗口切换主题后的样子。
             ThemeManager.Apply(ThemeKind.Dark);
+            // 离屏渲染不播主题揭示过渡：窗口未 Show 时库本就不会接手，这里按库纪律再兜底清一次，
+            // 防止未来测试改成可见窗口后把揭示覆盖层拍进截图。
+            KxThemeRevealTransition.CancelCurrent();
             var darkWindow = new MainWindow();
             var darkShell = (ShellViewModel)darkWindow.DataContext;
             var darkRoot = DetachContent(darkWindow, 1440, 900);
@@ -124,6 +128,7 @@ public class UiRenderTests
                 Render(darkRoot, file + "-dark.png", marker, errors);
             }
             ThemeManager.Apply(ThemeKind.Light);
+            KxThemeRevealTransition.CancelCurrent();
 
             // 登录窗：品牌位 56×56 与表单同屏。
             var login = new LoginWindow();

@@ -1,3 +1,37 @@
+## v0.1.13（2026-12-30）Kaleidoscope.UI 升 V2.11.15：主题按钮连续形变 + 整窗双向圆形揭示 + 图标等大修复（桌面 v0.1.13 / 手机 v0.1.2）
+
+### 复用库升级
+- **Kaleidoscope 子模块跟进 `origin/main` 并回写一轮库内修复（`c04e1b8 → a4215dc`，Kaleidoscope.UI V2.7.2 → V2.11.15）**；司南只升子模块指针。
+  同库还带入 KxIconButton 动效内核 / KxNavButton / KxLiquidGlassBar / KxSelectBox / ChromeWindow 圆角策略等更新，构建与界面实机目检无回归。
+- 库内新增 `KxThemeRevealTransition`（双向圆形揭示过渡静态类）；`KxThemeSwitchButton` 图标由 `MoonPhaseGlyph` 换为
+  `SunMoonGlyph` 三段链式形变（纯描边线描，共 0.64s）。
+- **`KxThemeSwitchButton` 图标位 14px → 20px（V2.11.15，库内 `GlyphSize`）**：修复实机反馈"主题按钮比左边手机/刷新按钮明显小一圈"——
+  `KxIconButton.IconSize` 默认已是 20，主题按钮却仍写死 14，月牙在 24 网格里只占 R9 外圆，实际仅 ~12px；
+  调大后与 `KxIconButton` 默认值同口径；`KxThemeRevealTransition` 镜像层尺寸兜底同步 14 → 20（正常路径读真实图标 ActualWidth/Height）。
+
+### 桌面端主题切换适配
+- **顶栏 `KxThemeSwitchButton`**：只绑 `IsDarkTheme`（`Mode=TwoWay`，不绑 `Click`/`Command`）；点击瞬间（第 0 拍）控件自己翻转写回，
+  `ShellViewModel.IsDarkTheme` setter → `ThemeManager.Apply` 换肤。图标形变：
+  - 浅→深（月亮→太阳）：月牙铺满 0.18s → 满月缩成太阳圆 + 光芒外端向内聚拢 0.46s；
+  - 深→浅（太阳→月亮）：光芒外扩缩短 + 太阳圆放大成满月并行 0.46s → 满月收出缺口变月牙 0.18s。
+  - 同步更新 `MainWindow.xaml` 里过时的"三段时序/对应拍子"注释。
+- **整窗揭示过渡统一收在 `ThemeManager`**：拆出 `ApplyCore`（同步替换主题字典 + `Current` + `ui.json` 持久化 + `Changed` 广播），
+  `Apply` 在主窗可见时调 `KxThemeRevealTransition.TryPlayForApplication(() => ApplyCore(kind), ResolveRevealAccent, converge: dark)`：
+  - 切深色（`converge: true`）旧图从四周向顶栏主题按钮圆心收缩；切浅色（`converge: false`）从按钮轮廓向外扩散，
+    整窗 560ms，边界主色柔光带；`ResolveRevealAccent` 取新主题 `Brush.Primary`（取不到时库自动回落按钮配色）；
+  - 库返回 false（启动未显示 / 最小化 / 离屏）直接 `ApplyCore`；同主题重复 `Apply` 直接忽略；`Initialize` 启动直接 `ApplyCore` 不播过渡；
+  - `MainWindow.OnClosed` 与离屏渲染回归 `UiRenderTests` 在关窗/截图前调 `KxThemeRevealTransition.CancelCurrent()`。
+- `desktop/AGENTS.md` 增补 `KxThemeSwitchButton` / `KxThemeRevealTransition` 口径与文件导航。
+
+### 验证
+- `version.props` 桌面端 `0.1.12 → 0.1.13`（手机端保持 `0.1.2+19`），`python tools/sync_version.py --check` 一致。
+- `dotnet build desktop/Sinan.sln -c Debug` 0 error（库内既有 12 条 nullable 警告，位于 `KxRoundedClip.cs`/`KxScreenFit.cs`，与本轮无关）；`dotnet test` 256 / 256 通过。
+- 实机抓帧目检主题揭示：浅→深收缩、深→浅扩散、边界光晕、揭示结束后按钮形变收尾、最终明/暗主题稳定均正常。
+- 顶栏三按钮放大目检（浅色 `00-main.png` 暗像素包围盒）：手机 14×16、刷新 18×15、主题月牙 16×15，视觉等大；
+  深色太阳 20×17 居中不碰圆框（`01-overview-dark.png`）。
+- `ui_smoke`（`--launch --restart`）：登录/6 页/弹窗 + 明暗双主题截图完成，圆角自检 warn=0；
+  `kx_ui_audit.py` 仅剩既有 1 条 HIGH（KX003 豁免）+ 1 条 info；`desensitize_scan.py` PASS。
+
 ## v0.1.12（2026-12-14）主色重设计：Apple 式「清透系统」+ 线性图标体系 + 系统蓝磁勺品牌标（桌面 v0.1.12 / 手机 v0.1.2）
 
 ### 设计稿（唯一视觉真源：docs/ui_design_mockups.html + docs/_build/extra.css）

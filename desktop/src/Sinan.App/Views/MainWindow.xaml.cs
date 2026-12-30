@@ -200,6 +200,10 @@ public partial class MainWindow : ChromeBorderlessWindow
     {
         AsyncRelayCommand.UnhandledError -= OnAsyncCommandError;
 
+        // 主题揭示过渡可能还在播（覆盖层/光晕/按钮投影层挂在 ShellRoot 上）：
+        // 关窗/登出前先按库纪律打断并清掉覆盖层，避免残留元素或动画回调挂在已关闭窗口上。
+        KxThemeRevealTransition.CancelCurrent();
+
         // 登出时新登录窗已经接管；用户直接关主窗则整个应用退出。
         if (!_switchingWindow) Application.Current.Shutdown();
     }
