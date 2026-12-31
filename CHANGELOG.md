@@ -1,3 +1,32 @@
+## v0.1.15（2026-12-31）Kaleidoscope.UI 升 V2.11.19：揭示收尾改新主题终态 + 旧图 PrintWindow 直抓（缩短换肤同步阻塞）
+
+### 复用库升级
+- **Kaleidoscope 子模块升到最新 `46e9f57`（`eadc33a → 46e9f57`，Kaleidoscope.UI V2.11.17 → V2.11.19）**；
+  司南只升子模块指针（库提交在 Kaleidoscope 仓库）：
+  - 带入 V2.11.18：`KxThemeRevealTransition` 收缩方向按钮镜像由单 stage 改**新旧两套 stage 按揭示权重逐像素混合**
+    （旧/新快照底色 + 旧/新前景色），收尾驻留只用新主题 stage（修浅→深收尾残留浅色圆盘/衔接生硬）；
+    换肤回调后库内同步 `UpdateLayout()` 再拍新快照（新图仍走 RTB），并做快照缓冲/采样性能优化；
+  - 带入 V2.11.19：旧图改 `PrintWindow(PW_RENDERFULLCONTENT)` 直抓窗口表面 + 按内容根圆角几何重建四角 alpha
+    （不满足窗口/根圆角条件时自动回退 RTB），旧/新快照复用静态像素缓冲（尺寸不变零分配），
+    捕获逻辑拆出 `KxThemeRevealTransition.Capture.cs`；
+  - 公开 API 未变：`TryPlayForApplication(applyTheme, accentColorProvider = null, converge = false)`。
+- **司南宿主无需改接线**：`ThemeManager.Apply` 继续调 `KxThemeRevealTransition.TryPlayForApplication`；
+  `MainWindow` 根 `Border CornerRadius=18` + 底色 `Brush.Bg` + `ShellRoot` Grid 正好满足新库的
+  捕获源/覆盖层宿主结构前提（不满足时库自动降级）。同步更新 `ThemeManager.cs`、`MainWindow.xaml`
+  注释与 `desktop/AGENTS.md` 的版本口径/文件导航。
+
+### 界面自检修复
+- **设置页「危险操作」卡头补 `MinHeight="38"`**（`desktop/src/Sinan.App/Views/SettingsPage.xaml`）：
+  该卡头 `CornerRadius="0,19,0,0"` 但没有其它卡片的 20px 图标底盒，实际内容高 17.2 + 上下内边距 18 = 35.2 < 38，
+  WPF 把纵向圆角钳成 17.6 而触发 `KxRadiusAudit` WARN（浅/暗主题各一条）；撑到 2×19 后与其它卡头等高、圆角自检恢复全通过。
+
+### 验证
+- `version.props` 桌面端 `0.1.14 → 0.1.15`（手机端保持 `0.1.2+19`），`python tools/sync_version.py --check` 一致（README 徽章与产物名同步）。
+- `dotnet build desktop/Sinan.sln -c Debug` 0 error（仅既有 NuGet ImageSharp 与库内 nullable 警告）；`dotnet test` 256 / 256 通过。
+- `tools/ui_smoke --launch --restart`：登录 / 6 页 / 弹窗 + 明暗双主题截图全部生成，圆角自检 26 行 warn=0。
+- 实机抓帧目检主题揭示（1536×864 屏、25ms 间隔抓屏）：深→浅扩散与浅→深收缩均连续过渡、最终明/暗主题稳定、无残留旧主题/四角异常。
+- `kx_ui_audit.py`（库 V2.11.19）：仅既有 1 条 HIGH（KX003 豁免）+ 1 条 info；`python tools/desensitize_scan.py` PASS。
+
 ## v0.1.14（2026-12-30）Kaleidoscope.UI 升 V2.11.17：主题按钮图标位改由司南宿主显式 IconSize=20（库默认恢复 14px）
 
 ### 复用库升级

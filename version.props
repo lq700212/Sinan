@@ -8,7 +8,7 @@
     - README / mobile/README 的徽章与产物文件名也由 sync_version.py 一并刷新。
   -->
   <PropertyGroup>
-    <DesktopVersion>0.1.14</DesktopVersion>
+    <DesktopVersion>0.1.15</DesktopVersion>
     <MobileVersion>0.1.2</MobileVersion>
     <MobileBuildNumber>19</MobileBuildNumber>
   </PropertyGroup>

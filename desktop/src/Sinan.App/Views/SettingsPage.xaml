@@ -758,7 +758,10 @@
 
                 <!-- ========== 危险操作 ==========
                      设计稿 `.card.alert` 是整卡左侧 3px 红边。这里用「3px 直角红条 + 外层 19px
-                     圆角裁剪」还原：红条跟着卡片圆角走，又不会被 WPF 把 19 的圆角钳成椭圆。 -->
+                     圆角裁剪」还原：红条跟着卡片圆角走，又不会被 WPF 把 19 的圆角钳成椭圆。
+                     卡头 MinHeight=38 是给 19px 圆角兜底：本卡头没有其它卡片的 20px 图标底盒，
+                     内容行高只有 17.2（+18 padding = 35.2 < 38），WPF 会把纵向半径钳成 17.6
+                     而触发 KxRadiusAudit WARN；撑到 2×19 既消除钳制也与其它卡片头等高。 -->
                 <Border Style="{StaticResource Card}" Padding="0" Margin="0,12,0,0">
                     <Grid views:KxRoundedClip.Radius="19">
                         <Grid.ColumnDefinitions>
@@ -767,7 +770,7 @@
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Background="{DynamicResource Brush.Ng}"/>
                         <StackPanel Grid.Column="1">
-                            <Border Style="{StaticResource Set.CardHead}" CornerRadius="0,19,0,0">
+                            <Border Style="{StaticResource Set.CardHead}" CornerRadius="0,19,0,0" MinHeight="38">
                                 <Grid>
                                     <StackPanel Orientation="Horizontal">
                                         <controls:GlyphIcon Data="{StaticResource Ico.Warning}" Size="12"

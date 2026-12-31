@@ -185,6 +185,9 @@
                              深→浅（太阳→月亮）光芒外扩缩短 + 太阳圆放大成满月并行 0.46s → 满月收出缺口变月牙 0.18s。
                              整窗换色的圆形揭示过渡由 ThemeManager.Apply 接 KxThemeRevealTransition：
                              切浅色从按钮向外扩散、切深色从四周向按钮圆心收缩（560ms），按钮形变在揭示后继续收尾。
+                             库 V2.11.18 起收缩方向按钮镜像为「旧/新两套 stage 按揭示权重混合」、收尾切新主题终态，
+                             V2.11.19 起旧图改 PrintWindow 直抓 + 四角 alpha 重建 + 快照缓冲复用（缩短换肤同步阻塞）；
+                             司南根 Border（底色 + CornerRadius=18）+ ShellRoot Grid 正好满足其捕获源/宿主结构前提。
                              【图标位】库 V2.11.17 起 KxThemeSwitchButton 默认 14px（KxIconButton 其它按钮仍 20px），
                              司南顶栏显式 IconSize="20" 保持与同组手机 / 刷新图标视觉等大；SunMoonGlyph 尺寸、
                              模板 PART_Glyph 与揭示镜像层均跟随该属性。 -->

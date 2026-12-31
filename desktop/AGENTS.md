@@ -27,7 +27,7 @@ desktop/
 │  └─ Sinan.App/             ← WPF：App/Views/ViewModels/Services/Controls/Themes/Assets
 ├─ ThirdParty/               ← Windows 专用第三方依赖（git submodule）
 │  ├─ Directory.Build.props  ← 令 Kaleidoscope.UI 在司南只产 net10.0-windows
-│  └─ Kaleidoscope/          ← 公司级复用库（V1.6.0 起按平台分目录；UI 库 V2.11.15）
+│  └─ Kaleidoscope/          ← 公司级复用库（V1.6.0 起按平台分目录；UI 库 V2.11.19）
 │     ├─ Kaleidoscope.UI/WPF/      ← WPF 控件库；Sinan.App 只引这个工程
 │     └─ Kaleidoscope.UI/WinForms/ ← WinForms 控件库；司南不参与构建
 └─ tests/Sinan.Tests/        ← xUnit：往返、统计口径、同步冲突
@@ -78,12 +78,18 @@ desktop/
     满月缩回太阳圆 + 光芒外端向内聚拢 0.46s），全程纯描边线描无填充（V2.11.14）；
     图标位在司南顶栏显式设 `IconSize="20"`（库 V2.11.17 起 `KxThemeSwitchButton` 默认回到 14px，
     `KxIconButton` 其它按钮仍默认 20），与同组手机 / 刷新图标视觉等大；
-  - **整窗换色的圆形揭示过渡收在 `ThemeManager.Apply` 一处**（V2.11.14 适配）：
+  - **整窗换色的圆形揭示过渡收在 `ThemeManager.Apply` 一处**（V2.11.14 适配，当前 V2.11.19）：
     `KxThemeRevealTransition.TryPlayForApplication(() => ApplyCore(kind), ResolveRevealAccent, converge: dark)`
     ——切浅色从顶栏按钮向外扩散、切深色从四周向按钮圆心收缩（560ms，按钮形变在揭示后继续收尾）；
     库返回 false（启动未显示 / 最小化 / 离屏）才直接 `ApplyCore`。`MainWindow.OnClosed`、离屏渲染
     （`UiRenderTests`）与截图 harness 换肤后调 `KxThemeRevealTransition.CancelCurrent()`。
     主题偏好写回也在 `ApplyCore` 统一做（顶栏按钮 / 设置页 / 启动三条入口同一份 ui.json）；
+    **V2.11.18 / V2.11.19 口径**：收缩方向按钮镜像改新旧两套 stage 按揭示权重逐像素混合、收尾驻留只用
+    新主题 stage（消除浅→深收尾浅色圆盘）；换肤后库内同步 `UpdateLayout()` 再拍新快照（新图仍走 RTB）；
+    旧图优先 `PrintWindow(PW_RENDERFULLCONTENT)` 直抓 + 四角按根圆角几何重建 alpha、旧/新快照复用静态
+    像素缓冲（尺寸不变零分配）。**宿主结构前提**：`Window.Content` 是带底色的根 Border（圆角取
+    `Clip` 的 `RectangleGeometry` 或 `Border.CornerRadius`）、内部有 Panel 作覆盖层宿主——司南
+    `MainWindow`（根 `Border CornerRadius=18` + `ShellRoot` Grid）天然满足，不满足时库自动回退 RTB/原生降级；
   - 底部/侧栏导航胶囊用 `ui:KxNavButton`，选中态绑 `IsActive`（**不再用 `Tag="True"`**），
     四个颜色口 `HoverBackground`/`HoverForeground`/`ActiveBackground`/`ActiveForeground`；
   - **整条底部导航做成"一块玻璃 + 滑动选中胶囊"（Liquid Glass）用 `ui:KxLiquidGlassBar`（V2.7.0）**：
@@ -400,7 +406,7 @@ python desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/tools/kx_ui_audit.py 
 | `desktop/src/Sinan.App/Services/ThemeManager.cs` | 明暗主题唯一换肤入口：字典替换 + `KxThemeRevealTransition` 双向揭示 + 偏好持久化 |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxIconButton.cs` | 圆形图标按钮（Geometry 图标 + 悬停柔光 + 点击动效/光弧，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeSwitchButton.cs` | 主题切换按钮（太阳↔月亮 `SunMoonGlyph` 连续形变，点击瞬间换肤；库默认图标位 14px，司南实例显式 `IconSize="20"`，V2.11.17） |
-| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeRevealTransition.cs` | 主题切换双向圆形揭示过渡（V2.11.16 原生分层覆盖窗位图合成重写；扩散/收缩 + 按钮投影镜像尺寸读真实图标 / 兜底 `button.IconSize`） |
+| `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxThemeRevealTransition.cs` | 主题切换双向圆形揭示过渡（V2.11.16 原生分层覆盖窗位图合成；V2.11.18 双按钮 stage 权重混合 + 收尾新主题终态；V2.11.19 旧图 PrintWindow 捕获 + 四角 alpha 重建 + 快照缓冲复用，拆 `.Capture.cs` / `.Bitmap.cs` / `.Native.cs` 四文件） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxToolGroup.cs` | 玻璃胶囊工具组（KxCapsuleBorder 外壳 + 间距，UIA 暴露 Group，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxNavButton.cs` | 导航胶囊按钮（IsActive 选中态 + 四色注入，V2.5.0） |
 | `desktop/ThirdParty/Kaleidoscope/Kaleidoscope.UI/WPF/Views/KxLiquidGlassBar.cs` | 液态玻璃导航条（玻璃底 + 弹簧滑动选中胶囊 + V2.7.1 真磨砂/暖棕外圈/下沉柔影） |
